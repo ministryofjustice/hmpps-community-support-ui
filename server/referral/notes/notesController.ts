@@ -9,6 +9,8 @@ import NotesPathwaysPresenter from './notesPathwaysPresenter'
 import { buildNotesPathwaysSchema, NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
 import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
+import NonContactSessionPresenter from './nonContactSessionPresenter'
+import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
 
 const NOTES_PAGE_SIZE = 25
@@ -17,7 +19,7 @@ const isCaseNoteComplete = (note?: NoteData): boolean =>
   !!note.pathways?.length && note.title !== undefined && note.details !== undefined && note.shouldNotify !== undefined
 
 export default class NotesController {
-  constructor(private readonly referralService: ReferralService) {}
+  constructor(private readonly referralService: ReferralService) { }
 
   async showReferralNotes(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
@@ -42,12 +44,10 @@ export default class NotesController {
     return presenter.renderPage(res)
   }
 
-  async submitNotesType(req: Request, res: Response) {
+  submitNotesType(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-
-    const { noteType } = req.body
-    return validateRequestBodyAgainstSchema(NotesTypeSchema, req, res, async () => {
-      req.session.note = { noteType } satisfies NoteData
+    return validateRequestBodyAgainstSchema(NotesTypeSchema, req, res, async data => {
+      req.session.note = data
       return res.redirect(`/referral/${caseReference}/notes/pathways`)
     })
   }
@@ -99,6 +99,32 @@ export default class NotesController {
       shouldNotify: typeof shouldNotify === 'string' ? shouldNotify === 'yes' : undefined,
     } as NoteData
     return validateRequestBodyAgainstSchema(CaseNoteDetailsSchema, req, res, async () => {
+      return res.redirect(`/referral/${caseReference}/notes/check-your-answers`)
+    })
+  }
+
+  async showNonContactSessionDetails(req: Request, res: Response) {
+    const { caseReference } = req.params as { caseReference: string }
+    const validationErrors = res.locals.errors
+    const formData = JSON.parse(req.flash('value').at(0) || '{}')
+    const presenter = new NonContactSessionPresenter(caseReference, formData, validationErrors)
+    return presenter.renderPage(res)
+  }
+
+  submitNonContactSessionDetails(req: Request, res: Response) {
+    const { caseReference } = req.params as { caseReference: string }
+    return validateRequestBodyAgainstSchema(NonContactSessionDetailsSchema, req, res, data => {
+      const { title, date, activity } = data
+      const caseNotes = req.session.note || {}
+      req.session.note = {
+        ...caseNotes,
+        noteType: 'NON_CONTACT_SESSION',
+        title,
+        details: activity,
+        startDate: date,
+        durationHours: data['time-Hour'],
+        durationMinutes: data['time-Minute'],
+      }
       return res.redirect(`/referral/${caseReference}/notes/check-your-answers`)
     })
   }
