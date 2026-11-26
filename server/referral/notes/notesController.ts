@@ -19,7 +19,7 @@ const isCaseNoteComplete = (note?: NoteData): boolean =>
   !!note.pathways?.length && note.title !== undefined && note.details !== undefined && note.shouldNotify !== undefined
 
 export default class NotesController {
-  constructor(private readonly referralService: ReferralService) { }
+  constructor(private readonly referralService: ReferralService) {}
 
   async showReferralNotes(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
