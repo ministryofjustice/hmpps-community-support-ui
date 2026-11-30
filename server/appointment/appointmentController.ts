@@ -14,7 +14,9 @@ import { ZodType } from 'zod'
 import timeFormat, { formatTime12Hr, parseTime12Hr } from '../utils/timeFormat'
 import { ErrorMiddlewareErrors, HowSessionTookPlace, IcsFeedbackHowSessionTookPlaceSession } from '../@types/express'
 import ConfirmIcsPresenter, { type AdditionalInformation } from './confirm-ics/confirmIcsPresenter'
-import InitialContactSessionDetailsPresenter from '../referral/InitialContactSessionDetailsPresenter'
+import InitialContactSessionDetailsPresenter, {
+  InitialContactSessionDetailsContent,
+} from '../referral/InitialContactSessionDetailsPresenter'
 import ReferralService from '../services/referralService'
 import AppointmentService from '../services/AppointmentService'
 import ScheduleIcsPresenter from './schedule-ics/scheduleIcsPresenter'
@@ -103,6 +105,15 @@ const restartFeedback = (req: Request, res: Response): boolean => {
     return true
   }
   return false
+}
+
+const getInitialContactSessionDetailsContent = (historical: boolean): (() => InitialContactSessionDetailsContent) => {
+  return () => ({
+    ...globalContent.referralDetails.id.page,
+    ...(historical
+      ? globalContent.referralDetails.id.changedIcsDetails.id
+      : globalContent.referralDetails.id.icsViewOrChange),
+  })
 }
 
 const buildHowSessionTookPlace = (
@@ -688,7 +699,15 @@ class AppointmentController {
     const { username } = res.locals.user
     return this.appointmentService
       .getIcsViewOrChange(caseRefId.toString(), username)
-      .then(data => new InitialContactSessionDetailsPresenter(data, caseRefId, false))
+      .then(
+        data =>
+          new InitialContactSessionDetailsPresenter(
+            data,
+            caseRefId,
+            getInitialContactSessionDetailsContent(false),
+            false,
+          ),
+      )
       .then(presenter => presenter.renderPage(res))
   }
 
@@ -698,7 +717,15 @@ class AppointmentController {
     const { username } = res.locals.user
     return this.appointmentService
       .getIcsById(caseRefId.toString(), icsId, username)
-      .then(data => new InitialContactSessionDetailsPresenter(data, caseRefId, true))
+      .then(
+        data =>
+          new InitialContactSessionDetailsPresenter(
+            data,
+            caseRefId,
+            getInitialContactSessionDetailsContent(true),
+            true,
+          ),
+      )
       .then(presenter => presenter.renderPage(res))
   }
 
