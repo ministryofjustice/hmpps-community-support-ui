@@ -1,4 +1,4 @@
-import { isExists, startOfDay } from 'date-fns'
+import { isAfter, isExists, startOfDay } from 'date-fns'
 import { z } from 'zod'
 import { globalContent } from '../../assets/content/GlobalContent'
 
@@ -16,6 +16,8 @@ const getDate = (dateStr: string): Date | undefined => {
   const year = parseInt(yearStr, 10)
   return isExists(year, month - 1, day) ? startOfDay(`${year}-${month}-${day}`) : undefined
 }
+
+const isFutureDate = (date: Date | undefined) => (date ? !isAfter(date, new Date()) : true)
 
 const DateSchema = z
   .string()
@@ -48,7 +50,7 @@ const hourStringSchema = z
 
 export const NonContactSessionDetailsSchema = z
   .object({
-    date: DateSchema,
+    date: DateSchema.refine(isFutureDate, { error: errors.date.future }),
     'time-Hour': hourStringSchema,
     'time-Minute': minuteStringSchema,
     title: z

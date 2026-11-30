@@ -598,8 +598,9 @@
           "buttonText": "Continue",
           "errors": {
             "date": {
-              "empty": "Enter a session date",
-              "invalid": "Enter a date in the correct format, like 10/7/2025"
+              "empty": "Enter or select the date the activity took place",
+              "invalid": "Enter a date in the correct format, for example, 17/5/2027",
+              "future": "Date must be today or in the past"
             },
             "time": {
               "hour": {
