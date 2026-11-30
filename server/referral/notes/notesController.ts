@@ -115,7 +115,10 @@ export default class NotesController {
     const { caseReference } = req.params as { caseReference: string }
     return validateRequestBodyAgainstSchema(NonContactSessionDetailsSchema, req, res, data => {
       const { title, date, activity } = data
-      const caseNotes = req.session.note || {}
+      const caseNotes = req.session.note
+      if (!caseNotes) {
+        return res.redirect(`/referral/${caseReference}/notes/type`)
+      }
       req.session.note = {
         ...caseNotes,
         noteType: 'NON_CONTACT_SESSION',
