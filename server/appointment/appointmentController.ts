@@ -14,8 +14,9 @@ import { ZodType } from 'zod'
 import timeFormat, { formatTime12Hr, parseTime12Hr } from '../utils/timeFormat'
 import { ErrorMiddlewareErrors, HowSessionTookPlace, IcsFeedbackHowSessionTookPlaceSession } from '../@types/express'
 import ConfirmIcsPresenter, { type AdditionalInformation } from './confirm-ics/confirmIcsPresenter'
-import InitialContactSessionDetailsPresenter from '../referral/InitialContactSessionDetailsPresenter'
-import { getInitialContactSessionDetailsContent } from '../content/contentProviders'
+import InitialContactSessionDetailsPresenter, {
+  InitialContactSessionDetailsContent,
+} from '../referral/InitialContactSessionDetailsPresenter'
 import ReferralService from '../services/referralService'
 import AppointmentService from '../services/AppointmentService'
 import ScheduleIcsPresenter from './schedule-ics/scheduleIcsPresenter'
@@ -104,6 +105,15 @@ const restartFeedback = (req: Request, res: Response): boolean => {
     return true
   }
   return false
+}
+
+const getInitialContactSessionDetailsContent = (historical: boolean): (() => InitialContactSessionDetailsContent) => {
+  return () => ({
+    ...globalContent.referralDetails.id.page,
+    ...(historical
+      ? globalContent.referralDetails.id.changedIcsDetails.id
+      : globalContent.referralDetails.id.icsViewOrChange),
+  })
 }
 
 const buildHowSessionTookPlace = (

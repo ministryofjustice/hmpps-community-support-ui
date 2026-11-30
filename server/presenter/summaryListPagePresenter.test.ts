@@ -1,16 +1,10 @@
 import type { Response } from 'express'
 import nunjucks from 'nunjucks'
+import SummaryListPageViewModelFactory from '../testutils/factories/SummaryListPageViewModel'
 import SummaryListPagePresenter, { SummaryListPageContent } from './summaryListPagePresenter'
 
 describe('SummaryListPagePresenter', () => {
-  const options: SummaryListPageContent = {
-    pageTitle: 'Example details',
-    heading: 'Example details',
-    backLink: { href: '/previous-page' },
-    summaryList: {
-      rows: [{ key: { text: 'Name' }, value: { text: 'Alex Smith' } }],
-    },
-  }
+  const options: SummaryListPageContent = SummaryListPageViewModelFactory.build()
 
   const createPresenter = (pageContent: SummaryListPageContent = options) =>
     new SummaryListPagePresenter(() => pageContent)
@@ -18,12 +12,7 @@ describe('SummaryListPagePresenter', () => {
   it('builds the heading, browser title and GOV.UK component options', () => {
     const presenter = createPresenter()
 
-    expect(presenter.buildViewModel()).toEqual({
-      pageTitle: 'Example details',
-      heading: 'Example details',
-      backLink: options.backLink,
-      summaryList: options.summaryList,
-    })
+    expect(presenter.buildViewModel()).toEqual(SummaryListPageViewModelFactory.build())
   })
 
   it('preserves custom Back link options', () => {
@@ -116,7 +105,7 @@ describe('SummaryListPagePresenter', () => {
       expect(html).toContain('<title>Example details - Community Support</title>')
       expect(html).toContain('class="govuk-summary-list"')
       expect(html).toContain('Name')
-      expect(html).toContain('Alex Smith')
+      expect(html).toContain('Some Guy')
     })
 
     it('renders a custom Back link label', () => {

@@ -1,7 +1,6 @@
 import { globalContent } from '../../assets/content/GlobalContent'
 import type { GlobalContent } from '../../assets/content/GlobalContent'
 import type { SummaryListPageContent } from '../presenter/summaryListPagePresenter'
-import type { InitialContactSessionDetailsContent } from '../referral/InitialContactSessionDetailsPresenter'
 
 function isSummaryListPageContent(content: unknown): content is SummaryListPageContent {
   if (!content || typeof content !== 'object') {
@@ -28,13 +27,4 @@ export default function getSummaryListPageContent(key: keyof GlobalContent): () 
 
     return content
   }
-}
-
-export function getInitialContactSessionDetailsContent(historical: boolean): () => InitialContactSessionDetailsContent {
-  return () => ({
-    ...globalContent.referralDetails.id.page,
-    ...(historical
-      ? globalContent.referralDetails.id.changedIcsDetails.id
-      : globalContent.referralDetails.id.icsViewOrChange),
-  })
 }
