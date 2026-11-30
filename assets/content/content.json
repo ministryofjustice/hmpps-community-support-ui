@@ -578,28 +578,6 @@
           "shouldNotifyHint": "Only send an email if there's important information in this case note that the probation practitioner needs to know.",
           "continueText": "Continue"
         },
-        "check-your-answers": {
-          "pageTitle": "Check your answers - Case note",
-          "pageHeader": "Check your answers",
-          "caseNoteDetailsSubHeader": "Details of the case note",
-          "nonContactcaseNoteDetailsSubHeader": "Details of the non-contact activity",
-          "noteTypeLabel": "Note type",
-          "caseNoteType": "Case note",
-          "nonContactNoteType": "Non-contact activity note",
-          "pathwayLabel": "Pathway",
-          "noPathwayText": "It does not relate to a pathway",
-          "caseNoteTitleLabel": "Case note title",
-          "caseNoteDetailsLabel": "Case note details",
-          "nonContactTitleLabel": "Activity title",
-          "nonContactDetailsLabel": "Activity details",
-          "nonContactDateLabel": "Date",
-          "nonContactDurationLabel": "How long it took",
-          "shouldNotifyLabel": "Send an email to the probation practitioner",
-          "yesText": "Yes",
-          "noText": "No",
-          "changeLinkText": "Change",
-          "submitButtonText": "Submit"
-        },
         "non-contact-session-details": {
           "backLink": "/referral/{{ id }}/notes/pathways",
           "pageHeader": "Details of the non-contact activity",
@@ -610,10 +588,7 @@
           "time": {
             "label": "How long did it take?"
           },
-          "title": {
-            "label": "Activity title",
-            "maxLength": 100
-          },
+          "titleLabel": "Activity title",
           "activity": {
             "label": "Activity details",
             "maxLength": 12000
@@ -641,14 +616,35 @@
               "empty": "empty duration"
             },
             "title": {
-              "empty": "empty title",
-              "max": "too large"
+              "empty": "empty title"
             },
             "activity": {
               "empty": "empty title",
               "max": "too large"
             }
           }
+        },
+        "check-your-answers": {
+          "pageTitle": "Check your answers - Case note",
+          "pageHeader": "Check your answers",
+          "caseNoteDetailsSubHeader": "Details of the case note",
+          "nonContactcaseNoteDetailsSubHeader": "Details of the non-contact activity",
+          "noteTypeLabel": "Note type",
+          "caseNoteType": "Case note",
+          "nonContactNoteType": "Non-contact activity note",
+          "pathwayLabel": "Pathway",
+          "noPathwayText": "It does not relate to a pathway",
+          "caseNoteTitleLabel": "Case note title",
+          "caseNoteDetailsLabel": "Case note details",
+          "nonContactTitleLabel": "Activity title",
+          "nonContactDetailsLabel": "Activity details",
+          "nonContactDateLabel": "Date",
+          "nonContactDurationLabel": "How long it took",
+          "shouldNotifyLabel": "Send an email to the probation practitioner",
+          "yesText": "Yes",
+          "noText": "No",
+          "changeLinkText": "Change",
+          "submitButtonText": "Submit"
         }
       },
       "actionPlan": {
@@ -1305,8 +1301,17 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
-    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
+    "unassignedColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Date received"
+    ],
+    "inProgressColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Assigned to",
+      "Date received"
+    ],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "casesInProgress": {
@@ -1325,8 +1330,17 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
-    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
+    "unassignedColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Date received"
+    ],
+    "inProgressColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Assigned to",
+      "Date received"
+    ],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "referralDetails": {
@@ -1414,8 +1428,15 @@
       "actionPlanStatusLabel": "Status",
       "actionPlanActionsLabel": "Actions",
       "actionPlanLinkText": "View action plan",
-      "progressActiveColumnHeaders": ["Date and time", "Status", "Action"],
-      "progressInactiveColumnHeaders": ["Status", "Action"],
+      "progressActiveColumnHeaders": [
+        "Date and time",
+        "Status",
+        "Action"
+      ],
+      "progressInactiveColumnHeaders": [
+        "Status",
+        "Action"
+      ],
       "historySummary": "View ICS history"
     }
   },
