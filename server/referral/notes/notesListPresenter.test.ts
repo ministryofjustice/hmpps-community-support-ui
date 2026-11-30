@@ -74,7 +74,7 @@ describe('NotesListPresenter', () => {
 
   it('shows the non-contact activity added alert when requested', () => {
     const withAlert = new NotesListPresenter(
-      pagedResponse({}),
+      notesResponse({}),
       caseReference,
       'ADD_NON_CONTACT_SESSION',
     ).buildViewModel()
