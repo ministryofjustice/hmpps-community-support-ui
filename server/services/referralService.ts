@@ -5,8 +5,10 @@ import {
   ReferralInformation,
   ReferralProgress,
   ReferralAppointmentsBffResponseDto,
-  ReferralNoteOrNonContactSessionBffDto,
+  ReferralNotesBffResponseDto,
   ReferenceDataReferralPathwaysDto,
+  SubmitCaseNoteRequest,
+  SuccessMessageResponse,
   PagedRequest,
   AdditionalSupportNeedsDto,
   TaskListStatusDto,
@@ -38,7 +40,6 @@ import {
   WithdrawalReasonsGroupedBffResponseDto,
   ActionPlanNeedsOrderRequest,
 } from '@community-support-api'
-import { PagedResponse } from '../@types/communitySupportApi/derived'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 import { NeedsAnInterpreterFormData } from '../validation/NeedsAnInterpreterFormDataSchema'
 import { AdditionalInformationForTheDeliveryPartnerFormData } from '../validation/AdditionalInformationForTheDeliveryPartnerFormData'
@@ -97,16 +98,20 @@ export default class ReferralService {
     return this.communitySupportApiClient.getReferralAppointments(caseReference, username)
   }
 
-  getReferralNotes(
-    caseReference: string,
-    username: string,
-    page?: PagedRequest,
-  ): Promise<PagedResponse<ReferralNoteOrNonContactSessionBffDto>> {
+  getReferralNotes(caseReference: string, username: string, page?: PagedRequest): Promise<ReferralNotesBffResponseDto> {
     return this.communitySupportApiClient.getReferralNotes(caseReference, username, page)
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {
     return this.communitySupportApiClient.getPathways(caseReference, username)
+  }
+
+  submitCaseNote(
+    caseReference: string,
+    caseNote: SubmitCaseNoteRequest,
+    username: string,
+  ): Promise<SuccessMessageResponse> {
+    return this.communitySupportApiClient.submitCaseNote(caseReference, caseNote, username)
   }
 
   getReferralInformation(caseIdentifier: string, username: string): Promise<ReferralInformation> {

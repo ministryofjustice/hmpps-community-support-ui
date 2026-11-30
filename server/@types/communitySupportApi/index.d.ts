@@ -24,7 +24,10 @@ type ReferralProgress = components['schemas']['ReferralProgressDto']
 type ReferralAppointmentsBffResponseDto = components['schemas']['ReferralAppointmentsBffResponseDto']
 type ReferenceDataReferralPathwaysDto = components['schemas']['ReferenceDataReferralPathwaysDto']
 type ReferenceDataReferralPathwayDto = components['schemas']['ReferenceDataReferralPathwayDto']
-type ReferralNoteOrNonContactSessionBffDto = components['schemas']['ReferralNoteOrNonContactSessionBffDto']
+type SubmitCaseNoteRequest = components['schemas']['SubmitCaseNoteRequest']
+type SuccessMessageResponse = components['schemas']['SuccessMessageResponse']
+type ReferralNoteOrNonContactSessionDto = components['schemas']['ReferralNoteOrNonContactSessionDto']
+type ReferralNotesBffResponseDto = components['schemas']['ReferralNotesBffResponseDto']
 type ReferralAppointmentHistory = components['schemas']['ReferralAppointmentHistoryDto']
 type ProbationOffice = components['schemas']['ProbationOffice']
 type IcsFeedbackSubmission = components['schemas']['CreateIcsFeedbackRequest']
@@ -128,7 +131,8 @@ export type {
   AppointmentTimeResponse,
   ReferralProgress,
   ReferralAppointmentsBffResponseDto,
-  ReferralNoteOrNonContactSessionBffDto,
+  ReferralNoteOrNonContactSessionDto,
+  ReferralNotesBffResponseDto,
   ReferralAppointmentHistory,
   ProbationOffice,
   IcsFeedbackSubmission,
@@ -203,4 +207,6 @@ export type {
   IcsChangeReasonBffDto,
   ReferenceDataReferralPathwaysDto,
   ReferenceDataReferralPathwayDto,
+  SubmitCaseNoteRequest,
+  SuccessMessageResponse,
 }

@@ -547,6 +547,7 @@
           "readFullNoteLinkText": "Read full note",
           "addNoteButtonText": "Add note",
           "addedNotesSubheading": "Added notes",
+          "caseNoteSubmittedBannerText": "You added a case note",
           "resultsSummaryText": "Showing {{ from }} to {{ to }} of {{ count }} total results"
         },
         "type": {
@@ -575,6 +576,71 @@
           "shouldNotifyLabel": "Do you want to send an email to the probation practitioner about this case note?",
           "shouldNotifyHint": "Only send an email if there's important information in this case note that the probation practitioner needs to know.",
           "continueText": "Continue"
+        },
+        "non-contact-session-details": {
+          "backLink": "/referral/{{ id }}/notes/pathways",
+          "pageHeader": "Details of the non-contact activity",
+          "date": {
+            "label": "When did this activity take place?",
+            "hint": "For example, 17/5/2027."
+          },
+          "time": {
+            "label": "How long did it take?"
+          },
+          "titleLabel": "Activity title",
+          "activity": {
+            "label": "Activity details",
+            "maxLength": 12000
+          },
+          "buttonText": "Continue",
+          "errors": {
+            "date": {
+              "empty": "Enter a session date",
+              "invalid": "Enter a date in the correct format, like 10/7/2025"
+            },
+            "time": {
+              "hour": {
+                "empty": "empty hour",
+                "number": "must be a number",
+                "whole": "must be a whole number",
+                "tooSmall": "must be zero or more"
+              },
+              "minute": {
+                "empty": "empty hour",
+                "number": "must be a number",
+                "whole": "must be a whole number",
+                "tooSmall": "must be zero or more",
+                "tooLarge": "must be less than 60"
+              },
+              "empty": "empty duration"
+            },
+            "title": {
+              "empty": "empty title"
+            },
+            "activity": {
+              "empty": "empty title",
+              "max": "too large"
+            }
+          }
+        },
+        "check-your-answers": {
+          "pageTitle": "Check your answers - Case note",
+          "pageHeader": "Check your answers",
+          "detailsSubHeader": "Details of the case note",
+          "noteTypeLabel": "Note type",
+          "caseNoteType": "Case note",
+          "nonContactNoteType": "Non-contact activity note",
+          "pathwayLabel": "Pathway",
+          "noPathwayText": "It does not relate to a pathway",
+          "caseNoteTitleLabel": "Case note title",
+          "caseNoteDetailsLabel": "Case note details",
+          "nonContactTitleLabel": "Activity title",
+          "nonContactDetailsLabel": "Activity details",
+          "shouldNotifyLabel": "Send an email to the probation practitioner",
+          "yesText": "Yes",
+          "noText": "No",
+          "changeLinkText": "Change",
+          "submitButtonText": "Submit"
         }
       },
       "actionPlan": {
@@ -1231,8 +1297,17 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
-    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
+    "unassignedColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Date received"
+    ],
+    "inProgressColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Assigned to",
+      "Date received"
+    ],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "casesInProgress": {
@@ -1251,8 +1326,17 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
-    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
+    "unassignedColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Date received"
+    ],
+    "inProgressColumnHeaders": [
+      "Name",
+      "CRN/prison number",
+      "Assigned to",
+      "Date received"
+    ],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "referralDetails": {
@@ -1340,8 +1424,15 @@
       "actionPlanStatusLabel": "Status",
       "actionPlanActionsLabel": "Actions",
       "actionPlanLinkText": "View action plan",
-      "progressActiveColumnHeaders": ["Date and time", "Status", "Action"],
-      "progressInactiveColumnHeaders": ["Status", "Action"],
+      "progressActiveColumnHeaders": [
+        "Date and time",
+        "Status",
+        "Action"
+      ],
+      "progressInactiveColumnHeaders": [
+        "Status",
+        "Action"
+      ],
       "historySummary": "View ICS history"
     }
   },
@@ -1411,7 +1502,7 @@
       },
       "sessionFeedback": {
         "pageTitle": "Session feedback – ICS feedback – Community Support",
-        "pageHeader": "Session feedback",
+        "pageHeader": "ICS feedback",
         "feedbackForm": {
           "whatDidYouDoTextarea": {
             "id": "whatDidYouDo",
@@ -1427,7 +1518,7 @@
             "name": "behaviour",
             "label": "What was {{ firstname }}’s engagement like during the session?",
             "hint": "Give details about how engaged they seemed and if there was any progress or positive change.",
-            "nothingEnteredError": "Enter what {{ firstname }}’s engagement was like during the session",
+            "nothingEnteredError": "Enter what their engagement was like during the session",
             "tooManyCharactersError": "Details about {{ firstname }}’s engagement during the session must be {{ maxCharacters }} characters or less",
             "rows": "5"
           },
@@ -1489,9 +1580,7 @@
         "pageTitle": "Next steps – ICS feedback – Community Support ",
         "pageHeader": "Next steps",
         "plannedForNextSessionLabel": "What do you have planned for the next session?",
-        "plannedForNextSessionHint": "Give details about what you plan to do when you next meet with {{ firstname }}.",
         "actionsBeforeNextSessionLabel": "What actions do you and {{ firstname }} have before the next session takes place?",
-        "actionsBeforeNextSessionHint": "Give details of any actions or next steps you and {{ firstname }} have agreed to do ahead of your next session.",
         "submitButtonText": "Continue",
         "backLinkHref": "/ics-feedback/{{ id }}/identified-additional-needs"
       },
@@ -1574,10 +1663,10 @@
         }
       },
       "checkAnswers": {
-        "pageHeader": "Check your answers before submitting feedback",
+        "pageHeader": "Check your answers before adding {{session}} feedback",
         "summaryLists": [
           {
-            "summaryTitle": "Record session attendance",
+            "summaryTitle": "{{session}} attendance",
             "rows": [
               {
                 "text": "Did the session happen?",
@@ -1585,7 +1674,7 @@
                 "changeHref": "/ics-feedback/caseRefId/attendance"
               },
               {
-                "text": "Did {{ firstname }} come to the appointment?",
+                "text": "Did {{ firstname }} come to the {{ session }}?",
                 "hint": "Did {{ firstname }} come to the appointment",
                 "changeHref": "/ics-feedback/caseRefId/did-attend"
               },
@@ -1603,6 +1692,21 @@
                 "text": "Reason session was not in person",
                 "hint": "Why was the session not in person",
                 "changeHref": "/ics-feedback/caseRefId/did-session-take-place"
+              },
+              {
+                "text": "Why did the {{ session }} not happen?",
+                "hint": "Why the session did not happen",
+                "changeHref": "/ics-feedback/caseRefId/why-did-the-session-not-happen"
+              },
+              {
+                "text": "How did you try to contact {{ firstname }}?",
+                "hint": "details about how you tried to contact them",
+                "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
+              },
+              {
+                "text": "Reason they did not attend?",
+                "hint": "details about why they did not attend",
+                "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
               }
             ]
           },
@@ -1633,21 +1737,6 @@
                 "text": "What happened in the session",
                 "hint": "What happened in the session",
                 "changeHref": "/ics-feedback/caseRefId/session-feedback"
-              },
-              {
-                "text": "Why the session did not happen",
-                "hint": "Why the session did not happen",
-                "changeHref": "/ics-feedback/caseRefId/why-did-the-session-not-happen"
-              },
-              {
-                "text": "How did you try to contact {{ firstname }}?",
-                "hint": "How did you try to contact {{ firstname }}?",
-                "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
-              },
-              {
-                "text": "Reason they did not attend",
-                "hint": "Reason they did not attend",
-                "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
               },
               {
                 "text": "What was {{ firstname }}'s engagement like during the session?",
@@ -1702,14 +1791,14 @@
           "referralCouldNotTakePart": "{{ firstname }} could not take part",
           "referralDidNotComply": "{{ firstname }} did not comply"
         },
-        "submitButtonText": "Submit feedback",
+        "submitButtonText": "Save and continue",
         "submitHref": "/ics-feedback/caseRefId/submit",
         "didNotAttendbackLinkHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person",
         "noSessionbackLinkHref": "/ics-feedback/caseRefId/why-did-the-session-not-happen",
         "attendedBackLinkHref": "/ics-feedback/caseRefId/next-steps"
       },
       "sessionDetails": {
-        "pageHeader": "Session details",
+        "pageHeader": "ICS details",
         "appointmentDetails": {
           "dateLabel": "Date",
           "startTimeLabel": "Start time"
@@ -1721,7 +1810,7 @@
             "yesText": "Yes",
             "noText": "No",
             "lateReasonName": "lateReason",
-            "lateReasonLabel": "Why was {{ firstname }} late?"
+            "lateReasonLabel": "Reason they were late"
           }
         },
         "sessionDurationTimeInput": {
