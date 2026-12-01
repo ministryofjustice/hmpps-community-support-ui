@@ -103,9 +103,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
   // IPB-2210:AC9
   test('Reroute if off screen - no session setup', async ({ page }) => {
     await page.goto(IcsFeedbackHowTheyTriedToContactThePersionPage.url(pastMeeting.caseRefId))
-    await expect(page).toHaveURL(
-      RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId),
-    )
+    await expect(page).toHaveURL(`/progress/${pastMeeting.caseRefId}`)
   })
 
   test('Reroute if off screen - going to different case id', async ({ page }) => {
@@ -116,9 +114,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
     await (await DidAttendPage.verifyOnPage(page)).selectDidAttendAndContinue('No')
 
     await page.goto(IcsFeedbackHowTheyTriedToContactThePersionPage.url(differentMeeting.caseRefId))
-    await expect(page).toHaveURL(
-      RecordSessionAttendancePage.url(differentMeeting.caseRefId, differentMeeting.data.appointmentIcsId),
-    )
+    await expect(page).toHaveURL(`/progress/${differentMeeting.caseRefId}`)
   })
 
   // IPB-2210:AC10
