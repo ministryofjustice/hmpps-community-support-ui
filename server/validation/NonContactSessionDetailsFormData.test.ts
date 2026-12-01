@@ -197,7 +197,7 @@ describe('NonContactSessionDetailsSchema', () => {
     })
   })
 
-  describe.skip('title validation', () => {
+  describe('title validation', () => {
     test('accepts a title of 100 characters', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
@@ -214,6 +214,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Enter a title for the activity')
     })
 
     test('fails when title exceeds 100 characters', () => {
@@ -223,6 +227,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Activity title must be 100 characters or less')
     })
   })
 
@@ -243,6 +251,11 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Activity details must be 12,000 characters or less')
     })
 
     test('fails when activity details only contain whitespace', () => {
