@@ -27,6 +27,7 @@ import type {
   WithdrawReferralRequest,
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
+  SuccessMessageResponse,
 } from '@community-support-api'
 import { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { AgentConfig, ApiConfig } from '@ministryofjustice/hmpps-rest-client'
@@ -469,7 +470,7 @@ describe('CommunitySupportApiClient tests', () => {
         durationMinutes: 30,
         pathways: ['pathway-id-1'],
       }
-      const response = { success: true, message: 'Non-contact session submitted successfully' }
+      const response: SuccessMessageResponse = { success: true, message: 'Non-contact session submitted successfully' }
 
       nock('http://localhost:8080').post(`/referral/${caseReference}/non-contact-session`, request).reply(200, response)
 
