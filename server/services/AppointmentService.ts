@@ -105,11 +105,11 @@ export default class AppointmentService {
   }
 
   getIcsFeedbackAttendance(caseRefId: string,
-                           // icsId: string,
+                           icsId: string,
                            username: string) {
     return this.communitySupportApiClient.getIcsFeedbackAttendance(
       caseRefId,
-      // icsId,
+      icsId,
       username)
   }
 

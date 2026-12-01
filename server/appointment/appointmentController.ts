@@ -871,7 +871,7 @@ class AppointmentController {
 
     const attendanceResponse = await this.appointmentService.getIcsFeedbackAttendance(
       caseId.toString(),
-      // appointmentId.toString(),
+      appointmentId.toString(),
       username,
     )
     const { list } = res.locals.errors
