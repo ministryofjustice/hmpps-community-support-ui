@@ -162,7 +162,6 @@ export default class ReferralAppointmentsPresenter extends ReferralLayoutPresent
               )
               .map(action => {
                 const href = action.href
-                  .replace('{{ id }}', appointment.id)
                   .replace('{{ caseId }}', this.caseReference)
                   .replace('{{ appointmentId }}', appointment.id)
                 return `<a href="${href}">${action.text}</a>`
