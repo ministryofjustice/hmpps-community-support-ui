@@ -63,7 +63,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC3
   test('Navigating to the record attendance screen', async ({ page }) => {
     const referralProgressWithAppointments: ReferralProgress = buildReferralProgress([
-      { event: { status: 'NEEDS_FEEDBACK' } },
+      { appointmentIcsId: pastMeeting.data.appointmentIcsId, event: { status: 'NEEDS_FEEDBACK' } },
     ])
     await communitySupport.stubGetReferralProgress(referralProgressWithAppointments, pastMeeting.caseRefId)
 
