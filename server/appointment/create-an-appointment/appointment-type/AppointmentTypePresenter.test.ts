@@ -59,8 +59,12 @@ describe('AppointmentTypePresenter', () => {
     ])
   })
 
-  it('renders appointment types exactly as returned by the BFF', () => {
-    const presenter = new AppointmentTypePresenter('AB1234CD', referralInformation, appointmentTypes)
+  it('uses the full ICS label when the BFF supplies an abbreviation', () => {
+    const presenter = new AppointmentTypePresenter(
+      'AB1234CD',
+      referralInformation,
+      appointmentTypes.map(option => (option.value === 'ics' ? { ...option, name: 'ICS' } : option)),
+    )
 
     const viewModel = presenter.buildViewModel()
 

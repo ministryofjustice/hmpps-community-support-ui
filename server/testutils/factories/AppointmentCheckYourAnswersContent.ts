@@ -14,7 +14,7 @@ export default AppointmentCheckYourAnswersContentFactory.define(() => ({
   prisonLabel: 'Prison',
   appointmentAddressLabel: 'Appointment address',
   reasonSessionNotInPersonLabel: 'Reason session is not in person',
-  meetAtTheGateLabel: 'Meeting at the gate',
+  meetAtTheGateLabel: 'Is this a meet at the gate session?',
   informedLabel: 'How {{ firstname }} was informed about the session',
   whatHappensNextHeading: 'What happens next',
   retrospectiveAppointmentText:

@@ -441,6 +441,33 @@ describe('AppointmentController', () => {
       expect(appointmentService.submitAppointment).not.toHaveBeenCalled()
     })
 
+    it('uses ICS in the booking success message', async () => {
+      req.params = { caseReference: caseRefId }
+      req.session.appointmentSessionData = {
+        appointmentType: 'ICS',
+        date: '2026-11-05',
+        startTime: '1:30pm',
+        method: 'PHONE',
+      }
+      jest
+        .spyOn(appointmentService, 'getCreateAppointmentReferenceData')
+        .mockResolvedValue(mockCreateAppointmentReferenceData)
+      jest.spyOn(appointmentService, 'submitAppointment').mockResolvedValue({
+        ...mockAppointmentIcsResponse,
+        appointmentType: 'ICS',
+        appointmentDate: '2026-11-05',
+        appointmentTime: { hour: 1, minute: 30, amPm: 'pm' },
+      })
+
+      await appointmentController.submitAppointment(req, res)
+
+      expect(req.session.createdAppointmentMessage).toEqual({
+        title: 'ICS booked',
+        message: 'ICS booked for 05 November 2026 at 1:30pm',
+      })
+      expect(res.redirect).toHaveBeenCalledWith(`/referral/${caseRefId}/appointments`)
+    })
+
     it('submits the appointment using the session data and returns to the appointment tab', async () => {
       req = {
         params: { caseReference: caseRefId },
