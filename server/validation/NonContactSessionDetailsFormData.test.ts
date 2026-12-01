@@ -83,7 +83,7 @@ describe('NonContactSessionDetailsSchema', () => {
     })
   })
 
-  describe.skip('duration validation', () => {
+  describe('duration validation', () => {
     test('accepts hours only', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
@@ -91,7 +91,7 @@ describe('NonContactSessionDetailsSchema', () => {
         'time-Minute': '0',
       })
 
-      expect(result.success).toBe(true)
+      expect(result.success).toBeTruthy()
     })
 
     test('accepts minutes only', () => {
@@ -101,7 +101,7 @@ describe('NonContactSessionDetailsSchema', () => {
         'time-Minute': '45',
       })
 
-      expect(result.success).toBe(true)
+      expect(result.success).toBeTruthy()
     })
 
     test('fails when hours and minutes are both zero', () => {
@@ -112,6 +112,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Enter how long it took')
     })
 
     test('fails when hours is not numeric', () => {
@@ -121,6 +125,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Hours must only include numbers 0 to 9')
     })
 
     test('fails when minutes is not numeric', () => {
@@ -130,6 +138,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Minutes must only include numbers 0 to 9')
     })
 
     test('fails when hours exceeds 99', () => {
@@ -139,6 +151,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Hours must be 99 or less')
     })
 
     test('fails when minutes exceeds 59', () => {
@@ -148,6 +164,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Minutes must be 59 or less')
     })
 
     test('fails when hours is empty', () => {
@@ -157,6 +177,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Enter how long it took')
     })
 
     test('fails when minutes is empty', () => {
@@ -166,6 +190,10 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Enter how long it took')
     })
   })
 
@@ -176,7 +204,7 @@ describe('NonContactSessionDetailsSchema', () => {
         title: 'a'.repeat(100),
       })
 
-      expect(result.success).toBe(true)
+      expect(result.success).toBeTruthy()
     })
 
     test('fails when title is empty', () => {
@@ -205,7 +233,7 @@ describe('NonContactSessionDetailsSchema', () => {
         activity: 'a'.repeat(12000),
       })
 
-      expect(result.success).toBe(true)
+      expect(result.success).toBeTruthy()
     })
 
     test('fails when activity details are empty', () => {

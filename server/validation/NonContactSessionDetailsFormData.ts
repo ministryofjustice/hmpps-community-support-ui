@@ -2,7 +2,7 @@ import { isAfter, isExists, startOfDay } from 'date-fns'
 import { z } from 'zod'
 import { globalContent } from '../../assets/content/GlobalContent'
 
-const { errors, activity, title } = globalContent.referral.id.notes['non-contact-session-details']
+const { errors, activity, title, time } = globalContent.referral.id.notes['non-contact-session-details']
 
 const dateRegex: RegExp = /^$|^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
 
@@ -28,23 +28,26 @@ const DateSchema = z
 const isNumeric = (value: string): boolean => !Number.isNaN(Number(value))
 
 const minuteSchema = z
-  .int({ error: errors.time.minute.empty })
-  .min(0, { error: errors.time.minute.tooSmall })
+  .int({ error: errors.time.minute.invalid })
+  .min(0, { error: errors.time.minute.invalid })
   .max(59, { error: errors.time.minute.tooLarge })
 
 const minuteStringSchema = z
   .string()
-  .min(1, { error: errors.time.minute.empty })
-  .refine(isNumeric, { error: errors.time.minute.number })
+  .min(1, { error: errors.time.empty })
+  .refine(isNumeric, { error: errors.time.minute.invalid })
   .transform(Number)
   .pipe(minuteSchema)
 
-const hourSchema = z.int({ error: 'must be a whole number' }).min(0, { error: 'must be zero or more' })
+const hourSchema = z
+  .int({ error: errors.time.hour.invalid })
+  .min(0, { error: errors.time.hour.invalid })
+  .max(time.hour.max, { error: errors.time.hour.tooLarge })
 
 const hourStringSchema = z
   .string()
-  .min(1, { error: errors.time.hour.empty })
-  .refine(isNumeric, { error: errors.time.hour.number })
+  .min(1, { error: errors.time.empty })
+  .refine(isNumeric, { error: errors.time.hour.invalid })
   .transform(Number)
   .pipe(hourSchema)
 

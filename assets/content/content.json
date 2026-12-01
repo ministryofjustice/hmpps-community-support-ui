@@ -585,7 +585,10 @@
             "hint": "For example, 17/5/2027."
           },
           "time": {
-            "label": "How long did it take?"
+            "label": "How long did it take?",
+            "hour": {
+              "max": 99
+            }
           },
           "title": {
             "label": "Activity title",
@@ -604,19 +607,14 @@
             },
             "time": {
               "hour": {
-                "empty": "empty hour",
-                "number": "must be a number",
-                "whole": "must be a whole number",
-                "tooSmall": "must be zero or more"
+                "invalid": "Hours must only include numbers 0 to 9",
+                "tooLarge": "Hours must be 99 or less"
               },
               "minute": {
-                "empty": "empty hour",
-                "number": "must be a number",
-                "whole": "must be a whole number",
-                "tooSmall": "must be zero or more",
-                "tooLarge": "must be less than 60"
+                "invalid": "Minutes must only include numbers 0 to 9",
+                "tooLarge": "Minutes must be 59 or less"
               },
-              "empty": "empty duration"
+              "empty": "Enter how long it took"
             },
             "title": {
               "empty": "Enter a title for the activity",
