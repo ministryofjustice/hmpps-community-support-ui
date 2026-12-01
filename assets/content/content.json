@@ -621,7 +621,7 @@
               "max": "Activity title must be {{ size }} characters or less"
             },
             "activity": {
-              "empty": "empty title",
+              "empty": "Enter the details of the activity",
               "max": "Activity details must be {{ size }} characters or less"
             }
           }

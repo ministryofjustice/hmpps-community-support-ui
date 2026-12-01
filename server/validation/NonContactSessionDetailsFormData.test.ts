@@ -234,7 +234,7 @@ describe('NonContactSessionDetailsSchema', () => {
     })
   })
 
-  describe.skip('activity validation', () => {
+  describe('activity validation', () => {
     test('accepts activity details of exactly 12000 characters', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
@@ -255,7 +255,7 @@ describe('NonContactSessionDetailsSchema', () => {
       expect(result.error).toBeDefined()
       expect(result.error.issues).toHaveLength(1)
       const [issue] = result.error.issues
-      expect(issue.message).toBe('Activity details must be 12,000 characters or less')
+      expect(issue.message).toBe('Enter the details of the activity')
     })
 
     test('fails when activity details only contain whitespace', () => {
@@ -265,6 +265,11 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Enter the details of the activity')
     })
 
     test('fails when activity details exceed 12000 characters', () => {
@@ -274,6 +279,11 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
+      expect(result.success).toBeFalsy()
+      expect(result.error).toBeDefined()
+      expect(result.error.issues).toHaveLength(1)
+      const [issue] = result.error.issues
+      expect(issue.message).toBe('Activity details must be 12,000 characters or less')
     })
   })
 })

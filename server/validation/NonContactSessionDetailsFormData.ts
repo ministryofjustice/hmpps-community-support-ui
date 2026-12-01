@@ -64,7 +64,9 @@ export const NonContactSessionDetailsSchema = z
       .string()
       .trim()
       .min(1, { error: errors.activity.empty })
-      .max(activity.maxLength, { error: errors.activity.max.replace('{{ size }}', errors.activity.max) }),
+      .max(activity.maxLength, {
+        error: errors.activity.max.replace('{{ size }}', activity.maxLength.toLocaleString()),
+      }),
   })
   .refine(data => !(data['time-Hour'] === 0 && data['time-Minute'] === 0), {
     error: errors.time.empty,
