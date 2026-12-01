@@ -12,19 +12,12 @@ import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
 import NonContactSessionPresenter from './nonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
+import {
+  CaseNoteSubmissionSchema,
+  NonContactSessionSubmissionSchema,
+} from '../../validation/NotesCheckYourAnswersFormData'
 
 const NOTES_PAGE_SIZE = 25
-
-const isCaseNoteComplete = (note?: NoteData): boolean =>
-  !!note.pathways?.length && note.title !== undefined && note.details !== undefined && note.shouldNotify !== undefined
-
-const isNonContactSessionComplete = (note?: NoteData): boolean =>
-  !!note.pathways?.length &&
-  note.title !== undefined &&
-  note.details !== undefined &&
-  note.startDate !== undefined &&
-  note.durationHours !== undefined &&
-  note.durationMinutes !== undefined
 
 export default class NotesController {
   constructor(private readonly referralService: ReferralService) {}
@@ -174,7 +167,7 @@ export default class NotesController {
     const { caseReference } = req.params as { caseReference: string }
     const { username } = res.locals.user
     const noteSessionData: NoteData = req.session?.note
-    if (noteSessionData?.noteType === 'CASE_NOTE' && isCaseNoteComplete(noteSessionData)) {
+    if (noteSessionData?.noteType === 'CASE_NOTE' && CaseNoteSubmissionSchema.safeParse(noteSessionData).success) {
       await this.referralService.submitCaseNote(
         caseReference,
         {
@@ -189,7 +182,10 @@ export default class NotesController {
       req.session.noteAlertType = 'ADD_CASE_NOTE'
       return res.redirect(`/referral/${caseReference}/notes`)
     }
-    if (noteSessionData?.noteType === 'NON_CONTACT_SESSION' && isNonContactSessionComplete(noteSessionData)) {
+    if (
+      noteSessionData?.noteType === 'NON_CONTACT_SESSION' &&
+      NonContactSessionSubmissionSchema.safeParse(noteSessionData).success
+    ) {
       await this.referralService.submitNonContactSession(
         caseReference,
         {

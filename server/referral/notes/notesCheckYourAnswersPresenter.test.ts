@@ -97,7 +97,7 @@ describe('NotesCheckYourAnswersPresenter', () => {
     expect(rows[5].value).toEqual({ html: 'Activity details' })
   })
 
-  it('pluralises the duration units and links non-contact rows to non-contact session details', () => {
+  it('formats the duration and links non-contact rows to non-contact session details', () => {
     const rows = buildRows({
       noteType: 'NON_CONTACT_SESSION',
       pathways: [employmentId],
@@ -108,7 +108,7 @@ describe('NotesCheckYourAnswersPresenter', () => {
       durationMinutes: 45,
     })
 
-    expect(rows[3].value).toEqual({ text: '0 hours 45 minutes' })
+    expect(rows[3].value).toEqual({ text: '45 minutes' })
     expect(rows[4].actions.items[0].href).toBe(`/referral/${caseReference}/notes/non-contact-session-details`)
     expect(rows[5].actions.items[0].href).toBe(`/referral/${caseReference}/notes/non-contact-session-details`)
   })

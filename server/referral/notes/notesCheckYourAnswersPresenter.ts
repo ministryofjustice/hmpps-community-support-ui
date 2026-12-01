@@ -1,5 +1,6 @@
 import type { ReferenceDataReferralPathwaysDto } from '@community-support-api'
 import type { GovukFrontendSummaryListRow } from '@govuk-frontend'
+import { formatDuration } from 'date-fns'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
 import { NoteData } from '../../@types/express'
 import { NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
@@ -96,17 +97,16 @@ export default class NotesCheckYourAnswersPresenter extends ReferralLayoutPresen
     if (!this.sessionData.startDate) {
       return ''
     }
-    const date = new Date(this.sessionData.startDate)
-    const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
-    const dayMonthYear = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-    return `${weekday} ${dayMonthYear}`
+    return new Date(this.sessionData.startDate)
+      .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      .replace(',', '')
   }
 
   private buildDurationText(): string {
-    const pluralise = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`
-    const hours = this.sessionData.durationHours ?? 0
-    const minutes = this.sessionData.durationMinutes ?? 0
-    return `${pluralise(hours, 'hour')} ${pluralise(minutes, 'minute')}`
+    return formatDuration({
+      hours: this.sessionData.durationHours ?? 0,
+      minutes: this.sessionData.durationMinutes ?? 0,
+    })
   }
 
   buildViewModel(): NotesCheckYourAnswersViewModel {
