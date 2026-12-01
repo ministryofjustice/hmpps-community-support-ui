@@ -38,45 +38,61 @@ test.describe('Referral Notes Page', () => {
     )
     await page.goto(ReferralNotesPage.url(caseReference))
 
-    const notesPage = new ReferralNotesPage(page)
-    await notesPage.verifyOnPage()
-    await notesPage.addNoteButton.click()
-
-    const noteTypePage = new ReferralNoteTypePage(page)
-    await noteTypePage.verifyOnPage()
-    await noteTypePage.selectCaseNote()
-    await noteTypePage.continue()
-
-    const pathwaysPage = new ReferralPathwaysPage(page)
-    await pathwaysPage.verifyCaseNoteOnPage()
-    await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
-    await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
-    await pathwaysPage.pathwayCheckbox('Accommodation').check()
-    await pathwaysPage.continue()
-
-    const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
-    await caseNoteDetailsPage.verifyOnPage()
-    await caseNoteDetailsPage.titleInput.fill('Case note title')
-    await caseNoteDetailsPage.detailsInput.fill('Case note details')
-    await caseNoteDetailsPage.shouldNotify()
-    await caseNoteDetailsPage.continue()
-
-    const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
-    await checkYourAnswersPage.verifyOnPage()
-    await expect(checkYourAnswersPage.summaryValue('Pathway')).toHaveText('Accommodation')
-    await expect(checkYourAnswersPage.summaryValue('Send an email')).toHaveText('Yes')
-    await expect(checkYourAnswersPage.backLink).toHaveAttribute('href', ReferralCaseNoteDetailsPage.url(caseReference))
-
-    await communitySupport.stubSubmitCaseNote(caseReference, {
-      title: 'Case note title',
-      details: 'Case note details',
-      shouldNotify: true,
-      pathways: ['8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11'],
+    await test.step('Start creating Note', async () => {
+      const notesPage = new ReferralNotesPage(page)
+      await notesPage.verifyOnPage()
+      await notesPage.addNoteButton.click()
     })
-    await checkYourAnswersPage.submit()
 
-    await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
-    await expect(notesPage.caseNoteSubmittedBanner).toBeVisible()
+    await test.step('Select Case Note', async () => {
+      const noteTypePage = new ReferralNoteTypePage(page)
+      await noteTypePage.verifyOnPage()
+      await noteTypePage.selectCaseNote()
+      await noteTypePage.continue()
+    })
+
+    await test.step('Select pathway', async () => {
+      const pathwaysPage = new ReferralPathwaysPage(page)
+      await pathwaysPage.verifyCaseNoteOnPage()
+      await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
+      await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
+      await pathwaysPage.pathwayCheckbox('Accommodation').check()
+      await pathwaysPage.continue()
+    })
+
+    await test.step('Add details', async () => {
+      const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
+      await caseNoteDetailsPage.verifyOnPage()
+      await caseNoteDetailsPage.titleInput.fill('Case note title')
+      await caseNoteDetailsPage.detailsInput.fill('Case note details')
+      await caseNoteDetailsPage.shouldNotify()
+      await caseNoteDetailsPage.continue()
+    })
+
+    await test.step('Check your answers', async () => {
+      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      await checkYourAnswersPage.verifyOnPage()
+      await expect(checkYourAnswersPage.summaryValue('Pathway')).toHaveText('Accommodation')
+      await expect(checkYourAnswersPage.summaryValue('Send an email')).toHaveText('Yes')
+      await expect(checkYourAnswersPage.backLink).toHaveAttribute(
+        'href',
+        ReferralCaseNoteDetailsPage.url(caseReference),
+      )
+
+      await communitySupport.stubSubmitCaseNote(caseReference, {
+        title: 'Case note title',
+        details: 'Case note details',
+        shouldNotify: true,
+        pathways: ['8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11'],
+      })
+      await checkYourAnswersPage.submit()
+    })
+
+    await test.step('Notes page shows success banner', async () => {
+      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
+      const notesPage = new ReferralNotesPage(page)
+      await expect(notesPage.caseNoteSubmittedBanner).toBeVisible()
+    })
   })
 
   test('creates a non-contact activity note without the does not relate option', async ({ page }) => {
@@ -99,24 +115,29 @@ test.describe('Referral Notes Page', () => {
     )
     await page.goto(ReferralNotesPage.url(caseReference))
 
-    const notesPage = new ReferralNotesPage(page)
-    await notesPage.verifyOnPage()
-    await notesPage.addNoteButton.click()
+    await test.step('Start creating Note', async () => {
+      const notesPage = new ReferralNotesPage(page)
+      await notesPage.verifyOnPage()
+      await notesPage.addNoteButton.click()
+    })
 
-    const noteTypePage = new ReferralNoteTypePage(page)
-    await noteTypePage.verifyOnPage()
-    await noteTypePage.selectNonContactActivity()
-    await noteTypePage.continue()
+    await test.step('Select non-contact activity', async () => {
+      const noteTypePage = new ReferralNoteTypePage(page)
+      await noteTypePage.verifyOnPage()
+      await noteTypePage.selectNonContactActivity()
+      await noteTypePage.continue()
+    })
 
-    const pathwaysPage = new ReferralPathwaysPage(page)
-    await pathwaysPage.verifyNonContactSessionOnPage()
-    await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
-    await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
+    await test.step('Select pathway', async () => {
+      const pathwaysPage = new ReferralPathwaysPage(page)
+      await pathwaysPage.verifyNonContactSessionOnPage()
+      await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
+      await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
+      await pathwaysPage.selectOption('Employment')
+      await pathwaysPage.continue()
+    })
 
-    await pathwaysPage.selectOption('Employment')
-    await pathwaysPage.continue()
-
-    await test.step('complete activity details', async () => {
+    await test.step('Complete activity details', async () => {
       const pom = new DetailsOfNonContactActivityPage(page)
       await pom.completeForm({
         date: '30/11/2026',
