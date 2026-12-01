@@ -111,5 +111,8 @@ test.describe('Referral Notes Page', () => {
     await pathwaysPage.verifyNonContactSessionOnPage()
     await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
     await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
+
+    await pathwaysPage.selectOption('Employment')
+    await pathwaysPage.continue()
   })
 })
