@@ -30,4 +30,8 @@ export default class AbstractPage {
   async clickManageUserDetails() {
     await this.manageUserDetails.first().click()
   }
+
+  getErrorBanner(): Locator {
+    return this.page.locator('[data-testid="error-messages"]')
+  }
 }

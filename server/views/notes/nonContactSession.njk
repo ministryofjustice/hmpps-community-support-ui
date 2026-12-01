@@ -9,7 +9,7 @@
 {% set pageTitle = "Non Contact Session – " + applicationName %}
 {% set mainClasses = "govuk-body" %}
 
-{% block content %}
+{% block contentBody %}
 <h1 class="govuk-heading-l">{{content.pageHeader}}</h1>
 <form method="post">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">

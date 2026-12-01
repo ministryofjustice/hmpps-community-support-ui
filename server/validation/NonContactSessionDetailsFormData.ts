@@ -1,8 +1,8 @@
-import { isExists, startOfDay } from 'date-fns'
+import { isAfter, isExists, startOfDay } from 'date-fns'
 import { z } from 'zod'
 import { globalContent } from '../../assets/content/GlobalContent'
 
-const { errors, activity } = globalContent.referral.id.notes['non-contact-session-details']
+const { errors, activity, title, time } = globalContent.referral.id.notes['non-contact-session-details']
 
 const dateRegex: RegExp = /^$|^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
 
@@ -17,6 +17,8 @@ const getDate = (dateStr: string): Date | undefined => {
   return isExists(year, month - 1, day) ? startOfDay(`${year}-${month}-${day}`) : undefined
 }
 
+const isFutureDate = (date: Date | undefined) => (date ? !isAfter(date, new Date()) : true)
+
 const DateSchema = z
   .string()
   .nonempty({ error: errors.date.empty })
@@ -26,37 +28,45 @@ const DateSchema = z
 const isNumeric = (value: string): boolean => !Number.isNaN(Number(value))
 
 const minuteSchema = z
-  .int({ error: errors.time.minute.empty })
-  .min(0, { error: errors.time.minute.tooSmall })
+  .int({ error: errors.time.minute.invalid })
+  .min(0, { error: errors.time.minute.invalid })
   .max(59, { error: errors.time.minute.tooLarge })
 
 const minuteStringSchema = z
   .string()
-  .min(1, { error: errors.time.minute.empty })
-  .refine(isNumeric, { error: errors.time.minute.number })
+  .min(1, { error: errors.time.empty })
+  .refine(isNumeric, { error: errors.time.minute.invalid })
   .transform(Number)
   .pipe(minuteSchema)
 
-const hourSchema = z.int({ error: 'must be a whole number' }).min(0, { error: 'must be zero or more' })
+const hourSchema = z
+  .int({ error: errors.time.hour.invalid })
+  .min(0, { error: errors.time.hour.invalid })
+  .max(time.hour.max, { error: errors.time.hour.tooLarge })
 
 const hourStringSchema = z
   .string()
-  .min(1, { error: errors.time.hour.empty })
-  .refine(isNumeric, { error: errors.time.hour.number })
+  .min(1, { error: errors.time.empty })
+  .refine(isNumeric, { error: errors.time.hour.invalid })
   .transform(Number)
   .pipe(hourSchema)
 
 export const NonContactSessionDetailsSchema = z
   .object({
-    date: DateSchema,
+    date: DateSchema.refine(isFutureDate, { error: errors.date.future }),
     'time-Hour': hourStringSchema,
     'time-Minute': minuteStringSchema,
-    title: z.string().min(1, { error: errors.title.empty }),
+    title: z
+      .string()
+      .min(1, { error: errors.title.empty })
+      .max(title.maxLength, { error: errors.title.max.replace('{{ size }}', title.maxLength.toString()) }),
     activity: z
       .string()
       .trim()
       .min(1, { error: errors.activity.empty })
-      .max(activity.maxLength, { error: errors.activity.max }),
+      .max(activity.maxLength, {
+        error: errors.activity.max.replace('{{ size }}', activity.maxLength.toLocaleString()),
+      }),
   })
   .refine(data => !(data['time-Hour'] === 0 && data['time-Minute'] === 0), {
     error: errors.time.empty,

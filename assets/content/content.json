@@ -585,9 +585,15 @@
             "hint": "For example, 17/5/2027."
           },
           "time": {
-            "label": "How long did it take?"
+            "label": "How long did it take?",
+            "hour": {
+              "max": 99
+            }
           },
-          "titleLabel": "Activity title",
+          "title": {
+            "label": "Activity title",
+            "maxLength": 100
+          },
           "activity": {
             "label": "Activity details",
             "maxLength": 12000
@@ -595,31 +601,28 @@
           "buttonText": "Continue",
           "errors": {
             "date": {
-              "empty": "Enter a session date",
-              "invalid": "Enter a date in the correct format, like 10/7/2025"
+              "empty": "Enter or select the date the activity took place",
+              "invalid": "Enter a date in the correct format, for example, 17/5/2027",
+              "future": "Date must be today or in the past"
             },
             "time": {
               "hour": {
-                "empty": "empty hour",
-                "number": "must be a number",
-                "whole": "must be a whole number",
-                "tooSmall": "must be zero or more"
+                "invalid": "Hours must only include numbers 0 to 9",
+                "tooLarge": "Hours must be 99 or less"
               },
               "minute": {
-                "empty": "empty hour",
-                "number": "must be a number",
-                "whole": "must be a whole number",
-                "tooSmall": "must be zero or more",
-                "tooLarge": "must be less than 60"
+                "invalid": "Minutes must only include numbers 0 to 9",
+                "tooLarge": "Minutes must be 59 or less"
               },
-              "empty": "empty duration"
+              "empty": "Enter how long it took"
             },
             "title": {
-              "empty": "empty title"
+              "empty": "Enter a title for the activity",
+              "max": "Activity title must be {{ size }} characters or less"
             },
             "activity": {
-              "empty": "empty title",
-              "max": "too large"
+              "empty": "Enter the details of the activity",
+              "max": "Activity details must be {{ size }} characters or less"
             }
           }
         },
@@ -1297,17 +1300,8 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": [
-      "Name",
-      "CRN/prison number",
-      "Date received"
-    ],
-    "inProgressColumnHeaders": [
-      "Name",
-      "CRN/prison number",
-      "Assigned to",
-      "Date received"
-    ],
+    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
+    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "casesInProgress": {
@@ -1326,17 +1320,8 @@
         "href": "/cases-in-progress"
       }
     ],
-    "unassignedColumnHeaders": [
-      "Name",
-      "CRN/prison number",
-      "Date received"
-    ],
-    "inProgressColumnHeaders": [
-      "Name",
-      "CRN/prison number",
-      "Assigned to",
-      "Date received"
-    ],
+    "unassignedColumnHeaders": ["Name", "CRN/prison number", "Date received"],
+    "inProgressColumnHeaders": ["Name", "CRN/prison number", "Assigned to", "Date received"],
     "noCasesMessage": "There are no {0} cases to view."
   },
   "referralDetails": {
@@ -1424,15 +1409,8 @@
       "actionPlanStatusLabel": "Status",
       "actionPlanActionsLabel": "Actions",
       "actionPlanLinkText": "View action plan",
-      "progressActiveColumnHeaders": [
-        "Date and time",
-        "Status",
-        "Action"
-      ],
-      "progressInactiveColumnHeaders": [
-        "Status",
-        "Action"
-      ],
+      "progressActiveColumnHeaders": ["Date and time", "Status", "Action"],
+      "progressInactiveColumnHeaders": ["Status", "Action"],
       "historySummary": "View ICS history"
     }
   },
