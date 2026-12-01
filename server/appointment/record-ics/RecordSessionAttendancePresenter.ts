@@ -31,6 +31,7 @@ export default class RecordSessionAttendancePresenter extends PresenterBase<Reco
   private errors: ErrorMiddlewareErrors
 
   constructor(
+    private readonly caseId: string,
     private readonly appointmentId: string,
     private readonly data: IcsFeedbackAttendanceBffDto,
     private readonly record: RecordSessionAttendanceSessionData,
@@ -81,7 +82,9 @@ export default class RecordSessionAttendancePresenter extends PresenterBase<Reco
       appointmentTime: this.data.time,
     }
     return {
-      backLink: { href: content.backLink.replace('{{ id }}', this.appointmentId) },
+      backLink: {
+        href: content.backLink.replace('{{ caseId }}', this.caseId).replace('{{ appointmentId }}', this.appointmentId),
+      },
       pageHeader: content.pageHeader,
       description: content.description,
       appointment: buildAppointmentDetails(content.appointmentDetails, appointment),

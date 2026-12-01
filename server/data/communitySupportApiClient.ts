@@ -189,7 +189,10 @@ export default class CommunitySupportApiClient extends RestClient {
     return this.get({ path: `/bff/ics-feedback/${caseRefId}/check-answers` }, asSystem(username))
   }
 
-  getIcsFeedbackAttendance(caseRefId: string, username: string): Promise<IcsFeedbackAttendanceBffDto> {
+  getIcsFeedbackAttendance(caseRefId: string,
+                           // icsId: string,
+                           username: string): Promise<IcsFeedbackAttendanceBffDto> {
+    // return this.get({ path: `/bff/ics-feedback/${caseRefId}/ics/${icsId}/attendance` }, asSystem(username))
     return this.get({ path: `/bff/ics-feedback/${caseRefId}/attendance` }, asSystem(username))
   }
 

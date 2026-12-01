@@ -99,7 +99,7 @@ const restartFeedback = (req: Request, res: Response): boolean => {
   const icsFeedback = req.session.icsFeedbackSubmission
   if (!icsFeedback || icsFeedback.caseReferenceId !== caseRefId) {
     delete req.session.icsFeedbackSubmission
-    res.redirect(`/ics-feedback/${caseRefId}/attendance`)
+    res.redirect(`/progress/${caseRefId}`)
     return true
   }
   return false
@@ -560,7 +560,7 @@ class AppointmentController {
       delete req.session.createAppointmentRequest
       delete req.session.icsFeedbackSubmission
       delete req.session.pending
-      return res.redirect(`/ics-feedback/${caseReference}/attendance`)
+      return res.redirect(`/ics-feedback/${caseReference}/${response.appointmentIcsId}/attendance`)
     }
 
     req.session.createdAppointmentMessage = generateSuccessMessage(
@@ -718,6 +718,7 @@ class AppointmentController {
       probationOffices,
       formData,
       validationErrors,
+      req.session.icsFeedbackSubmission?.appointmentId,
     )
     return presenter.renderPage(res)
   }
@@ -785,7 +786,7 @@ class AppointmentController {
     }
 
     if (this.isRetrospectiveAppointment(response.appointmentDate, response.appointmentTime)) {
-      return res.redirect(`/ics-feedback/${caseRefId}/attendance`)
+      return res.redirect(`/ics-feedback/${caseRefId}/${response.appointmentIcsId}/attendance`)
     }
 
     this.setIcsSuccessfullyScheduledBanner(req, response, caseRefId)
@@ -838,32 +839,42 @@ class AppointmentController {
   }
 
   async icsAppointmentAttendance(req: Request, res: Response): Promise<void> {
-    const { appointmentId } = req.params
+    const { caseId, appointmentId } = req.params
     const { username } = res.locals.user
 
-    const attendanceResponse = await this.appointmentService.getIcsFeedbackAttendance(appointmentId.toString(), username)
+    const attendanceResponse = await this.appointmentService.getIcsFeedbackAttendance(
+      caseId.toString(),
+      // appointmentId.toString(),
+      username,
+    )
     const { list } = res.locals.errors
     const attendedItem = list.find(({ href }) => href === '#attended')
     if (attendedItem) {
       attendedItem.text = attendedItem.text.replace('{{ firstname }}', attendanceResponse.referralFirstName)
     }
     const record = req.session.icsFeedbackSubmission?.record || {}
-    const presenter = new RecordSessionAttendancePresenter(appointmentId.toString(), attendanceResponse, record)
+    const presenter = new RecordSessionAttendancePresenter(
+      caseId.toString(),
+      appointmentId.toString(),
+      attendanceResponse,
+      record,
+    )
     presenter.renderPage(res)
   }
 
   recordIcsAppointmentAttendance(req: Request, res: Response): Promise<void> {
     return validateRequestBodyAgainstSchema(RecordSessionAttendanceFormDataSchema, req, res, data => {
       if (data) {
-        const { appointmentId } = req.params
+        const { caseId, appointmentId } = req.params
         req.session.icsFeedbackSubmission = {
-          caseReferenceId: appointmentId.toString(),
+          caseReferenceId: caseId.toString(),
+          appointmentId: appointmentId.toString(),
           record: {
             didSessionHappen: data.happened === 'Yes',
             ...(data.happened === 'Yes' && { didPersonAttend: true }),
           },
         }
-        res.redirect(recordAttendanceRedirectUrl(data, appointmentId.toString()))
+        res.redirect(recordAttendanceRedirectUrl(data, caseId.toString()))
       }
     })
   }
@@ -878,20 +889,29 @@ class AppointmentController {
     const { username } = res.locals.user
 
     if (!this.hasSessionNotHappened(req)) {
-      res.redirect(`/ics-feedback/${caseRefId}/attendance`)
+      res.redirect(`/progress/${caseRefId}`)
       return
     }
 
     const record = req.session.icsFeedbackSubmission?.record || {}
-    const attendanceResponse = await this.appointmentService.getIcsFeedbackAttendance(caseRefId.toString(), username)
+    const attendanceResponse = await this.appointmentService.getIcsFeedbackAttendance(
+      caseRefId.toString(),
+      req.session.icsFeedbackSubmission.appointmentId,
+      username,
+    )
 
-    const presenter = new DidAttendPresenter(caseRefId, attendanceResponse, record)
+    const presenter = new DidAttendPresenter(
+      caseRefId,
+      attendanceResponse,
+      record,
+      req.session.icsFeedbackSubmission.appointmentId,
+    )
     presenter.renderPage(res)
   }
 
   async recordDidAttend(req: Request, res: Response): Promise<void> {
     if (!this.hasSessionNotHappened(req)) {
-      return res.redirect(`/ics-feedback/${req.params.caseRefId}/attendance`)
+      return res.redirect(`/progress/${req.params.caseRefId}`)
     }
 
     return validateRequestBodyAgainstSchema(DidAttendFormDataSchema, req, res, data => {
@@ -899,6 +919,7 @@ class AppointmentController {
         const { caseRefId } = req.params
         req.session.icsFeedbackSubmission = {
           caseReferenceId: caseRefId.toString(),
+          appointmentId: req.session.icsFeedbackSubmission.appointmentId,
           record: {
             ...req.session.icsFeedbackSubmission?.record,
             didPersonAttend: data.didAttend === 'Yes',
@@ -1184,7 +1205,7 @@ class AppointmentController {
         actionsBeforeNextSession: req.body.actionsBeforeNextSession,
       },
       caseReferenceId: caseRefId,
-    } as IcsFeedbackSubmission & { caseReferenceId: string }
+    } as IcsFeedbackSubmission & { caseReferenceId: string; appointmentId: string }
 
     validateRequestBodyAgainstSchema(NextStepsFormDataSchema, req, res, () => {
       res.redirect(`/ics-feedback/${caseRefId}/check-answers`)
@@ -1432,7 +1453,7 @@ class AppointmentController {
     delete req.session.ChangeAppointmentDetails
 
     if (this.isRetrospectiveAppointment(response.appointmentDate, response.appointmentTime)) {
-      return res.redirect(`/ics-feedback/${caseRefId}/attendance`)
+      return res.redirect(`/ics-feedback/${caseRefId}/${response.appointmentIcsId}/attendance`)
     }
 
     this.setReferralProgressBanner(req, caseRefId, 'The ICS details have been changed')

@@ -68,7 +68,11 @@ export default function createApp(services: Services): express.Application {
     })
     app.post('/test/setup-session-feedback-session', (req, res) => {
       if (!req.session.icsFeedbackSubmission) {
-        req.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: '' }
+        req.session.icsFeedbackSubmission = {
+          record: { didSessionHappen: true },
+          caseReferenceId: '',
+          appointmentId: '',
+        }
       }
       if (req.body?.caseRefId !== '') {
         req.session.icsFeedbackSubmission = req.body.icsFeedbackSubmission

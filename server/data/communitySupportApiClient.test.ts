@@ -598,7 +598,6 @@ describe('CommunitySupportApiClient tests', () => {
       ],
       ['did-session-take-place', 'DidSessionTakePlace', c => c.getIcsFeedbackDidSessionTakePlace(caseRefId, username)],
       ['check-answers', 'CheckAnswers', c => c.getIcsFeedbackCheckAnswers(caseRefId, username)],
-      ['attendance', 'Attendance', c => c.getIcsFeedbackAttendance(caseRefId, username)],
       ['session-details', 'SessionDetails', c => c.getIcsFeedbackSessionDetails(caseRefId, username)],
     ]
 
@@ -608,6 +607,16 @@ describe('CommunitySupportApiClient tests', () => {
       nock('http://localhost:8080').get(`/bff/ics-feedback/${caseRefId}/${page}`).reply(200, mockResponse)
 
       await expect(call(communitySupportApiClient)).resolves.toEqual(mockResponse)
+    })
+
+    it('calls /bff/ics-feedback/{caseRefId}/ics/{icsId}/attendance', async () => {
+      const mockResponse = { page: 'attendance' }
+
+      nock('http://localhost:8080').get(`/bff/ics-feedback/${caseRefId}/ics/ics-1/attendance`).reply(200, mockResponse)
+
+      await expect(communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics-1', username)).resolves.toEqual(
+        mockResponse,
+      )
     })
 
     it('calls /bff/referral-details/{caseRefId}/ics-view-or-change', async () => {

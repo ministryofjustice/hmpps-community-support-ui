@@ -50,7 +50,12 @@ const getStatusConfig = (
       tagClass: 'govuk-tag--red',
       actions: isProbationPractitioner
         ? []
-        : [{ label: 'Add attendance and feedback', href: `/ics-feedback/${caseReference}/attendance` }],
+        : [
+            {
+              label: 'Add attendance and feedback',
+              href: `/ics-feedback/${caseReference}/${appointmentIcsId}/attendance`,
+            },
+          ],
     },
     DID_NOT_HAPPEN: {
       label: 'Did not happen',
