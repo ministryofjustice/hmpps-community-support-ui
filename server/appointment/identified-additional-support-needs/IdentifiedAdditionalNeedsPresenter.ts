@@ -16,7 +16,7 @@ export default class IdentifiedAdditionalSupportNeedsPresenter extends Presenter
   constructor(
     private readonly caseRefId: string,
     private readonly referralFirstName: string,
-    private readonly existingSupportNeedsdata: IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto,
+    private readonly existingSupportNeedsData: IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto,
     private readonly identifiedAdditionalNeeds: IdentifiedAdditionalNeedsFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
   ) {
@@ -108,7 +108,7 @@ export default class IdentifiedAdditionalSupportNeedsPresenter extends Presenter
       backLink: { href: content.backLinkHref.replace('{{ id }}', this.caseRefId) },
       existingSupportNeedsDetails: this.buildExistingSupportNeedsDetails(
         content,
-        this.existingSupportNeedsdata?.referralSupportNeeds,
+        this.existingSupportNeedsData?.referralSupportNeeds,
       ),
       formData,
     }
