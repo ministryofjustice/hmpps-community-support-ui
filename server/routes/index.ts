@@ -440,6 +440,10 @@ export default function routes({
 
   post('/referral/task-list/service-days', (req, res) => draftReferralController.updateServiceDaysPage(req, res))
 
+  get('/referral/task-list/select-sentence', (req, res) => draftReferralController.showSelectSentence(req, res))
+
+  post('/referral/task-list/select-sentence', (req, res) => draftReferralController.selectSentence(req, res))
+
   get('/referral/task-list/offence-sentence', (req, res) => draftReferralController.showOffenceSentencePage(req, res))
 
   post('/referral/task-list/offence-sentence', (req, res) =>

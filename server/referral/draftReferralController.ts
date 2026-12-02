@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import z from 'zod'
 import {
   AdditionalInformationForTheDeliveryPartner,
   AdditionalSupportNeedsRequest,
@@ -36,6 +37,7 @@ import {
 } from '../validation/AdditionalInformationForTheDeliveryPartnerFormData'
 import OffenceSentencePresenter from './OffenceSentence/OffenceSentencePresenter'
 import { OffenceSentenceFormData, OffenceSentenceSchema } from '../validation/OffenceSentenceFormData'
+import SentenceSelectionPresenter from './OffenceSentence/SentenceSelectionPresenter'
 
 const findAPersonURL = '/referral/new/find-a-person' as const
 const taskListURL = '/referral/task-list' as const
@@ -44,6 +46,11 @@ const needsInterpreterURL = '/referral/task-list/needs-an-interpreter' as const
 const serviceEndDateURL = '/referral/task-list/service-end-date' as const
 const serviceDaysURL = '/referral/task-list/service-days' as const
 const offenceSentenceURL = '/referral/task-list/offence-sentence' as const
+const selectSentenceURL = '/referral/task-list/select-sentence' as const
+const sentenceSaveError = (error: unknown): string =>
+  typeof error === 'object' && error !== null && 'responseStatus' in error && error.responseStatus === 400
+    ? globalContent.referral.taskList.sentenceSelection.selectionError
+    : globalContent.referral.taskList.sentenceSelection.saveError
 const additionalInformationForDeliveryPartnerURL =
   '/referral/task-list/additional-information-for-the-delivery-partner' as const
 
@@ -270,7 +277,7 @@ export default class DraftReferralController {
         }
 
         await this.referralService.updateServiceDaysPage(referralId, updateData, username)
-        return res.redirect(offenceSentenceURL)
+        return res.redirect(selectSentenceURL)
       } catch (e) {
         logger.error(e)
         const updateErrorMessage = 'Something has gone wrong updating the service days'
@@ -280,11 +287,52 @@ export default class DraftReferralController {
     })
   }
 
+  async showSelectSentence(req: Request, res: Response) {
+    const referralId = req.session?.draftReferralId
+    if (!referralId) return res.redirect(taskListURL)
+    const { username } = res.locals.user
+    const formData = JSON.parse(req.flash('value').at(0) || '{}')
+    const error = req.flash('sentenceSelectionError').at(0)
+    try {
+      const data = await this.referralService.getSentenceCandidates(referralId, username)
+      if (!error && (data.candidates.length === 1 || (data.candidates.length === 0 && data.selectedSentenceId))) {
+        return res.redirect(offenceSentenceURL)
+      }
+      return new SentenceSelectionPresenter(data, res.locals.errors, formData.sentenceId, error).renderPage(res)
+    } catch (e) {
+      logger.error('Error retrieving sentence candidates:', e)
+      return new SentenceSelectionPresenter(
+        null,
+        res.locals.errors,
+        undefined,
+        globalContent.referral.taskList.sentenceSelection.retrievalError,
+      ).renderPage(res)
+    }
+  }
+
+  async selectSentence(req: Request, res: Response) {
+    const referralId = req.session?.draftReferralId
+    if (!referralId) return res.redirect(taskListURL)
+    const schema = z.object({
+      sentenceId: z.string({ error: 'Select a sentence' }).regex(/^\d+$/, 'Select a sentence'),
+    })
+    return validateRequestBodyAgainstSchema(schema, req, res, async ({ sentenceId }) => {
+      try {
+        await this.referralService.selectSentence(referralId, sentenceId, res.locals.user.username)
+        return res.redirect(offenceSentenceURL)
+      } catch (e) {
+        logger.error('Error selecting sentence:', e)
+        req.flash('sentenceSelectionError', sentenceSaveError(e))
+        return res.redirect(selectSentenceURL)
+      }
+    })
+  }
+
   async showOffenceSentencePage(req: Request, res: Response) {
     const { username } = res.locals.user
     const referralId = req.session?.draftReferralId
     const postFormDataRaw = req.flash('value').at(0)
-    const formData = JSON.parse(postFormDataRaw || '{}')
+    const formData = postFormDataRaw ? JSON.parse(postFormDataRaw) : req.session.offenceSentenceForm || {}
     const validationErrors = res.locals.errors
 
     if (!referralId) {
@@ -293,13 +341,28 @@ export default class DraftReferralController {
     }
 
     try {
-      const data = await this.referralService.getOffenceSentencePage(referralId, username)
-      const presenter = new OffenceSentencePresenter(data, validationErrors, formData)
+      const candidates = await this.referralService.getSentenceCandidates(referralId, username)
+      const sentenceId =
+        candidates.selectedSentenceId ??
+        (candidates.candidates.length === 1 ? candidates.candidates[0].sentenceId : undefined)
+      if (!sentenceId) return res.redirect(selectSentenceURL)
+      const data = await this.referralService.getOffenceSentencePage(referralId, username, sentenceId)
+      const presenter = new OffenceSentencePresenter(
+        data,
+        validationErrors,
+        formData,
+        sentenceId,
+        candidates.candidates.length > 1,
+      )
       return presenter.renderPage(res)
     } catch (error) {
       logger.error('Error retrieving offence sentence page:', error)
-      req.flash('offenceSentenceError', 'Failed to load offence sentence page')
-      return res.redirect(taskListURL)
+      return new SentenceSelectionPresenter(
+        null,
+        validationErrors,
+        undefined,
+        globalContent.referral.taskList.sentenceSelection.retrievalError,
+      ).renderPage(res)
     }
   }
 
@@ -315,12 +378,16 @@ export default class DraftReferralController {
     return validateRequestBodyAgainstSchema(OffenceSentenceSchema, req, res, async (form: OffenceSentenceFormData) => {
       try {
         await this.referralService.updateOffenceSentencePage(referralId, form, username)
+        delete req.session.offenceSentenceForm
         return res.redirect(additionalInformationForDeliveryPartnerURL)
       } catch (e) {
         logger.error(e)
-        const updateErrorMessage = 'Something has gone wrong updating the offence sentence'
-        req.flash('offenceSentenceError', updateErrorMessage)
-        return res.redirect(offenceSentenceURL)
+        req.session.offenceSentenceForm = {
+          hasLicenceConditionsOrZones: form.hasLicenceConditionsOrZones ? 'Yes' : 'No',
+          licenceConditionsOrZonesDetails: form.licenceConditionsOrZonesDetails ?? '',
+        }
+        req.flash('sentenceSelectionError', sentenceSaveError(e))
+        return res.redirect(selectSentenceURL)
       }
     })
   }

@@ -75,6 +75,7 @@ import type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  SentenceCandidates,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
@@ -517,8 +518,21 @@ export default class CommunitySupportApiClient extends RestClient {
     return this.patch({ path: `/draft-referral/${referralId}/service-days`, data }, asSystem(username))
   }
 
-  getOffenceSentencePage(referralId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
-    return this.get({ path: `/bff/draft-referral/${referralId}/offence-sentence` }, asSystem(username))
+  getOffenceSentencePage(
+    referralId: string,
+    username: string,
+    sentenceId?: string,
+  ): Promise<OffenceSentenceInfoBffResponseDto> {
+    const query = sentenceId ? `?sentenceId=${encodeURIComponent(sentenceId)}` : ''
+    return this.get({ path: `/bff/draft-referral/${referralId}/offence-sentence${query}` }, asSystem(username))
+  }
+
+  getSentenceCandidates(referralId: string, username: string): Promise<SentenceCandidates> {
+    return this.get({ path: `/bff/draft-referral/${referralId}/sentences` }, asSystem(username))
+  }
+
+  selectSentence(referralId: string, sentenceId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
+    return this.patch({ path: `/draft-referral/${referralId}/sentence`, data: { sentenceId } }, asSystem(username))
   }
 
   updateOffenceSentencePage(

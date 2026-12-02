@@ -1,9 +1,7 @@
 import { GovukFrontendSummaryListRow } from '@govuk-frontend'
-import type { components } from '../../../@types/communitySupportApi/imported'
 import PresenterBase from '../../../presenter/presenterBase'
 import { ActionPlanRemoveOutcomeViewModel } from './actionPlanRemoveOutcomeViewModel'
-
-type ActionPlanSummaryNeed = components['schemas']['ActionPlanSummaryNeed']
+import { ActionPlanSummaryNeed } from '@community-support-api'
 
 export default class ActionPlanRemoveOutcomePresenter extends PresenterBase<ActionPlanRemoveOutcomeViewModel> {
   constructor(
