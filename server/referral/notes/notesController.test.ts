@@ -295,12 +295,16 @@ describe('NotesController', () => {
         list: ['titleInput'],
         messages: { titleInput: { text: 'Enter a title for the case note' } },
       } as ErrorMiddlewareErrors
-      req.session.note = { noteType: 'CASE_NOTE' }
+      req.session.note = { noteType: 'CASE_NOTE', title: 'Saved title', details: 'Saved details', shouldNotify: true }
+      req.flash = jest
+        .fn()
+        .mockReturnValue([JSON.stringify({ titleInput: '', detailsInput: 'New details', shouldNotify: 'no' })])
 
       await controller.showCaseNoteDetails(req, res)
+
       expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
         caseReference,
-        { noteType: 'CASE_NOTE' },
+        { noteType: 'CASE_NOTE', title: '', details: 'New details', shouldNotify: false },
         {
           list: ['titleInput'],
           messages: { titleInput: { text: 'Enter a title for the case note' } },
@@ -338,16 +342,12 @@ describe('NotesController', () => {
       expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/check-your-answers')
     })
 
-    it('flashes errors if no data', async () => {
+    it('flashes errors if no data and does not save to the session', async () => {
       req.url = '/referral/AB1234CD/notes/case-note-details'
       await controller.submitCaseNoteDetails(req, res)
 
-      expect(req.session.note).toEqual({
-        noteType: 'CASE_NOTE',
-        title: undefined,
-        details: undefined,
-        shouldNotify: undefined,
-      })
+      expect(req.session.note).toEqual({ noteType: 'CASE_NOTE' })
+      expect(req.flash).toHaveBeenCalledWith('value', JSON.stringify({}))
       expect(req.flash).toHaveBeenCalledWith('titleInputError', 'Enter a title for the case note')
       expect(req.flash).toHaveBeenCalledWith('detailsInputError', 'Enter the details of the case note')
       expect(req.flash).toHaveBeenCalledWith(
@@ -357,17 +357,16 @@ describe('NotesController', () => {
       expect(res.redirect).toHaveBeenCalledWith(req.url)
     })
 
-    it('flashes errors if input too long', async () => {
+    it('flashes errors if input too long and does not save to the session', async () => {
       req.body = { titleInput: 'x'.repeat(101), detailsInput: 'x'.repeat(12001), shouldNotify: 'no' }
       req.url = '/referral/AB1234CD/notes/case-note-details'
       await controller.submitCaseNoteDetails(req, res)
 
-      expect(req.session.note).toEqual({
-        noteType: 'CASE_NOTE',
-        title: 'x'.repeat(101),
-        details: 'x'.repeat(12001),
-        shouldNotify: false,
-      })
+      expect(req.session.note).toEqual({ noteType: 'CASE_NOTE' })
+      expect(req.flash).toHaveBeenCalledWith(
+        'value',
+        JSON.stringify({ titleInput: 'x'.repeat(101), detailsInput: 'x'.repeat(12001), shouldNotify: 'no' }),
+      )
       expect(req.flash).toHaveBeenCalledWith('titleInputError', 'Case note title must be 100 characters or less')
       expect(req.flash).toHaveBeenCalledWith('detailsInputError', 'Case note details must be 12000 characters or less')
       expect(res.redirect).toHaveBeenCalledWith(req.url)

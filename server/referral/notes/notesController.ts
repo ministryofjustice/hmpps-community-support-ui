@@ -45,7 +45,7 @@ export default class NotesController {
     return presenter.renderPage(res)
   }
 
-  submitNotesType(req: Request, res: Response) {
+  async submitNotesType(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     return validateRequestBodyAgainstSchema(NotesTypeSchema, req, res, async data => {
       if (req.session.note?.noteType !== data.noteType) {
@@ -91,10 +91,19 @@ export default class NotesController {
   async showCaseNoteDetails(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     const validationErrors = res.locals.errors
-    const noteSessionData: NoteData = req.session?.note
-    if (!noteSessionData) {
+    if (!req.session?.note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
+    const formData: Record<string, string> = JSON.parse(req.flash('value').at(0) || '{}')
+    const noteSessionData: NoteData =
+      formData.titleInput !== undefined
+        ? {
+            ...req.session.note,
+            title: formData.titleInput,
+            details: formData.detailsInput,
+            shouldNotify: formData.shouldNotify ? formData.shouldNotify === 'yes' : undefined,
+          }
+        : req.session.note
 
     const presenter = new NotesCaseNoteDetailsPresenter(caseReference, noteSessionData, validationErrors)
     return presenter.renderPage(res)
@@ -106,14 +115,14 @@ export default class NotesController {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
 
-    const { titleInput, detailsInput, shouldNotify } = req.body
-    req.session.note = {
-      ...req.session.note,
-      title: titleInput,
-      details: detailsInput,
-      shouldNotify: typeof shouldNotify === 'string' ? shouldNotify === 'yes' : undefined,
-    } as NoteData
-    return validateRequestBodyAgainstSchema(CaseNoteDetailsSchema, req, res, async () => {
+    return validateRequestBodyAgainstSchema(CaseNoteDetailsSchema, req, res, async data => {
+      const { titleInput, detailsInput, shouldNotify } = data
+      req.session.note = {
+        ...req.session.note,
+        title: titleInput,
+        details: detailsInput,
+        shouldNotify: shouldNotify === 'yes',
+      } as NoteData
       return res.redirect(`/referral/${caseReference}/notes/check-your-answers`)
     })
   }
@@ -129,12 +138,12 @@ export default class NotesController {
     return presenter.renderPage(res)
   }
 
-  submitNonContactSessionDetails(req: Request, res: Response) {
+  async submitNonContactSessionDetails(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     if (!req.session?.note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
-    return validateRequestBodyAgainstSchema(NonContactSessionDetailsSchema, req, res, data => {
+    return validateRequestBodyAgainstSchema(NonContactSessionDetailsSchema, req, res, async data => {
       const { title, date, activity } = data
       const caseNotes = req.session.note
       req.session.note = {
