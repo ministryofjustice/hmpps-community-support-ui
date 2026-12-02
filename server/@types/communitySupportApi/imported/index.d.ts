@@ -1187,7 +1187,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Get session method for the ICS feedback did-session-take-place page */
+    /** Get appointment type and session method for the ICS feedback did-session-take-place page */
     get: operations['getIcsFeedbackDidSessionTakePlace']
     put?: never
     post?: never
@@ -2425,6 +2425,8 @@ export interface components {
       referralFirstName: string
     }
     IcsFeedbackDidSessionTakePlaceBffDto: {
+      /** @enum {string} */
+      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
       sessionMethod: components['schemas']['SessionMethod']
     }
     IcsFeedbackCheckAnswersBffDto: {
@@ -4996,7 +4998,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Session method found */
+      /** @description Appointment type and session method found */
       200: {
         headers: {
           [name: string]: unknown

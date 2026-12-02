@@ -110,7 +110,10 @@ const stubGetIcsFeedbackPage = (
   })
 
 const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackDidSessionTakePlaceBffDto = { sessionMethod: appointment.sessionMethod }
+  const body: IcsFeedbackDidSessionTakePlaceBffDto = {
+    appointmentType: appointment.appointmentType,
+    sessionMethod: appointment.sessionMethod,
+  }
   return stubGetIcsFeedbackPage(caseRefId, 'did-session-take-place', body)
 }
 

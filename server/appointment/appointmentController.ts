@@ -733,17 +733,14 @@ class AppointmentController {
   async didSessionTakePlace(req: Request, res: Response): Promise<void> {
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const [probationOffices, icsAppointment] = await Promise.all([
-      this.referenceDataService.getProbationOffices(),
-      this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username),
-    ])
-    const { sessionMethod } = icsAppointment
+    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
+    const { sessionMethod, appointmentType } = icsAppointment
     const formData = getPendingFormData(req)
     const validationErrors = res.locals.errors
     const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
       caseRefId,
       sessionMethod,
-      probationOffices,
+      appointmentType,
       formData,
       validationErrors,
       req.session.icsFeedbackSubmission?.appointmentId,
@@ -758,6 +755,10 @@ class AppointmentController {
     const { sessionMethod } = icsAppointment
 
     storePending(req)
+
+    if (req.body.didSessionTakePlaceAsPlanned === 'no') {
+      return res.redirect(`/ics-feedback/${caseRefId}/did-session-take-place`)
+    }
 
     req.body.sessionMethodType = sessionMethod.type
     return validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
