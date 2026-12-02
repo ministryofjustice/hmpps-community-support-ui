@@ -514,6 +514,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{referralReference}/case-note/{caseNoteId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get a case note detail page */
+    get: operations['getCaseNote']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{referralReference}/action-plan': {
     parameters: {
       query?: never
@@ -2095,6 +2112,27 @@ export interface components {
     }
     ReferenceDataReferralPathwaysDto: {
       pathways: components['schemas']['ReferenceDataReferralPathwayDto'][]
+    }
+    CaseNoteBffResponseDto: {
+      pageTitle: string
+      heading: string
+      backLink: components['schemas']['GovukFrontendBackLink']
+      summaryList: components['schemas']['GovukFrontendSummaryList']
+    }
+    GovukFrontendBackLink: {
+      href: string
+      text: string
+    }
+    GovukFrontendSummaryList: {
+      rows: components['schemas']['GovukFrontendSummaryListRow'][]
+    }
+    GovukFrontendSummaryListContent: {
+      text?: string | null
+      html?: string | null
+    }
+    GovukFrontendSummaryListRow: {
+      key: components['schemas']['GovukFrontendSummaryListContent']
+      value: components['schemas']['GovukFrontendSummaryListContent']
     }
     AppointmentDetailsDto: {
       /** @enum {string|null} */
@@ -3768,6 +3806,65 @@ export interface operations {
         }
       }
       /** @description Referral pathways not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getCaseNote: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralReference: string
+        caseNoteId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Case note details retrieved successfully */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CaseNoteBffResponseDto']
+        }
+      }
+      /** @description Invalid referral or case note identifier */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Required role missing */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Referral, case note or author not found */
       404: {
         headers: {
           [name: string]: unknown
