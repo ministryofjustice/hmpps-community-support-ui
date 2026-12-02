@@ -8,7 +8,7 @@ import { NotesTypeSchema } from '../../validation/NotesTypeFormData'
 import NotesPathwaysPresenter from './notesPathwaysPresenter'
 import { buildNotesPathwaysSchema, NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
-import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
+import CaseNoteDetailsFormData, { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
 import NonContactSessionPresenter from './nonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
@@ -94,14 +94,14 @@ export default class NotesController {
     if (!req.session?.note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
-    const formData: Record<string, string> = JSON.parse(req.flash('value').at(0) || '{}')
+    const caseNotesDetailsFormInput = JSON.parse(req.flash('value').at(0) || '{}')
     const noteSessionData: NoteData =
-      formData.titleInput !== undefined
+      caseNotesDetailsFormInput.titleInput !== undefined
         ? {
             ...req.session.note,
-            title: formData.titleInput,
-            details: formData.detailsInput,
-            shouldNotify: formData.shouldNotify ? formData.shouldNotify === 'yes' : undefined,
+            title: caseNotesDetailsFormInput.titleInput,
+            details: caseNotesDetailsFormInput.detailsInput,
+            shouldNotify: caseNotesDetailsFormInput.shouldNotify ? caseNotesDetailsFormInput.shouldNotify === 'yes' : undefined,
           }
         : req.session.note
 
@@ -133,8 +133,8 @@ export default class NotesController {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
     const validationErrors = res.locals.errors
-    const formData = JSON.parse(req.flash('value').at(0) || '{}')
-    const presenter = new NonContactSessionPresenter(caseReference, formData, validationErrors)
+    const nonContactSessionFormInput = JSON.parse(req.flash('value').at(0) || '{}')
+    const presenter = new NonContactSessionPresenter(caseReference, nonContactSessionFormInput, validationErrors)
     return presenter.renderPage(res)
   }
 
