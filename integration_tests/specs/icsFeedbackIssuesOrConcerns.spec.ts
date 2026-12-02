@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test'
 import { IcsFeedbackSubmission } from '@community-support-api'
 import { login, resetStubs, seedSessionWithIcsFeedback } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
-import { stubFor } from '../mockApis/wiremock'
 import IcsFeedbackIssuesOrConcernsPage from '../pages/IcsFeedbackIssuesOrConcernsPage'
 
 const CASE_REFERENCE = 'AB1234CD'
@@ -22,13 +21,7 @@ test.describe('ICS feedback issues or concerns page', () => {
     await communitySupport.stubGetIcsFeedbackPage(CASE_REFERENCE, 'identified-additional-needs', {
       referralFirstName: 'John',
     })
-    await stubFor({
-      request: {
-        method: 'GET',
-        urlPathPattern: `/community-support/bff/referral/${CASE_REFERENCE}/existing-support-needs`,
-      },
-      response: { status: 404 },
-    })
+    await communitySupport.stubGetIcsFeedbackExistingSupportNeeds(CASE_REFERENCE)
   })
 
   test('shows the issues text area and required notification choice', async ({ page }) => {

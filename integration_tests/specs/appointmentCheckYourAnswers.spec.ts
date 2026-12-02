@@ -14,7 +14,7 @@ import RecordSessionAttendancePage from '../pages/RecordSessionAttendancePage'
 import IcsFeedbackCheckYourAnswersPage from '../pages/IcsFeedbackCheckYourAnswersPage'
 import IcsFeedbackIssuesOrConcernsPage from '../pages/IcsFeedbackIssuesOrConcernsPage'
 import ReferralAppointmentsPage from '../pages/referralAppointmentsPage'
-import { getMatchingRequests, stubFor } from '../mockApis/wiremock'
+import { getMatchingRequests } from '../mockApis/wiremock'
 
 const CASE_REFERENCE = 'AB1234CD'
 
@@ -147,13 +147,7 @@ test.describe('Appointment Check Your Answers Page', () => {
         ics.appointmentIcsId,
         CASE_REFERENCE,
       ),
-      stubFor({
-        request: {
-          method: 'GET',
-          urlPath: `/community-support/bff/referral/${CASE_REFERENCE}/existing-support-needs`,
-        },
-        response: { status: 404 },
-      }),
+      communitySupport.stubGetIcsFeedbackExistingSupportNeeds(CASE_REFERENCE),
       communitySupport.stubGetReferralAppointments(
         {
           personDetails: { firstName: 'John', lastName: 'Doe', dateOfBirth: '1980-01-01', crn: 'X123456' },
