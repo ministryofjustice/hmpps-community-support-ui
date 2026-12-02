@@ -272,6 +272,15 @@ describe('NonContactSessionDetailsSchema', () => {
       expect(issue.message).toBe('Enter the details of the activity')
     })
 
+    test('counts each line break as one character, as the browser does', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        activity: `${'a'.repeat(11000)}${'\r\n'.repeat(500)}`,
+      })
+
+      expect(result.success).toBeTruthy()
+    })
+
     test('fails when activity details exceed 12000 characters', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
