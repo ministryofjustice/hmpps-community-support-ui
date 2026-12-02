@@ -413,7 +413,7 @@ export default class CommunitySupportApiClient extends RestClient {
   async getExistingSupportNeeds(
     caseReference: string,
     username: string,
-  ): Promise<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto | null> {
+  ): Promise<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto> {
     return this.get<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto>(
       { path: `/bff/ics-feedback/${caseReference}/identified-additional-support-needs` },
       asSystem(username),
