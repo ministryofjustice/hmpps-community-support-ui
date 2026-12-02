@@ -1,7 +1,7 @@
+import { OffenceSentenceInfoBffResponseDto } from '@community-support-api'
 import OffenceSentencePresenter from './OffenceSentencePresenter'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { globalContent } from '../../../assets/content/GlobalContent'
-import { OffenceSentenceInfoBffResponseDto } from '@community-support-api'
 
 const content = globalContent.referral.taskList.offenceSentence
 

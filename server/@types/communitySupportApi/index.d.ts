@@ -218,5 +218,5 @@ export type {
   SuccessMessageResponse,
   SentenceCandidate,
   SentenceCandidates,
-  ActionPlanSummaryNeed
+  ActionPlanSummaryNeed,
 }
