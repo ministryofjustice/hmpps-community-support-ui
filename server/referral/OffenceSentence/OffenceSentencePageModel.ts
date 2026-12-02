@@ -16,6 +16,8 @@ export interface OffenceSentencePageViewModel {
   backLink: GovukFrontendBackLink
   submitHref: string
   button: GovukFrontendButton
+  sentenceId?: string
+  canChangeSentence?: boolean
   offenceSentenceCardHeading: string
   offenceSentenceSummary: GovukFrontendSummaryList
   radios: YesWithDetailOrNo
