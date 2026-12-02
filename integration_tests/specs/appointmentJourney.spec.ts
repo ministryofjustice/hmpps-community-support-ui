@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { addDays, format } from 'date-fns'
+import { addDays, format, subDays } from 'date-fns'
 import { login, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import prisonApi from '../mockApis/prisonApi'
@@ -16,35 +16,43 @@ import { getMatchingRequests } from '../mockApis/wiremock'
 
 const CASE_REFERENCE = 'AB1234CD'
 
-const appointmentResponse = {
-  appointmentIcsId: '123e4567-e89b-12d3-a456-426614174000',
-  appointmentId: '987fcdeb-51a2-43e8-9f9b-123456789abc',
-  referralId: randomUUID(),
-  caseReference: CASE_REFERENCE,
-  appointmentType: 'PRE_RELEASE_SESSION' as const,
-  appointmentDate: '2026-10-16',
-  appointmentTime: { hour: 1, minute: 30, amPm: 'pm' },
-  appointmentStatus: 'SCHEDULED' as const,
-  sessionMethod: {
-    appointmentCategory: 'IN_PERSON' as const,
-    type: 'IN_PERSON_PRISON' as const,
-    prisonCode: prisonsData[0].agencyId,
-    prisonName: prisonsData[0].description,
-  },
-  sessionCommunications: [],
-  referralFirstName: 'John',
-  referralLastName: 'Doe',
-  createdAt: '2026-10-16T10:15:30Z',
-}
-
 test.describe('Full appointment journey', () => {
+  let appointmentDate: Date
+
   test.beforeEach(async ({ page }) => {
+    const referenceDate = new Date()
+    const referralDate = subDays(referenceDate, 30)
+    appointmentDate = addDays(referenceDate, 7)
+    const appointmentResponse = {
+      appointmentIcsId: '123e4567-e89b-12d3-a456-426614174000',
+      appointmentId: '987fcdeb-51a2-43e8-9f9b-123456789abc',
+      referralId: randomUUID(),
+      caseReference: CASE_REFERENCE,
+      appointmentType: 'PRE_RELEASE_SESSION' as const,
+      appointmentDate: format(appointmentDate, 'yyyy-MM-dd'),
+      appointmentTime: { hour: 10, minute: 30, amPm: 'am' },
+      appointmentStatus: 'SCHEDULED' as const,
+      sessionMethod: {
+        appointmentCategory: 'IN_PERSON' as const,
+        type: 'IN_PERSON_PRISON' as const,
+        prisonCode: prisonsData[0].agencyId,
+        prisonName: prisonsData[0].description,
+      },
+      sessionCommunications: [],
+      referralFirstName: 'John',
+      referralLastName: 'Doe',
+      createdAt: referralDate.toISOString(),
+    }
+
     await resetStubs()
     await page.goto('/')
     await login(page)
 
     await Promise.all([
-      communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, referralInformationInCommunity),
+      communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, {
+        ...referralInformationInCommunity,
+        referralDate: format(referralDate, 'yyyy-MM-dd'),
+      }),
       communitySupport.stubGetCreateAppointmentReferenceData(CASE_REFERENCE, createAppointmentReferenceData),
       communitySupport.stubGetProbationOffices(probationOfficesData),
       prisonApi.stubGetPrisons(),
@@ -62,7 +70,7 @@ test.describe('Full appointment journey', () => {
             {
               id: '11111111-1111-4111-8111-111111111111',
               label: 'Contact session',
-              appointmentDate: '2026-10-16',
+              appointmentDate: format(appointmentDate, 'yyyy-MM-dd'),
               appointmentTime: { hour: 1, minute: 30, amPm: 'pm' },
               appointmentStatus: 'SCHEDULED',
             },
@@ -91,7 +99,7 @@ test.describe('Full appointment journey', () => {
     await appointmentTypePage.continueButton.click()
 
     const initialDetailsPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'CONTACT_SESSION')
-    await initialDetailsPage.fillDateAndTime('21/6/2026', '10', '30', 'AM')
+    await initialDetailsPage.fillDateAndTime(format(appointmentDate, 'd/M/yyyy'), '10', '30', 'AM')
     await initialDetailsPage.videoCallRadioButton.click()
     await initialDetailsPage.videoCallReasonInput.fill('Initial reason')
     await initialDetailsPage.informedByPhoneCheckbox.check()
@@ -101,13 +109,18 @@ test.describe('Full appointment journey', () => {
     await expect(initialCyaPage.methodRow).toContainText('Video call')
     await expect(initialCyaPage.reasonSessionNotInPersonRow).toContainText('Initial reason')
     await initialCyaPage.changeLink.click()
+    await expect(page).toHaveURL(`/referral/${CASE_REFERENCE}/create-an-appointment/appointment-details`)
+    const returnedContactPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'CONTACT_SESSION')
+    await expect(returnedContactPage.videoCallRadioButton).toBeChecked()
+    await expect(returnedContactPage.videoCallReasonInput).toHaveValue('Initial reason')
+    await returnedContactPage.backLink.click()
     await AppointmentTypePage.verifyOnPage(page)
 
     await page.getByRole('radio', { name: 'Pre-release session' }).check()
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
 
     const preReleaseDetailsPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
-    await preReleaseDetailsPage.fillDateAndTime('21/6/2026', '10', '30', 'AM')
+    await preReleaseDetailsPage.fillDateAndTime(format(appointmentDate, 'd/M/yyyy'), '10', '30', 'AM')
     await preReleaseDetailsPage.prisonRadioButton.check()
     await preReleaseDetailsPage.prisonSelect.selectOption(prisonsData[0].agencyId)
     await preReleaseDetailsPage.saveAndContinueButton.click()
@@ -118,8 +131,7 @@ test.describe('Full appointment journey', () => {
     await expect(cyaPage.informedByRow).toHaveCount(0)
 
     await cyaPage.changeLink.click()
-    const typePage = await AppointmentTypePage.verifyOnPage(page)
-    await typePage.continueButton.click()
+    await expect(page).toHaveURL(`/referral/${CASE_REFERENCE}/create-an-appointment/appointment-details`)
     const returnedPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
     await expect(returnedPage.prisonRadioButton).toBeChecked()
     await expect(returnedPage.prisonSelect).toHaveValue(prisonsData[0].agencyId)
@@ -132,7 +144,7 @@ test.describe('Full appointment journey', () => {
     const appointmentsAfterBooking = new ReferralAppointmentsPage(page)
     await expect(appointmentsAfterBooking.successAlert).toContainText('Pre-release session booked')
     await expect(appointmentsAfterBooking.successAlert).toContainText(
-      'Pre-release session booked for 16 October 2026 at 1:30pm',
+      `Pre-release session booked for ${format(appointmentDate, 'dd MMMM yyyy')} at 10:30am`,
     )
 
     await page.reload()
@@ -152,11 +164,11 @@ test.describe('Full appointment journey', () => {
     expect(requestBody).not.toHaveProperty('meetAtTheGate')
   })
 
-  for (const method of ['PHONE', 'VIDEO'] as const) {
+  ;(['PHONE', 'VIDEO'] as const).forEach(method => {
     test(`submits a pre-release ${method.toLowerCase()} session with its reason`, async ({ page }) => {
       await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'PRE_RELEASE_SESSION'))
       const detailsPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
-      await detailsPage.fillDateAndTime(format(addDays(new Date(), 7), 'd/M/yyyy'), '10', '30', 'AM')
+      await detailsPage.fillDateAndTime(format(appointmentDate, 'd/M/yyyy'), '10', '30', 'AM')
       await (method === 'PHONE' ? detailsPage.phoneCallRadioButton : detailsPage.videoCallRadioButton).check()
       await (method === 'PHONE' ? detailsPage.phoneCallReasonInput : detailsPage.videoCallReasonInput).fill(
         'The person cannot attend in person',
@@ -181,5 +193,5 @@ test.describe('Full appointment journey', () => {
       expect(requestBody.sessionCommunication).toEqual([])
       expect(requestBody).not.toHaveProperty('meetAtTheGate')
     })
-  }
+  })
 })

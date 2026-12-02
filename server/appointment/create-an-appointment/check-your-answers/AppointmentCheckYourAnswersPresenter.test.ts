@@ -42,7 +42,7 @@ describe('AppointmentCheckYourAnswersPresenter', () => {
             }
           : undefined,
       )
-      expect(viewModel.submitButtonText).toBe(expected ? 'Continue' : 'Submit')
+      expect(viewModel.submitButtonText).toBe(expected ? 'Continue' : 'Save and continue')
     })
 
     it.each(['ICS', 'CONTACT_SESSION', 'PRE_RELEASE_SESSION', 'POST_RELEASE_SESSION', 'HANDOVER_SESSION'])(
@@ -66,8 +66,8 @@ describe('AppointmentCheckYourAnswersPresenter', () => {
           text: "As you've entered a date and time in the past, we'll ask you to add appointment feedback.",
         })
         expect(futureViewModel.whatHappensNext).toBeUndefined()
-        expect(pastViewModel.submitButtonText).toBe(appointmentType === 'ICS' ? 'Continue' : 'Submit')
-        expect(futureViewModel.submitButtonText).toBe('Submit')
+        expect(pastViewModel.submitButtonText).toBe(appointmentType === 'ICS' ? 'Continue' : 'Save and continue')
+        expect(futureViewModel.submitButtonText).toBe('Save and continue')
       },
     )
 
@@ -80,7 +80,7 @@ describe('AppointmentCheckYourAnswersPresenter', () => {
       ).buildViewModel()
 
       expect(viewModel.whatHappensNext).toBeUndefined()
-      expect(viewModel.submitButtonText).toBe('Submit')
+      expect(viewModel.submitButtonText).toBe('Save and continue')
     })
 
     it('renders the message below the summary without a notification banner', () => {
@@ -129,7 +129,7 @@ describe('AppointmentCheckYourAnswersPresenter', () => {
     expect(viewModel.pageHeader).toBe(`Check the details before booking the ${label}`)
   })
 
-  it('abbreviates the initial contact session heading but keeps the full summary card label', () => {
+  it('uses ICS in the heading and the full label in the summary card', () => {
     const presenter = new AppointmentCheckYourAnswersPresenter(
       'AB1234CD',
       'John',
@@ -143,6 +143,7 @@ describe('AppointmentCheckYourAnswersPresenter', () => {
     expect(viewModel.pageTitle).toBe('Check the details before booking the ICS')
     expect(viewModel.pageHeader).toBe('Check the details before booking the ICS')
     expect(viewModel.appointmentSummary.card.title.text).toBe('Initial contact session')
+    expect(viewModel.appointmentSummary.card.actions.items[0].visuallyHiddenText).toBe('Initial contact session')
   })
 
   it('uses the selected pre-release appointment type in the page title and summary card', () => {

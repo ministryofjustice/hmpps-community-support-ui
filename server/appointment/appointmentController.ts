@@ -304,7 +304,8 @@ const generateSuccessMessage = (
   appointmentDate: string,
   appointmentTime: AppointmentTimeResponse,
 ): { title: string; message: string } => {
-  const appointmentTypeLabel = getAppointmentTypeLabel(appointmentType)
+  const appointmentTypeLabel =
+    parseAppointmentType(appointmentType) === 'ICS' ? 'ICS' : getAppointmentTypeLabel(appointmentType)
 
   return {
     title: `${appointmentTypeLabel} booked`,
