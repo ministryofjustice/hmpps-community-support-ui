@@ -8,7 +8,7 @@ import { NotesTypeSchema } from '../../validation/NotesTypeFormData'
 import NotesPathwaysPresenter from './notesPathwaysPresenter'
 import { buildNotesPathwaysSchema, NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
-import CaseNoteDetailsFormData, { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
+import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
 import NonContactSessionPresenter from './nonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
@@ -101,7 +101,9 @@ export default class NotesController {
             ...req.session.note,
             title: caseNotesDetailsFormInput.titleInput,
             details: caseNotesDetailsFormInput.detailsInput,
-            shouldNotify: caseNotesDetailsFormInput.shouldNotify ? caseNotesDetailsFormInput.shouldNotify === 'yes' : undefined,
+            shouldNotify: caseNotesDetailsFormInput.shouldNotify
+              ? caseNotesDetailsFormInput.shouldNotify === 'yes'
+              : undefined,
           }
         : req.session.note
 
