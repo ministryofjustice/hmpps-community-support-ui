@@ -25,6 +25,7 @@ type ReferralAppointmentsBffResponseDto = components['schemas']['ReferralAppoint
 type ReferenceDataReferralPathwaysDto = components['schemas']['ReferenceDataReferralPathwaysDto']
 type ReferenceDataReferralPathwayDto = components['schemas']['ReferenceDataReferralPathwayDto']
 type SubmitCaseNoteRequest = components['schemas']['SubmitCaseNoteRequest']
+type SubmitNonContactSessionRequest = components['schemas']['SubmitNonContactSessionRequest']
 type SuccessMessageResponse = components['schemas']['SuccessMessageResponse']
 type ReferralNoteOrNonContactSessionDto = components['schemas']['ReferralNoteOrNonContactSessionDto']
 type ReferralNotesBffResponseDto = components['schemas']['ReferralNotesBffResponseDto']
@@ -208,5 +209,6 @@ export type {
   ReferenceDataReferralPathwaysDto,
   ReferenceDataReferralPathwayDto,
   SubmitCaseNoteRequest,
+  SubmitNonContactSessionRequest,
   SuccessMessageResponse,
 }

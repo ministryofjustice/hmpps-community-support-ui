@@ -12,11 +12,12 @@ import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
 import NonContactSessionPresenter from './nonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
+import {
+  CaseNoteSubmissionSchema,
+  NonContactSessionSubmissionSchema,
+} from '../../validation/NotesCheckYourAnswersFormData'
 
 const NOTES_PAGE_SIZE = 25
-
-const isCaseNoteComplete = (note?: NoteData): boolean =>
-  !!note.pathways?.length && note.title !== undefined && note.details !== undefined && note.shouldNotify !== undefined
 
 export default class NotesController {
   constructor(private readonly referralService: ReferralService) {}
@@ -149,7 +150,7 @@ export default class NotesController {
     const { caseReference } = req.params as { caseReference: string }
     const { username } = res.locals.user
     const noteSessionData: NoteData = req.session?.note
-    if (noteSessionData?.noteType === 'CASE_NOTE' && isCaseNoteComplete(noteSessionData)) {
+    if (noteSessionData?.noteType === 'CASE_NOTE' && CaseNoteSubmissionSchema.safeParse(noteSessionData).success) {
       await this.referralService.submitCaseNote(
         caseReference,
         {
@@ -162,6 +163,26 @@ export default class NotesController {
       )
       delete req.session.note
       req.session.noteAlertType = 'ADD_CASE_NOTE'
+      return res.redirect(`/referral/${caseReference}/notes`)
+    }
+    if (
+      noteSessionData?.noteType === 'NON_CONTACT_SESSION' &&
+      NonContactSessionSubmissionSchema.safeParse(noteSessionData).success
+    ) {
+      await this.referralService.submitNonContactSession(
+        caseReference,
+        {
+          title: noteSessionData.title,
+          details: noteSessionData.details,
+          startDate: new Date(noteSessionData.startDate).toISOString(),
+          durationHours: noteSessionData.durationHours,
+          durationMinutes: noteSessionData.durationMinutes,
+          pathways: noteSessionData.pathways.filter(pathway => pathway !== NO_PATHWAY_VALUE),
+        },
+        username,
+      )
+      delete req.session.note
+      req.session.noteAlertType = 'ADD_NON_CONTACT_SESSION'
       return res.redirect(`/referral/${caseReference}/notes`)
     }
     return res.redirect(`/referral/${caseReference}/notes/type`)
