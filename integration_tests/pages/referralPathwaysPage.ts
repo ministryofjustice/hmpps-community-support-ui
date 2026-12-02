@@ -55,4 +55,8 @@ export default class ReferralPathwaysPage extends AbstractPage {
   async continue(): Promise<void> {
     await this.continueButton.click()
   }
+
+  selectOption(label: string): Promise<void> {
+    return this.pathwayCheckbox(label).click()
+  }
 }
