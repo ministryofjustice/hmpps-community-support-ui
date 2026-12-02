@@ -120,7 +120,7 @@ const stubGetIcsFeedbackAttendance = (caseRefId: string, appointment: Appointmen
     date: appointment.appointmentDate,
     time: appointment.appointmentTime,
   }
-  return stubGetIcsFeedbackPage(caseRefId, 'attendance', body)
+  return stubGetIcsFeedbackPage(caseRefId, `ics/${appointment.appointmentIcsId}/attendance`, body)
 }
 
 const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) => {

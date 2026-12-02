@@ -19,6 +19,7 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
     private readonly probationOffices: ProbationOffice[],
     private readonly formData?: IcsFeedbackHowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
+    private readonly appointmentId?: string,
   ) {
     super()
   }
@@ -225,7 +226,7 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
       pageHeader,
       submitButtonText: content.submitButtonText,
       submitHref: `/ics-feedback/${this.caseRefId}/did-session-take-place`,
-      backLink: { href: `/ics-feedback/${this.caseRefId}/attendance` },
+      backLink: { href: `/ics-feedback/${this.caseRefId}/${this.appointmentId}/attendance` },
       sessionLocationLines: this.buildSessionLocationLines(),
       phoneCallReasonInputArgs: this.buildPhoneCallReasonInputArgs(content),
       videoCallReasonInputArgs: this.buildVideoCallReasonInputArgs(content),

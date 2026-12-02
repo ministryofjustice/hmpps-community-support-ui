@@ -160,7 +160,12 @@ export default class ReferralAppointmentsPresenter extends ReferralLayoutPresent
                 action =>
                   !('initialContactSessionOnly' in action) || appointment.label === INITIAL_CONTACT_SESSION_LABEL,
               )
-              .map(action => `<a href="${action.href}">${action.text}</a>`)
+              .map(action => {
+                const href = action.href
+                  .replace('{{ caseId }}', this.caseReference)
+                  .replace('{{ appointmentId }}', appointment.id)
+                return `<a href="${href}">${action.text}</a>`
+              })
               .join('<br> '),
             attributes: {
               'data-sort-value': status.text,

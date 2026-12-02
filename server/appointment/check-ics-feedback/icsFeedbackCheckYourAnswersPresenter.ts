@@ -63,7 +63,9 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
                 actions: {
                   items: [
                     {
-                      href: row.changeHref.replace('caseRefId', this.caseRefId),
+                      href: row.changeHref
+                        .replace('caseRefId', this.caseRefId)
+                        .replace('{{ appointmentId }}', this.appointmentId),
                       text: 'Change',
                       visuallyHiddenText: this.replacePlaceholders(row.hint),
                     },
@@ -207,6 +209,10 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
       return this.icsFeedbackSubmission.record.howTheyTriedToContactThePerson
     }
     return null
+  }
+
+  private get appointmentId(): string {
+    return (this.icsFeedbackSubmission as { appointmentId?: string }).appointmentId ?? ''
   }
 
   private getBackLinkHref(content: IcsFeedbackCheckYourAnswersContent): string {

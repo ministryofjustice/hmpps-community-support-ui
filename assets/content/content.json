@@ -309,17 +309,17 @@
           "prisonLabel": "Prison",
           "appointmentAddressLabel": "Appointment address",
           "reasonSessionNotInPersonLabel": "Reason session is not in person",
-          "meetAtTheGateLabel": "Meeting at the gate",
+          "meetAtTheGateLabel": "Is this a meet at the gate session?",
           "informedLabel": "How {{ firstname }} was informed about the session",
           "whatHappensNextHeading": "What happens next",
           "retrospectiveAppointmentText": "As you've entered a date and time in the past, we'll ask you to add appointment feedback.",
           "changeLinkText": "Change",
           "changeLinkVisualText": "appointment details",
-          "changeLinkHref": "/referral/{{ id }}/create-an-appointment/appointment-type",
+          "changeLinkHref": "/referral/{{ id }}/create-an-appointment/appointment-details",
           "continueButtonText": "Continue",
-          "submitButtonText": "Submit",
+          "submitButtonText": "Save and continue",
           "submitHref": "/referral/{{ id }}/create-an-appointment/check-your-answers",
-          "backLink": "/referral/{{ id }}/create-an-appointment/appointment-type"
+          "backLink": "/referral/{{ id }}/create-an-appointment/appointment-details"
         },
         "appointmentDetails": {
           "pageHeader": "Schedule the session",
@@ -480,8 +480,8 @@
             "text": "Needs feedback",
             "actions": [
               {
-                "text": "Add attendance and feedback",
-                "href": "#"
+                "text": "Add feedback",
+                "href": "/ics-feedback/{{ caseId }}/{{ appointmentId }}/attendance"
               }
             ]
           },
@@ -1464,7 +1464,7 @@
           },
           "submitButtonText": "Continue"
         },
-        "backLink": "/progress/{{ id }}"
+        "backLink": "/progress/{{ caseId }}"
       },
       "didAttend": {
         "appointmentDetails": {
@@ -1480,7 +1480,7 @@
           },
           "submitButtonText": "Continue"
         },
-        "backLink": "/ics-feedback/{{ id }}/attendance"
+        "backLink": "/ics-feedback/{{ id }}/{{ appointmentId }}/attendance"
       },
       "sessionFeedback": {
         "pageTitle": "Session feedback – ICS feedback – Community Support",
@@ -1653,7 +1653,7 @@
               {
                 "text": "Did the session happen?",
                 "hint": "Whether the session happened",
-                "changeHref": "/ics-feedback/caseRefId/attendance"
+                "changeHref": "/ics-feedback/caseRefId/{{ appointmentId }}/attendance"
               },
               {
                 "text": "Did {{ firstname }} come to the {{ session }}?",

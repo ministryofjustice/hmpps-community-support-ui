@@ -36,7 +36,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
 
   // IPB-2210:AC1
   test('Navigation to non-attendance screen', async ({ page }) => {
-    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.selectHappened('No')
     await recordSessionAttendancePage.clickContinue()
@@ -49,7 +49,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
   })
 
   test('shows validation errors when both answers are missing', async ({ page }) => {
-    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.selectHappened('No')
     await recordSessionAttendancePage.clickContinue()
@@ -71,7 +71,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
       referralFirstName: pastMeeting.data.referralFirstName,
       appointmentIcsId: pastMeeting.data.appointmentIcsId,
     })
-    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.selectHappened('No')
     await recordSessionAttendancePage.clickContinue()
@@ -103,24 +103,24 @@ test.describe('HowTheyTriedToContactThePerson', () => {
   // IPB-2210:AC9
   test('Reroute if off screen - no session setup', async ({ page }) => {
     await page.goto(IcsFeedbackHowTheyTriedToContactThePersionPage.url(pastMeeting.caseRefId))
-    await expect(page).toHaveURL(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+    await expect(page).toHaveURL(`/progress/${pastMeeting.caseRefId}`)
   })
 
   test('Reroute if off screen - going to different case id', async ({ page }) => {
-    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+    await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.selectHappened('No')
     await recordSessionAttendancePage.clickContinue()
     await (await DidAttendPage.verifyOnPage(page)).selectDidAttendAndContinue('No')
 
     await page.goto(IcsFeedbackHowTheyTriedToContactThePersionPage.url(differentMeeting.caseRefId))
-    await expect(page).toHaveURL(RecordSessionAttendancePage.url(differentMeeting.caseRefId))
+    await expect(page).toHaveURL(`/progress/${differentMeeting.caseRefId}`)
   })
 
   // IPB-2210:AC10
   test('Back Link Navigation', async ({ page }) => {
     await test.step('go to page via journey', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
       const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
       await recordSessionAttendancePage.selectHappened('No')
       await recordSessionAttendancePage.clickContinue()

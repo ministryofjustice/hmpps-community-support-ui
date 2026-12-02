@@ -389,6 +389,7 @@ describe('AppointmentController', () => {
         req.session.createAppointmentRequest = mockCreateAppointmentRequest
         req.session.icsFeedbackSubmission = {
           caseReferenceId: 'OTHER123',
+          appointmentId: 'ics-1',
           record: { didSessionHappen: false },
         }
         req.session.pending = { didSessionTakePlaceAsPlanned: 'yes' }
@@ -407,7 +408,9 @@ describe('AppointmentController', () => {
         expect(appointmentService.submitAppointment).toHaveBeenCalledTimes(1)
         expect(req.session.appointmentSessionData).toBeUndefined()
         expect(res.redirect).toHaveBeenCalledWith(
-          shouldCollectFeedback ? `/ics-feedback/${caseRefId}/attendance` : `/referral/${caseRefId}/appointments`,
+          shouldCollectFeedback
+            ? `/ics-feedback/${caseRefId}/${mockIcsId}/attendance`
+            : `/referral/${caseRefId}/appointments`,
         )
         if (shouldCollectFeedback) {
           expect(req.session.retrospectiveBooking).toEqual({
@@ -436,6 +439,33 @@ describe('AppointmentController', () => {
 
       expect(res.redirect).toHaveBeenCalledWith(`/referral/${caseRefId}/create-an-appointment/appointment-type`)
       expect(appointmentService.submitAppointment).not.toHaveBeenCalled()
+    })
+
+    it('uses ICS in the booking success message', async () => {
+      req.params = { caseReference: caseRefId }
+      req.session.appointmentSessionData = {
+        appointmentType: 'ICS',
+        date: '2026-11-05',
+        startTime: '1:30pm',
+        method: 'PHONE',
+      }
+      jest
+        .spyOn(appointmentService, 'getCreateAppointmentReferenceData')
+        .mockResolvedValue(mockCreateAppointmentReferenceData)
+      jest.spyOn(appointmentService, 'submitAppointment').mockResolvedValue({
+        ...mockAppointmentIcsResponse,
+        appointmentType: 'ICS',
+        appointmentDate: '2026-11-05',
+        appointmentTime: { hour: 1, minute: 30, amPm: 'pm' },
+      })
+
+      await appointmentController.submitAppointment(req, res)
+
+      expect(req.session.createdAppointmentMessage).toEqual({
+        title: 'ICS booked',
+        message: 'ICS booked for 05 November 2026 at 1:30pm',
+      })
+      expect(res.redirect).toHaveBeenCalledWith(`/referral/${caseRefId}/appointments`)
     })
 
     it('submits the appointment using the session data and returns to the appointment tab', async () => {
@@ -724,7 +754,7 @@ describe('AppointmentController', () => {
       await appointmentController.submitIcs(req, res)
 
       expect(req.session.createAppointmentRequest).toBeUndefined()
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/${mockIcsId}/attendance`)
     })
 
     it('should redirect to referral progress when appointment is not retrospective', async () => {
@@ -801,7 +831,7 @@ describe('AppointmentController', () => {
       )
       expect(req.session.createAppointmentRequest).toBeUndefined()
       expect(req.session.ChangeAppointmentDetails).toBeUndefined()
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/${mockIcsId}/attendance`)
     })
 
     it('should redirect to referral progress when the appointment is not retrospective', async () => {
@@ -1292,7 +1322,7 @@ describe('AppointmentController', () => {
     test('nothing selected', async () => {
       req = {
         ...req,
-        params: { caseRefId },
+        params: { caseId: caseRefId, appointmentId: 'ics-1' },
         body: {},
         url: `/ics-feedback/${caseRefId}/attendance`,
       } as unknown as Request
@@ -1309,7 +1339,7 @@ describe('AppointmentController', () => {
     test('happened is not yes or no', async () => {
       req = {
         ...req,
-        params: { caseRefId },
+        params: { caseId: caseRefId, appointmentId: 'ics-1' },
         body: { happened: 'Maybe' },
         url: `/ics-feedback/${caseRefId}/attendance`,
       } as unknown as Request
@@ -1322,7 +1352,7 @@ describe('AppointmentController', () => {
     test('bad body data', async () => {
       req = {
         ...req,
-        params: { caseRefId },
+        params: { caseId: caseRefId, appointmentId: 'ics-1' },
         body: { message: 'hello' },
         url: `/ics-feedback/${caseRefId}/attendance`,
       } as unknown as Request
@@ -1339,13 +1369,14 @@ describe('AppointmentController', () => {
     test('session happened', async () => {
       req = {
         ...req,
-        params: { caseRefId },
+        params: { caseId: caseRefId, appointmentId: 'ics-1' },
         body: { happened: 'Yes' },
         url: `/ics-feedback/${caseRefId}/attendance`,
       } as unknown as Request
       await appointmentController.recordIcsAppointmentAttendance(req, res)
       expect(req.session.icsFeedbackSubmission).toStrictEqual({
         caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
         record: { didSessionHappen: true, didPersonAttend: true },
       })
       expect(req.flash).not.toHaveBeenCalledWith('happenedError')
@@ -1355,13 +1386,14 @@ describe('AppointmentController', () => {
     test('session did not happen', async () => {
       req = {
         ...req,
-        params: { caseRefId },
+        params: { caseId: caseRefId, appointmentId: 'ics-1' },
         body: { happened: 'No' },
         url: `/ics-feedback/${caseRefId}/attendance`,
       } as unknown as Request
       await appointmentController.recordIcsAppointmentAttendance(req, res)
       expect(req.session.icsFeedbackSubmission).toStrictEqual({
         caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
         record: { didSessionHappen: false },
       })
       expect(req.flash).not.toHaveBeenCalledWith('happenedError')
@@ -1382,24 +1414,34 @@ describe('AppointmentController', () => {
     })
 
     test('renders the page with the saved session record', async () => {
-      req.session.icsFeedbackSubmission = { caseReferenceId: caseRefId, record: { didSessionHappen: false } }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: false },
+      }
 
       await appointmentController.getDidAttend(req, res)
 
-      expect(appointmentService.getIcsFeedbackAttendance).toHaveBeenCalledWith(caseRefId, 'user1')
+      expect(appointmentService.getIcsFeedbackAttendance).toHaveBeenCalledWith(caseRefId, 'ics-1', 'user1')
       expect(DidAttendPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
 
     test.each([
       ['there is no saved session record', undefined],
-      ['the saved record is for another case', { caseReferenceId: 'OTHER', record: { didSessionHappen: false } }],
-      ['the session happened', { caseReferenceId: caseRefId, record: { didSessionHappen: true } }],
+      [
+        'the saved record is for another case',
+        { caseReferenceId: 'OTHER', appointmentId: 'ics-1', record: { didSessionHappen: false } },
+      ],
+      [
+        'the session happened',
+        { caseReferenceId: caseRefId, appointmentId: 'ics-1', record: { didSessionHappen: true } },
+      ],
     ])('redirects to attendance when %s', async (_, submission) => {
       req.session.icsFeedbackSubmission = submission as typeof req.session.icsFeedbackSubmission
 
       await appointmentController.getDidAttend(req, res)
 
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/progress/${caseRefId}`)
       expect(DidAttendPresenter.prototype.renderPage).not.toHaveBeenCalled()
     })
 
@@ -1409,11 +1451,15 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidAttend(req, res)
 
       expect(req.session.icsFeedbackSubmission).toBeFalsy()
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/progress/${caseRefId}`)
     })
 
     test('nothing selected', async () => {
-      req.session.icsFeedbackSubmission = { caseReferenceId: caseRefId, record: { didSessionHappen: false } }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: false },
+      }
       req = { ...req, body: {}, url: `/ics-feedback/${caseRefId}/did-attend` } as unknown as Request
 
       await appointmentController.recordDidAttend(req, res)
@@ -1424,7 +1470,11 @@ describe('AppointmentController', () => {
     })
 
     test('invalid value', async () => {
-      req.session.icsFeedbackSubmission = { caseReferenceId: caseRefId, record: { didSessionHappen: false } }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: false },
+      }
       req = { ...req, body: { didAttend: 'Maybe' }, url: `/ics-feedback/${caseRefId}/did-attend` } as unknown as Request
 
       await appointmentController.recordDidAttend(req, res)
@@ -1434,26 +1484,36 @@ describe('AppointmentController', () => {
     })
 
     test('person attended', async () => {
-      req.session.icsFeedbackSubmission = { caseReferenceId: caseRefId, record: { didSessionHappen: false } }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: false },
+      }
       req = { ...req, body: { didAttend: 'Yes' } } as unknown as Request
 
       await appointmentController.recordDidAttend(req, res)
 
       expect(req.session.icsFeedbackSubmission).toStrictEqual({
         caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
         record: { didSessionHappen: false, didPersonAttend: true },
       })
       expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/why-did-the-session-not-happen`)
     })
 
     test('person did not attend', async () => {
-      req.session.icsFeedbackSubmission = { caseReferenceId: caseRefId, record: { didSessionHappen: false } }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: false },
+      }
       req = { ...req, body: { didAttend: 'No' } } as unknown as Request
 
       await appointmentController.recordDidAttend(req, res)
 
       expect(req.session.icsFeedbackSubmission).toStrictEqual({
         caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
         record: { didSessionHappen: false, didPersonAttend: false },
       })
       expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/how-they-tried-to-contact-the-person`)
@@ -1509,6 +1569,7 @@ describe('AppointmentController', () => {
         probationOfficesData,
         {},
         undefined,
+        undefined,
       )
       expect(IcsFeedbackHowSessionTookPlacePresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackRes)
     })
@@ -1517,6 +1578,7 @@ describe('AppointmentController', () => {
       icsFeedbackReq.session.icsFeedbackSubmission = {
         record: { didSessionHappen: true, howSessionTookPlace: { type: 'PHONE' } },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1527,6 +1589,7 @@ describe('AppointmentController', () => {
         probationOfficesData,
         { phoneCall: 'yes' },
         undefined,
+        'ics-1',
       )
       expect(IcsFeedbackHowSessionTookPlacePresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackRes)
     })
@@ -1538,6 +1601,7 @@ describe('AppointmentController', () => {
           howSessionTookPlace: { type: 'PHONE', additionalDetails: 'Video not available' },
         },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1552,6 +1616,7 @@ describe('AppointmentController', () => {
           phoneCallReason: 'Video not available',
         },
         undefined,
+        'ics-1',
       )
       expect(IcsFeedbackHowSessionTookPlacePresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackRes)
     })
@@ -1560,6 +1625,7 @@ describe('AppointmentController', () => {
       icsFeedbackReq.session.icsFeedbackSubmission = {
         record: { didSessionHappen: true, howSessionTookPlace: { type: 'VIDEO', additionalDetails: 'Remote only' } },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1574,6 +1640,7 @@ describe('AppointmentController', () => {
           videoCallReason: 'Remote only',
         },
         undefined,
+        'ics-1',
       )
     })
 
@@ -1584,6 +1651,7 @@ describe('AppointmentController', () => {
           howSessionTookPlace: { type: 'IN_PERSON_PROBATION_OFFICE', pdu: 'PDU-South-East' },
         },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1598,6 +1666,7 @@ describe('AppointmentController', () => {
           probationDeliveryUnit: 'PDU-South-East',
         },
         undefined,
+        'ics-1',
       )
     })
 
@@ -1613,6 +1682,7 @@ describe('AppointmentController', () => {
           },
         },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1623,6 +1693,7 @@ describe('AppointmentController', () => {
         probationOfficesData,
         expect.objectContaining({ phoneCall: 'no', howSessionTookPlace: 'IN_PERSON_OTHER_LOCATION' }),
         undefined,
+        'ics-1',
       )
     })
 
@@ -1665,6 +1736,7 @@ describe('AppointmentController', () => {
         probationOfficesData,
         { didSessionTakePlaceAsPlanned: 'no', howSessionTookPlace: 'PHONE', phoneCallReason: '' },
         undefined,
+        undefined,
       )
       expect(icsFeedbackReq.session.pending).toBeUndefined()
     })
@@ -1678,6 +1750,7 @@ describe('AppointmentController', () => {
           howSessionTookPlace: null,
         },
         caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
       }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
@@ -1694,7 +1767,11 @@ describe('AppointmentController', () => {
         didSessionTakePlaceAsPlanned: 'yes',
         phoneCall: 'yes',
       }
-      icsFeedbackReq.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: 'ics-123' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1711,7 +1788,11 @@ describe('AppointmentController', () => {
         howSessionTookPlace: 'PHONE',
         phoneCallReason: 'Video not available',
       }
-      icsFeedbackReq.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: 'ics-123' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1729,7 +1810,11 @@ describe('AppointmentController', () => {
         howSessionTookPlace: 'VIDEO',
         videoCallReason: 'Teams only',
       }
-      icsFeedbackReq.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: 'ics-123' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1747,7 +1832,11 @@ describe('AppointmentController', () => {
         howSessionTookPlace: 'IN_PERSON_PROBATION_OFFICE',
         probationDeliveryUnit: 'PDU-123',
       }
-      icsFeedbackReq.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: 'ics-123' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1768,7 +1857,11 @@ describe('AppointmentController', () => {
         county: '',
         postcode: 'N1 6XE',
       }
-      icsFeedbackReq.session.icsFeedbackSubmission = { record: { didSessionHappen: true }, caseReferenceId: 'ics-123' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1944,13 +2037,13 @@ describe('AppointmentController', () => {
       req.params.caseRefId = caseRefId
       await appointmentController.howTheyTriedToContactThePerson(req, res)
       expect(req.session.icsFeedbackSubmission).toBeUndefined()
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/progress/${caseRefId}`)
       expect(req.flash).not.toHaveBeenCalled()
     })
     test('redirect when session data is missing', async () => {
       delete req.session.icsFeedbackSubmission
       await appointmentController.howTheyTriedToContactThePerson(req, res)
-      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseReferenceId}/attendance`)
+      expect(res.redirect).toHaveBeenCalledWith(`/progress/${caseReferenceId}`)
       expect(req.flash).not.toHaveBeenCalled()
     })
   })
@@ -1995,6 +2088,7 @@ describe('AppointmentController', () => {
           howSessionTookPlace: { type: 'PHONE' as const, additionalDetails: 'Video not available' },
         },
         caseReferenceId: 'AB1234CD',
+        appointmentId: 'ics-1',
       }
 
       icsFeedbackCheckReq.session.icsFeedbackSubmission = mockSubmission
@@ -2022,6 +2116,7 @@ describe('AppointmentController', () => {
           howSessionTookPlace: { type: 'PHONE' as const, additionalDetails: 'Video not available' },
         },
         caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
       }
       icsFeedbackCheckReq.method = 'POST'
       icsFeedbackCheckReq.params.caseRefId = caseRefId
@@ -2055,6 +2150,7 @@ describe('AppointmentController', () => {
         })
         icsFeedbackCheckReq.session.icsFeedbackSubmission = {
           caseReferenceId: caseRefId,
+          appointmentId: 'ics-1',
           record: { didSessionHappen: true },
         }
         icsFeedbackCheckReq.session.retrospectiveBooking = { caseReference, appointmentIcsId }
@@ -2093,7 +2189,7 @@ describe('AppointmentController', () => {
       })
       jest.spyOn(appointmentService, 'submitIcsFeedback').mockRejectedValue(feedbackError)
       const booking = { caseReference: caseRefId, appointmentIcsId: mockIcsId }
-      const feedback = { caseReferenceId: caseRefId, record: { didSessionHappen: true } }
+      const feedback = { caseReferenceId: caseRefId, appointmentId: 'ics-1', record: { didSessionHappen: true } }
       icsFeedbackCheckReq.session.retrospectiveBooking = booking
       icsFeedbackCheckReq.session.icsFeedbackSubmission = feedback
 

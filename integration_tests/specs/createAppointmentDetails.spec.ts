@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { format, addDays, addMonths, parseISO, subDays } from 'date-fns'
+import { format, addDays, addMonths, subDays } from 'date-fns'
 import { login, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import prisonApi from '../mockApis/prisonApi'
@@ -9,17 +9,25 @@ import { createAppointmentReferenceData, prisonsData, probationOfficesData } fro
 import AppointmentTypePage from '../pages/AppointmentTypePage'
 
 const CASE_REFERENCE = 'AB1234CD'
-const futureDate = () => format(addDays(new Date(), 7), 'd/M/yyyy')
 
 test.describe('Create an appointment - appointment details page', () => {
+  let referenceDate: Date
+  let referralDate: Date
+  const futureDate = () => format(addDays(referenceDate, 7), 'd/M/yyyy')
+
   test.beforeEach(async ({ page }) => {
+    referenceDate = new Date()
+    referralDate = subDays(referenceDate, 30)
     await resetStubs()
     await page.goto('/')
     await login(page)
     await Promise.all([
       prisonApi.stubGetPrisons(),
       communitySupport.stubGetProbationOffices(probationOfficesData),
-      communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, referralInformationInCommunity),
+      communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, {
+        ...referralInformationInCommunity,
+        referralDate: format(referralDate, 'yyyy-MM-dd'),
+      }),
       communitySupport.stubGetCreateAppointmentReferenceData(CASE_REFERENCE, createAppointmentReferenceData),
     ])
   })
@@ -81,7 +89,10 @@ test.describe('Create an appointment - appointment details page', () => {
     })
 
     test('handover session for a person in prison has no prison option', async ({ page }) => {
-      await communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, referralInformationInPrison)
+      await communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, {
+        ...referralInformationInPrison,
+        referralDate: format(referralDate, 'yyyy-MM-dd'),
+      })
       await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'HANDOVER_SESSION'))
       const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'HANDOVER_SESSION')
       await expect(appointmentPage.inPersonRadioButton).toBeVisible()
@@ -89,7 +100,10 @@ test.describe('Create an appointment - appointment details page', () => {
     })
 
     test('pre-release session offers prison for a person in custody', async ({ page }) => {
-      await communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, referralInformationInPrison)
+      await communitySupport.stubGetReferralInformation(200, CASE_REFERENCE, {
+        ...referralInformationInPrison,
+        referralDate: format(referralDate, 'yyyy-MM-dd'),
+      })
       await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'PRE_RELEASE_SESSION'))
       const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
       await expect(appointmentPage.prisonRadioButton).toBeVisible()
@@ -171,7 +185,7 @@ test.describe('Create an appointment - appointment details page', () => {
       test('the calendar opens and sets the session date', async ({ page }) => {
         await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'PRE_RELEASE_SESSION'))
         const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
-        const selectedDate = addDays(new Date(), 7)
+        const selectedDate = addDays(referenceDate, 7)
         await appointmentPage.dateInput.fill(format(selectedDate, 'd/M/yyyy'))
         await page.getByRole('button', { name: 'Choose date', exact: true }).click()
         await expect(page.locator('.moj-datepicker__calendar')).toBeVisible()
@@ -251,19 +265,24 @@ test.describe('Create an appointment - appointment details page', () => {
         })
       }
 
-      const referralDate = parseISO(referralInformationInCommunity.referralDate)
       const dateErrors = [
-        ['', 'Enter a session date'],
-        ['30/2/2026', 'Enter a date in the correct format, like 10/7/2025'],
-        [format(subDays(referralDate, 1), 'd/M/yyyy'), 'Session date must be after the referral date'],
-        [format(referralDate, 'd/M/yyyy'), 'Session date must be after the referral date'],
+        ['empty', () => '', 'Enter a session date'],
+        ['invalid', () => '30/2/2026', 'Enter a date in the correct format, like 10/7/2025'],
         [
-          format(addDays(addMonths(new Date(), 6), 1), 'd/M/yyyy'),
+          'before referral',
+          () => format(subDays(referralDate, 1), 'd/M/yyyy'),
+          'Session date must be after the referral date',
+        ],
+        ['on referral', () => format(referralDate, 'd/M/yyyy'), 'Session date must be after the referral date'],
+        [
+          'more than six months ahead',
+          () => format(addDays(addMonths(referenceDate, 6), 2), 'd/M/yyyy'),
           'Session date must not be more than 6 months in the future',
         ],
-      ]
-      for (const [date, message] of dateErrors) {
-        test(`date error: ${date || 'empty'}`, async ({ page }) => {
+      ] as const
+      for (const [name, getDate, message] of dateErrors) {
+        test(`date error: ${name}`, async ({ page }) => {
+          const date = getDate()
           await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'PRE_RELEASE_SESSION'))
           const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'PRE_RELEASE_SESSION')
           await appointmentPage.fillDateAndTime(date, '10', '30', 'AM')
@@ -318,7 +337,7 @@ test.describe('Create an appointment - appointment details page', () => {
       test('the calendar button opens the date picker and fills the selected date', async ({ page }) => {
         await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'CONTACT_SESSION'))
         const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'CONTACT_SESSION')
-        const selectedDate = addDays(new Date(), 7)
+        const selectedDate = addDays(referenceDate, 7)
         await appointmentPage.dateInput.fill(format(selectedDate, 'd/M/yyyy'))
         await page.getByRole('button', { name: 'Choose date', exact: true }).click()
         await expect(page.locator('.moj-datepicker__calendar')).toBeVisible()
@@ -419,9 +438,7 @@ test.describe('Create an appointment - appointment details page', () => {
         await expect(page).toHaveURL(`/referral/${CASE_REFERENCE}/create-an-appointment/check-your-answers`)
         await expect(page.getByText('14 High Street', { exact: false })).toBeVisible()
         await page.getByRole('link', { name: /^Change Contact session/ }).click()
-        const typePage = await AppointmentTypePage.verifyOnPage(page)
-        await expect(typePage.radioOption('contact')).toBeChecked()
-        await typePage.continueButton.click()
+        await expect(page).toHaveURL(`/referral/${CASE_REFERENCE}/create-an-appointment/appointment-details`)
         const returnedPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'CONTACT_SESSION')
         await expect(returnedPage.inSomewhereElseRadioButton).toBeChecked()
         await expect(returnedPage.addressLine1Input).toHaveValue('14 High Street')
@@ -431,19 +448,17 @@ test.describe('Create an appointment - appointment details page', () => {
       })
 
       const dateErrors = [
-        ['', 'Enter a session date'],
-        ['30/2/2026', 'Enter a date in the correct format, like 10/7/2025'],
+        [() => '', 'Enter a session date'],
+        [() => '30/2/2026', 'Enter a date in the correct format, like 10/7/2025'],
+        [() => format(subDays(referralDate, 1), 'd/M/yyyy'), 'Session date must be after the referral date'],
         [
-          format(subDays(new Date(referralInformationInCommunity.referralDate), 1), 'd/M/yyyy'),
-          'Session date must be after the referral date',
-        ],
-        [
-          format(addDays(addMonths(new Date(), 6), 1), 'd/M/yyyy'),
+          () => format(addDays(addMonths(referenceDate, 6), 2), 'd/M/yyyy'),
           'Session date must not be more than 6 months in the future',
         ],
-      ]
-      for (const [date, message] of dateErrors) {
+      ] as const
+      for (const [getDate, message] of dateErrors) {
         test(`date error: ${message}`, async ({ page }) => {
+          const date = getDate()
           await page.goto(CreateAppointmentDetailsPage.url(CASE_REFERENCE, 'CONTACT_SESSION'))
           const appointmentPage = await CreateAppointmentDetailsPage.verifyOnPage(page, 'CONTACT_SESSION')
           await appointmentPage.fillDateAndTime(date, '10', '30', 'AM')
