@@ -13,6 +13,7 @@ export const CaseNoteDetailsSchema = z.object({
     .max(MAX_TITLE_LENGTH, { error: `Case note title must be ${MAX_TITLE_LENGTH} characters or less` }),
   detailsInput: z
     .string(NO_DETAILS_ERROR)
+    .overwrite(value => value.replace(/\r/g, ''))
     .min(1, NO_DETAILS_ERROR)
     .max(MAX_DETAILS_LENGTH, { error: `Case note details must be ${MAX_DETAILS_LENGTH} characters or less` }),
   shouldNotify: z.literal(['yes', 'no'], {

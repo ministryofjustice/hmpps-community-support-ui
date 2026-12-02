@@ -62,6 +62,7 @@ export const NonContactSessionDetailsSchema = z
       .max(title.maxLength, { error: errors.title.max.replace('{{ size }}', title.maxLength.toString()) }),
     activity: z
       .string()
+      .overwrite(value => value.replace(/\r/g, ''))
       .trim()
       .min(1, { error: errors.activity.empty })
       .max(activity.maxLength, {
