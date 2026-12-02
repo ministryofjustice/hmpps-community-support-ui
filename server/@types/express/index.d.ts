@@ -79,7 +79,7 @@ export declare module 'express-session' {
     referralProgressBanner?: ReferralProgressBannerContent
     referralDetailsNotification?: ReferralDetailsNotification
     noteAlertType?: 'ADD_CASE_NOTE' | 'ADD_NON_CONTACT_SESSION'
-    icsFeedbackSubmission: IcsFeedbackSubmission & { caseReferenceId: string }
+    icsFeedbackSubmission: IcsFeedbackSubmission & { caseReferenceId: string; appointmentId: string }
     retrospectiveBooking?: { caseReference: string; appointmentIcsId: string }
     draftReferralId: string
     personId: string

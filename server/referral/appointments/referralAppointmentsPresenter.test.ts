@@ -141,7 +141,7 @@ describe('ReferralAppointmentsPresenter', () => {
 
   it.each([
     ['SCHEDULED', 'Scheduled', 'govuk-tag--blue', ['View or change details']],
-    ['NEEDS_FEEDBACK', 'Needs feedback', 'govuk-tag--red', ['Add attendance and feedback']],
+    ['NEEDS_FEEDBACK', 'Needs feedback', 'govuk-tag--red', ['Add feedback']],
     ['COMPLETED', 'Completed', 'govuk-tag--green', ['View feedback']],
     ['CHANGED', 'Changed', 'govuk-tag--orange', ['View session details']],
     ['DID_NOT_ATTEND', 'Did not attend', 'govuk-tag--magenta', ['View feedback']],
@@ -170,7 +170,12 @@ describe('ReferralAppointmentsPresenter', () => {
     })
     expect(row[4]).toEqual({
       classes: 'govuk-table__cell--numeric',
-      html: actions.map(action => `<a href="#">${action}</a>`).join('<br> '),
+      html: actions
+        .map(
+          action =>
+            `<a href="${status === 'NEEDS_FEEDBACK' ? `/ics-feedback/${caseReference}/appointment-id/attendance` : '#'}">${action}</a>`,
+        )
+        .join('<br> '),
       attributes: { 'data-sort-value': text },
     })
   })

@@ -36,13 +36,27 @@ describe('IcsFeedbackPresenter', () => {
 
   describe('renderPage', () => {
     it('renders the ics-feedback template', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        probationOfficesData,
+        undefined,
+        undefined,
+        'ics-1',
+      )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith('appointment/icsFeedback', expect.objectContaining({}))
     })
 
     it('includes page header and submit button text from content', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        probationOfficesData,
+        undefined,
+        undefined,
+        'ics-1',
+      )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith(
         'appointment/icsFeedback',
@@ -69,14 +83,21 @@ describe('IcsFeedbackPresenter', () => {
     })
 
     it('includes correct submit and backlink hrefs', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        probationOfficesData,
+        undefined,
+        undefined,
+        'ics-1',
+      )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith(
         'appointment/icsFeedback',
         expect.objectContaining({
           content: expect.objectContaining<Partial<IcsFeedbackHowSessionTookPlaceViewModel>>({
             submitHref: `/ics-feedback/${caseRefId}/did-session-take-place`,
-            backLink: { href: `/ics-feedback/${caseRefId}/attendance` },
+            backLink: { href: `/ics-feedback/${caseRefId}/ics-1/attendance` },
           }),
         }),
       )

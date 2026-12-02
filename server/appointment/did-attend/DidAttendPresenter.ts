@@ -29,6 +29,7 @@ export default class DidAttendPresenter extends PresenterBase<DidAttendViewModel
     private readonly caseRefId: string,
     private readonly data: IcsFeedbackAttendanceBffDto,
     private readonly record: RecordSessionAttendanceSessionData,
+    private readonly appointmentId?: string,
   ) {
     super()
   }
@@ -71,7 +72,11 @@ export default class DidAttendPresenter extends PresenterBase<DidAttendViewModel
     const content = this.globalContent().icsFeedback.id.didAttend
     this.errors = res.locals.errors
     return {
-      backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
+      backLink: {
+        href: content.backLink
+          .replace('{{ id }}', this.caseRefId)
+          .replace('{{ appointmentId }}', this.appointmentId ?? ''),
+      },
       buttonArgs: {
         text: content.attendanceForm.submitButtonText,
       },

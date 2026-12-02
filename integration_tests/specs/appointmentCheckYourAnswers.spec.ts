@@ -137,7 +137,7 @@ test.describe('Appointment Check Your Answers Page', () => {
     await expect(cyaPage.submitButton).toHaveText('Continue')
     await cyaPage.submitButton.click()
 
-    await expect(page).toHaveURL(RecordSessionAttendancePage.url(CASE_REFERENCE))
+    await expect(page).toHaveURL(RecordSessionAttendancePage.url(CASE_REFERENCE, ics.appointmentIcsId))
     const attendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await attendancePage.selectHappened('Yes')
     await attendancePage.clickContinue()

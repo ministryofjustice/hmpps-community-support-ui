@@ -480,8 +480,8 @@
             "text": "Needs feedback",
             "actions": [
               {
-                "text": "Add attendance and feedback",
-                "href": "#"
+                "text": "Add feedback",
+                "href": "/ics-feedback/{{ caseId }}/{{ appointmentId }}/attendance"
               }
             ]
           },
@@ -1464,7 +1464,7 @@
           },
           "submitButtonText": "Continue"
         },
-        "backLink": "/progress/{{ id }}"
+        "backLink": "/progress/{{ caseId }}"
       },
       "didAttend": {
         "appointmentDetails": {
@@ -1480,7 +1480,7 @@
           },
           "submitButtonText": "Continue"
         },
-        "backLink": "/ics-feedback/{{ id }}/attendance"
+        "backLink": "/ics-feedback/{{ id }}/{{ appointmentId }}/attendance"
       },
       "sessionFeedback": {
         "pageTitle": "Session feedback – ICS feedback – Community Support",
@@ -1653,7 +1653,7 @@
               {
                 "text": "Did the session happen?",
                 "hint": "Whether the session happened",
-                "changeHref": "/ics-feedback/caseRefId/attendance"
+                "changeHref": "/ics-feedback/caseRefId/{{ appointmentId }}/attendance"
               },
               {
                 "text": "Did {{ firstname }} come to the {{ session }}?",

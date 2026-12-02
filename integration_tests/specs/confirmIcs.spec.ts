@@ -23,7 +23,7 @@ import RecordSessionAttendancePage from '../pages/RecordSessionAttendancePage'
 
 const CASE_REF_ID = randomCaseReferenceId()
 const REFERRAL_PROGRESS_URL = `/progress/${CASE_REF_ID}`
-const RECORD_SESSION_ATTENDANCE_URL = `/ics-feedback/${CASE_REF_ID}/attendance`
+const RECORD_SESSION_ATTENDANCE_URL = `/ics-feedback/${CASE_REF_ID}/123e4567-e89b-12d3-a456-426614174000/attendance`
 
 function addDays(days: number): Date {
   const date = new Date()
@@ -462,7 +462,9 @@ test.describe('Confirm ICS Page', () => {
     const confirmIcsPage = await ConfirmIcsPage.verifyOnPage(page)
     await confirmIcsPage.submitButton.click()
 
-    await expect(page).toHaveURL(RecordSessionAttendancePage.url(CASE_REF_ID))
+    await expect(page).toHaveURL(
+      RecordSessionAttendancePage.url(CASE_REF_ID, mockAppointmentIcsResponse.appointmentIcsId),
+    )
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
 
     await expect(page).toHaveURL(RECORD_SESSION_ATTENDANCE_URL)
