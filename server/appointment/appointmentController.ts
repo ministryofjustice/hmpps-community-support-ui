@@ -78,6 +78,7 @@ import { getAppointmentTypeLabel } from './create-an-appointment/appointmentType
 import DidAttendPresenter from './did-attend/DidAttendPresenter'
 import DidAttendFormData, { DidAttendFormDataSchema } from '../validation/DidAttendFormData'
 import { globalContent } from '../../assets/content/GlobalContent'
+import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPlacePresenter'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -745,6 +746,48 @@ class AppointmentController {
       probationOffices,
       formData,
       validationErrors,
+    )
+    return presenter.renderPage(res)
+  }
+
+  async howSessionTookPlace(req: Request, res: Response): Promise<void> {
+    const { username } = res.locals.user
+    const caseRefId = req.params.caseRefId as string;
+    const appointmentType = 'ICS'
+    if (!appointmentType) {
+      return res.redirect(`/referral/${caseRefId}/create-an-appointment/appointment-type`)
+    }
+    const [probationOffices, prisons, referralInformation] = await Promise.all([
+      this.referenceDataService.getProbationOffices(),
+      this.referenceDataService.getPrisons(),
+      this.referralService.getReferralInformation(caseRefId, username),
+    ])
+    const submitted = getFlashedFormValues(req)
+    const formData = withSubmittedDateAndTime(
+      req.session.createAppointmentRequest?.appointmentType === appointmentType
+        ? this.resolver.resolveFromSession(req)
+        : undefined,
+      submitted,
+    )
+    if (submitted && formData) {
+      formData.sessionTakePlace = submitted.sessionTakePlace ?? ''
+    }
+
+    const validationErrors: ErrorMiddlewareErrors = formatDynamicErrorMessages(
+      res.locals.errors,
+      '{{ firstname }}',
+      referralInformation.firstName,
+    )
+    res.locals.errors = validationErrors
+
+    const presenter = new HowSessionTookPlacePresenter(
+      caseRefId,
+      probationOffices,
+      prisons,
+      referralInformation,
+      formData,
+      validationErrors,
+      appointmentType,
     )
     return presenter.renderPage(res)
   }

@@ -1465,6 +1465,56 @@
         "yesText": "Yes",
         "noText": "No"
       },
+      "howSessionTookPlace": {
+        "pageHeader": "How did the ICS take place?",
+        "submitButtonText": "Continue",
+          "submitHref": "/referral/{{ caseRef }}/create-an-appointment/appointment-details",
+          "backLink": "/referral/{{ caseRef }}/create-an-appointment/appointment-type",
+          "pageHeaders": {
+            "ICS": "Book initial contact session (ICS)",
+            "CONTACT_SESSION": "Book contact session",
+            "PRE_RELEASE_SESSION": "Book pre-release session",
+            "POST_RELEASE_SESSION": "Book post-release session",
+            "HANDOVER_SESSION": "Book handover session"
+          },
+            "label": "How did the session take place?",
+            "hint": "",
+            "groupHeadings": {
+              "inPerson": "In person",
+              "remote": "Remote"
+            },
+            "radioItems": {
+              "phone": {
+                "text": "Phone call",
+                "label": "Reason session is not in person"
+              },
+              "video": {
+                "text": "Video call",
+                "label": "Reason session is not in person"
+              },
+              "prison": {
+                "text": "Prison",
+                "label": "Select prison"
+              },
+              "probation": {
+                "text": "Probation office",
+                "label": "Select probation office"
+              },
+              "somewhereElse": {
+                "text": "Another address",
+                "addressLabels": {
+                  "address1": "Address line 1",
+                  "address2": "Address line 2 (optional)",
+                  "townOrCity": "Town or city",
+                  "county": "County (optional)",
+                  "postcode": "Postcode"
+                }
+              },
+              "inPerson": {
+                "text": "In person"
+              }
+            }
+          },
       "attendance": {
         "pageHeader": "ICS attendance",
         "description": "The date and time of the session are a permanent record of where this person was. If the session started late, you must record this as part of the feedback.",

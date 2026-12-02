@@ -100,6 +100,10 @@ export default function routes({
     appointmentController.viewIcsDetails(req, res),
   )
 
+  get('/ics-feedback/:caseRefId/how-session-took-place', (req, res) =>
+    appointmentController.howSessionTookPlace(req, res),
+  )
+
   get('/ics-feedback/:caseRefId/did-session-take-place', async (req, res) =>
     appointmentController.didSessionTakePlace(req, res),
   )
