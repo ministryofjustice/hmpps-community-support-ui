@@ -72,6 +72,7 @@ import type {
   IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto,
   ReferenceDataReferralPathwaysDto,
   SubmitCaseNoteRequest,
+  SubmitNonContactSessionRequest,
   SuccessMessageResponse,
 } from '@community-support-api'
 import config from '../config'
@@ -189,8 +190,11 @@ export default class CommunitySupportApiClient extends RestClient {
     return this.get({ path: `/bff/ics-feedback/${caseRefId}/check-answers` }, asSystem(username))
   }
 
-  getIcsFeedbackAttendance(caseRefId: string, username: string): Promise<IcsFeedbackAttendanceBffDto> {
-    return this.get({ path: `/bff/ics-feedback/${caseRefId}/attendance` }, asSystem(username))
+  getIcsFeedbackAttendance(caseRefId: string, icsId: string, username: string): Promise<IcsFeedbackAttendanceBffDto> {
+    return this.get(
+      { path: `/bff/ics-feedback/${caseRefId}/ics/${encodeURIComponent(icsId)}/attendance` },
+      asSystem(username),
+    )
   }
 
   getIcsFeedbackSessionDetails(caseRefId: string, username: string): Promise<IcsFeedbackSessionDetailsBffDto> {
@@ -264,6 +268,17 @@ export default class CommunitySupportApiClient extends RestClient {
     username: string,
   ): Promise<SuccessMessageResponse> {
     return this.post({ path: `/referral/${caseReference}/case-note`, data: caseNote }, asSystem(username))
+  }
+
+  submitNonContactSession(
+    caseReference: string,
+    nonContactSession: SubmitNonContactSessionRequest,
+    username: string,
+  ): Promise<SuccessMessageResponse> {
+    return this.post(
+      { path: `/referral/${caseReference}/non-contact-session`, data: nonContactSession },
+      asSystem(username),
+    )
   }
 
   getReferralInformation(caseReference: string, username: string): Promise<ReferralInformation> {
@@ -398,20 +413,11 @@ export default class CommunitySupportApiClient extends RestClient {
   async getExistingSupportNeeds(
     caseReference: string,
     username: string,
-  ): Promise<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto | null> {
-    try {
-      return await this.get<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto>(
-        { path: `/bff/ics-feedback/${caseReference}/existing-support-needs` },
-        asSystem(username),
-      )
-    } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const err = error as any
-      if ((err?.responseStatus ?? err?.status ?? err?.response?.status) === 404) {
-        return null
-      }
-      throw error
-    }
+  ): Promise<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto> {
+    return this.get<IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto>(
+      { path: `/bff/ics-feedback/${caseReference}/identified-additional-support-needs` },
+      asSystem(username),
+    )
   }
 
   getTaskListStatus(referralId: string, username: string): Promise<TaskListStatusDto> {

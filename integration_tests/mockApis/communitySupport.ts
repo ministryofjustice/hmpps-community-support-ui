@@ -110,7 +110,10 @@ const stubGetIcsFeedbackPage = (
   })
 
 const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackDidSessionTakePlaceBffDto = { sessionMethod: appointment.sessionMethod }
+  const body: IcsFeedbackDidSessionTakePlaceBffDto = {
+    appointmentType: appointment.appointmentType,
+    sessionMethod: appointment.sessionMethod,
+  }
   return stubGetIcsFeedbackPage(caseRefId, 'did-session-take-place', body)
 }
 
@@ -120,8 +123,14 @@ const stubGetIcsFeedbackAttendance = (caseRefId: string, appointment: Appointmen
     date: appointment.appointmentDate,
     time: appointment.appointmentTime,
   }
-  return stubGetIcsFeedbackPage(caseRefId, 'attendance', body)
+  return stubGetIcsFeedbackPage(caseRefId, `ics/${appointment.appointmentIcsId}/attendance`, body)
 }
+
+const stubGetIcsFeedbackExistingSupportNeeds = (caseRefId: string, referralSupportNeeds: Record<string, string> = {}) =>
+  stubGetIcsFeedbackPage(caseRefId, 'identified-additional-support-needs', {
+    referralFirstName: 'John',
+    referralSupportNeeds,
+  })
 
 const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsFeedbackSessionDetailsBffDto = {
@@ -198,6 +207,7 @@ export default {
   stubGetIcsFeedbackPage,
   stubGetIcsFeedbackDidSessionTakePlace,
   stubGetIcsFeedbackAttendance,
+  stubGetIcsFeedbackExistingSupportNeeds,
   stubGetIcsFeedbackSessionDetails,
   stubGetIcsViewOrChange,
   stubGetIcsChangeDetails,

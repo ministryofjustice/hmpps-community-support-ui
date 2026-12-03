@@ -147,6 +147,29 @@ describe('NotesController', () => {
       expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/pathways')
     })
 
+    it('keeps the existing note details when the same note type is selected again', async () => {
+      req.session.note = { noteType: 'CASE_NOTE', title: 'Note title', details: 'Note details', pathways: ['p1'] }
+      req.body = { noteType: 'CASE_NOTE' }
+      await controller.submitNotesType(req, res)
+
+      expect(req.session.note).toEqual({
+        noteType: 'CASE_NOTE',
+        title: 'Note title',
+        details: 'Note details',
+        pathways: ['p1'],
+      })
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/pathways')
+    })
+
+    it('replaces the existing note when a different note type is selected', async () => {
+      req.session.note = { noteType: 'CASE_NOTE', title: 'Note title', details: 'Note details' }
+      req.body = { noteType: 'NON_CONTACT_SESSION' }
+      await controller.submitNotesType(req, res)
+
+      expect(req.session.note).toEqual({ noteType: 'NON_CONTACT_SESSION' })
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/pathways')
+    })
+
     it('flashes an error if no type has been selected', async () => {
       req.url = '/referral/AB1234CD/notes/type'
       await controller.submitNotesType(req, res)
@@ -162,12 +185,24 @@ describe('NotesController', () => {
       const pathways: ReferenceDataReferralPathwaysDto = { pathways: [] }
       referralService.getPathways = jest.fn().mockResolvedValue(pathways)
       NotesPathwaysPresenter.prototype.renderPage = jest.fn()
+      const request = buildRequest()
+      request.session.note = { noteType: 'CASE_NOTE' }
+
+      await controller.showPathways(request, res)
+
+      expect(referralService.getPathways).toHaveBeenCalledWith(caseReference, 'testuser')
+      expect(NotesPathwaysPresenter).toHaveBeenCalledWith(pathways, caseReference, 'CASE_NOTE', undefined, undefined)
+      expect(NotesPathwaysPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it('redirects to the note type page when there is no note session data', async () => {
+      referralService.getPathways = jest.fn()
 
       await controller.showPathways(buildRequest(), res)
 
-      expect(referralService.getPathways).toHaveBeenCalledWith(caseReference, 'testuser')
-      expect(NotesPathwaysPresenter).toHaveBeenCalledWith(pathways, caseReference, undefined, undefined, undefined)
-      expect(NotesPathwaysPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+      expect(referralService.getPathways).not.toHaveBeenCalled()
+      expect(NotesPathwaysPresenter).not.toHaveBeenCalled()
     })
   })
 
@@ -236,11 +271,11 @@ describe('NotesController', () => {
   })
 
   describe('showCaseNoteDetails', () => {
-    it('renders the case note details page with no session data', async () => {
+    it('redirects to the note type page when there is no session data', async () => {
       await controller.showCaseNoteDetails(req, res)
 
-      expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(caseReference, undefined, undefined)
-      expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+      expect(NotesCaseNoteDetailsPresenter).not.toHaveBeenCalled()
     })
 
     it('renders the case note details page with session data', async () => {
@@ -260,31 +295,59 @@ describe('NotesController', () => {
         list: ['titleInput'],
         messages: { titleInput: { text: 'Enter a title for the case note' } },
       } as ErrorMiddlewareErrors
+      req.session.note = { noteType: 'CASE_NOTE', title: 'Saved title', details: 'Saved details', shouldNotify: true }
+      req.flash = jest
+        .fn()
+        .mockReturnValue([JSON.stringify({ titleInput: '', detailsInput: 'New details', shouldNotify: 'no' })])
 
       await controller.showCaseNoteDetails(req, res)
-      expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(caseReference, undefined, {
-        list: ['titleInput'],
-        messages: { titleInput: { text: 'Enter a title for the case note' } },
-      })
+
+      expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
+        caseReference,
+        { noteType: 'CASE_NOTE', title: '', details: 'New details', shouldNotify: false },
+        {
+          list: ['titleInput'],
+          messages: { titleInput: { text: 'Enter a title for the case note' } },
+        },
+      )
       expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
   })
 
   describe('submitCaseNoteDetails', () => {
+    beforeEach(() => {
+      req.session.note = { noteType: 'CASE_NOTE' }
+    })
+
+    it('redirects to the note type page when there is no session data', async () => {
+      req.session.note = undefined
+      req.body = { titleInput: 'Note title', detailsInput: 'Note details', shouldNotify: 'yes' }
+      await controller.submitCaseNoteDetails(req, res)
+
+      expect(req.session.note).toBeUndefined()
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+    })
+
     it('submits the case note details to the session and redirects', async () => {
       req.body = { titleInput: 'Note title', detailsInput: 'Note details', shouldNotify: 'yes' }
       await controller.submitCaseNoteDetails(req, res)
 
-      expect(req.session.note).toEqual({ title: 'Note title', details: 'Note details', shouldNotify: true })
+      expect(req.session.note).toEqual({
+        noteType: 'CASE_NOTE',
+        title: 'Note title',
+        details: 'Note details',
+        shouldNotify: true,
+      })
       expect(res.locals.errors).toBeUndefined()
       expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/check-your-answers')
     })
 
-    it('flashes errors if no data', async () => {
+    it('flashes errors if no data and does not save to the session', async () => {
       req.url = '/referral/AB1234CD/notes/case-note-details'
       await controller.submitCaseNoteDetails(req, res)
 
-      expect(req.session.note).toEqual({ title: undefined, details: undefined, shouldNotify: undefined })
+      expect(req.session.note).toEqual({ noteType: 'CASE_NOTE' })
+      expect(req.flash).toHaveBeenCalledWith('value', JSON.stringify({}))
       expect(req.flash).toHaveBeenCalledWith('titleInputError', 'Enter a title for the case note')
       expect(req.flash).toHaveBeenCalledWith('detailsInputError', 'Enter the details of the case note')
       expect(req.flash).toHaveBeenCalledWith(
@@ -294,15 +357,43 @@ describe('NotesController', () => {
       expect(res.redirect).toHaveBeenCalledWith(req.url)
     })
 
-    it('flashes errors if input too long', async () => {
+    it('flashes errors if input too long and does not save to the session', async () => {
       req.body = { titleInput: 'x'.repeat(101), detailsInput: 'x'.repeat(12001), shouldNotify: 'no' }
       req.url = '/referral/AB1234CD/notes/case-note-details'
       await controller.submitCaseNoteDetails(req, res)
 
-      expect(req.session.note).toEqual({ title: 'x'.repeat(101), details: 'x'.repeat(12001), shouldNotify: false })
+      expect(req.session.note).toEqual({ noteType: 'CASE_NOTE' })
+      expect(req.flash).toHaveBeenCalledWith(
+        'value',
+        JSON.stringify({ titleInput: 'x'.repeat(101), detailsInput: 'x'.repeat(12001), shouldNotify: 'no' }),
+      )
       expect(req.flash).toHaveBeenCalledWith('titleInputError', 'Case note title must be 100 characters or less')
       expect(req.flash).toHaveBeenCalledWith('detailsInputError', 'Case note details must be 12000 characters or less')
       expect(res.redirect).toHaveBeenCalledWith(req.url)
+    })
+  })
+
+  describe('non-contact session details session guard', () => {
+    it('redirects the pathways submit to the note type page when there is no session data', async () => {
+      req.body = { pathways: ['NONE'] }
+      await controller.submitPathways(req, res)
+
+      expect(req.session.note).toBeUndefined()
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+    })
+
+    it('redirects the details page to the note type page when there is no session data', async () => {
+      await controller.showNonContactSessionDetails(req, res)
+
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+    })
+
+    it('redirects the details submit to the note type page when there is no session data', () => {
+      req.body = { title: 'Title', activity: 'Details' }
+      controller.submitNonContactSessionDetails(req, res)
+
+      expect(req.session.note).toBeUndefined()
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
     })
   })
 
@@ -319,6 +410,7 @@ describe('NotesController', () => {
       res.locals.user = { username: 'user1' } as never
       referralService.getPathways = jest.fn().mockResolvedValue({ pathways: [] })
       referralService.submitCaseNote = jest.fn().mockResolvedValue({ success: true, message: 'ok' })
+      referralService.submitNonContactSession = jest.fn().mockResolvedValue({ success: true, message: 'ok' })
     })
 
     it('redirects to the note type page when there is no note session data', async () => {
@@ -385,12 +477,44 @@ describe('NotesController', () => {
       expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
     })
 
-    it('does not submit a non-contact activity note', async () => {
+    it('does not submit an incomplete non-contact activity note', async () => {
       req.session.note = { ...completeCaseNote, noteType: 'NON_CONTACT_SESSION' }
       await controller.submitCheckYourAnswers(req, res)
 
       expect(referralService.submitCaseNote).not.toHaveBeenCalled()
+      expect(referralService.submitNonContactSession).not.toHaveBeenCalled()
       expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes/type')
+    })
+
+    it('submits a complete non-contact activity to the API, clears the session and redirects to the notes list', async () => {
+      referralService.submitNonContactSession = jest.fn().mockResolvedValue({ success: true, message: 'ok' })
+      req.session.note = {
+        noteType: 'NON_CONTACT_SESSION',
+        pathways: ['NONE', '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11'],
+        title: 'Activity title',
+        details: 'Activity details',
+        startDate: new Date('2025-07-10T00:00:00.000Z'),
+        durationHours: 1,
+        durationMinutes: 30,
+      }
+      await controller.submitCheckYourAnswers(req, res)
+
+      expect(referralService.submitNonContactSession).toHaveBeenCalledWith(
+        caseReference,
+        {
+          title: 'Activity title',
+          details: 'Activity details',
+          startDate: '2025-07-10T00:00:00.000Z',
+          durationHours: 1,
+          durationMinutes: 30,
+          pathways: ['8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11'],
+        },
+        'user1',
+      )
+      expect(referralService.submitCaseNote).not.toHaveBeenCalled()
+      expect(req.session.note).toBeUndefined()
+      expect(req.session.noteAlertType).toBe('ADD_NON_CONTACT_SESSION')
+      expect(res.redirect).toHaveBeenCalledWith('/referral/AB1234CD/notes')
     })
   })
 })

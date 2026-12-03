@@ -26,8 +26,8 @@ export default class RecordSessionAttendancePage extends AbstractPage {
     await this.continueButton.click()
   }
 
-  static url(caseRefId: string): string {
-    return `/ics-feedback/${caseRefId}/attendance`
+  static url(caseRefId: string, appointmentIcsId: string): string {
+    return `/ics-feedback/${caseRefId}/${appointmentIcsId}/attendance`
   }
 
   static async verifyOnPage(page: Page): Promise<RecordSessionAttendancePage> {

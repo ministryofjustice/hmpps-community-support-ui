@@ -25,12 +25,13 @@ test.describe('Appointment Type Page', () => {
     ])
   })
 
-  test('should display the appointment type options returned by the BFF endpoint', async ({ page }) => {
+  test('should display the appointment type options with the full initial contact session label', async ({ page }) => {
     await page.goto(AppointmentTypePage.url(CASE_REFERENCE))
     const appointmentTypePage = await AppointmentTypePage.verifyOnPage(page)
 
     await expect(page).toHaveTitle('Appointment type - Community Support')
     await expect(appointmentTypePage.radioOption('ics')).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Initial contact session', exact: true })).toBeVisible()
     await expect(appointmentTypePage.radioOption('contact')).toBeVisible()
     await expect(appointmentTypePage.radioOption('pre-release')).toBeVisible()
     await expect(appointmentTypePage.radioOption('post-release')).toBeVisible()

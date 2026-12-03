@@ -54,7 +54,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC1
   test('Recording feedback and attendance availability', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await expect(recordSessionAttendancePage.sessionHappenedRadios.locator).toBeVisible()
@@ -63,7 +63,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC3
   test('Navigating to the record attendance screen', async ({ page }) => {
     const referralProgressWithAppointments: ReferralProgress = buildReferralProgress([
-      { event: { status: 'NEEDS_FEEDBACK' } },
+      { appointmentIcsId: pastMeeting.data.appointmentIcsId, event: { status: 'NEEDS_FEEDBACK' } },
     ])
     await communitySupport.stubGetReferralProgress(referralProgressWithAppointments, pastMeeting.caseRefId)
 
@@ -74,13 +74,15 @@ test.describe('RecordSessionAttendancePage', () => {
       await page.getByRole('cell', { name: 'Add attendance and feedback' }).click()
     })
     await test.step('should be on the Record Session Attendance screen', async () => {
-      await expect(page).toHaveURL(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await expect(page).toHaveURL(
+        RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId),
+      )
     })
   })
   // IPB-2208:AC4
   test('Displaying the heading and content', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await expect(recordSessionAttendancePage.header).toHaveText('ICS attendance')
@@ -118,7 +120,9 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC5
   test('Display ICS session date - one number day of month', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(fixedTimeMeeting.caseRefId))
+      await page.goto(
+        RecordSessionAttendancePage.url(fixedTimeMeeting.caseRefId, fixedTimeMeeting.data.appointmentIcsId),
+      )
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await test.step('check content', async () => {
@@ -133,7 +137,9 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC5
   test('Display ICS session date - two number day of month', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(fixedTimePmMeeting.caseRefId))
+      await page.goto(
+        RecordSessionAttendancePage.url(fixedTimePmMeeting.caseRefId, fixedTimePmMeeting.data.appointmentIcsId),
+      )
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await test.step('check content', async () => {
@@ -147,7 +153,9 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC6
   test('Display ICS start time - morning meeting', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(fixedTimeMeeting.caseRefId))
+      await page.goto(
+        RecordSessionAttendancePage.url(fixedTimeMeeting.caseRefId, fixedTimeMeeting.data.appointmentIcsId),
+      )
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await test.step('check content', async () => {
@@ -161,7 +169,9 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC6
   test('Display ICS start time - afternoon meeting', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(fixedTimePmMeeting.caseRefId))
+      await page.goto(
+        RecordSessionAttendancePage.url(fixedTimePmMeeting.caseRefId, fixedTimePmMeeting.data.appointmentIcsId),
+      )
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await test.step('check content', async () => {
@@ -176,7 +186,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC7
   test('Select whether the session happened', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await test.step('select attended', async () => {
@@ -190,7 +200,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC8
   test('Error when session happened selection is not made', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     await test.step('click continue without selecting radio option', async () => {
       const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
@@ -217,7 +227,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // NO AC - check validaiton session data is cleared away after use
   test('validation errors get cleared after page render', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     await test.step('click continue without selecting radio option', async () => {
       const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
@@ -233,7 +243,7 @@ test.describe('RecordSessionAttendancePage', () => {
       })
     })
     await test.step('visit page again', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
       const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
       await test.step('check banner content', async () => {
         await expect(recordSessionAttendancePage.errorSummary.locator).not.toBeVisible()
@@ -248,7 +258,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC12
   test('Navigate back to the referral progress screen', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.backLink.click()
@@ -258,7 +268,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC13
   test('Session happened', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.sessionHappenedRadios.items[0].input.click()
@@ -270,7 +280,7 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC14
   test('Session did not happen', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
-      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId))
+      await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.sessionHappenedRadios.items[1].input.click()

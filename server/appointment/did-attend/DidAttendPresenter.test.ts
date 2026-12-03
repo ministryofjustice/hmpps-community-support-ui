@@ -6,6 +6,7 @@ import type { ErrorMiddlewareErrors } from '../../@types/express'
 
 describe('DidAttendPresenter', () => {
   const caseRefId = 'case-ref-1'
+  const appointmentId = 'ics-1'
   const content = globalContent.icsFeedback.id.didAttend
   const data: IcsFeedbackAttendanceBffDto = {
     referralFirstName: 'Alex',
@@ -15,14 +16,14 @@ describe('DidAttendPresenter', () => {
   const noErrors: ErrorMiddlewareErrors = { list: [], messages: {} }
 
   const buildViewModel = (record: RecordSessionAttendanceSessionData = {}, errors = noErrors) =>
-    new DidAttendPresenter(caseRefId, data, record).buildViewModel({
+    new DidAttendPresenter(caseRefId, data, record, appointmentId).buildViewModel({
       locals: { content, errors },
     } as unknown as Response)
 
   it('builds the back link and button', () => {
     const viewModel = buildViewModel()
 
-    expect(viewModel.backLink).toEqual({ href: `/ics-feedback/${caseRefId}/attendance` })
+    expect(viewModel.backLink).toEqual({ href: `/ics-feedback/${caseRefId}/${appointmentId}/attendance` })
     expect(viewModel.buttonArgs).toEqual({ text: 'Continue' })
   })
 
@@ -70,10 +71,12 @@ describe('DidAttendPresenter', () => {
   it('uses the didAttend template', () => {
     const res = { locals: { content, errors: noErrors }, render: jest.fn() } as unknown as Response
 
-    new DidAttendPresenter(caseRefId, data, {}).renderPage(res)
+    new DidAttendPresenter(caseRefId, data, {}, appointmentId).renderPage(res)
 
     expect(res.render).toHaveBeenCalledWith('appointment/didAttend', {
-      content: expect.objectContaining({ backLink: { href: `/ics-feedback/${caseRefId}/attendance` } }),
+      content: expect.objectContaining({
+        backLink: { href: `/ics-feedback/${caseRefId}/${appointmentId}/attendance` },
+      }),
     })
   })
 })

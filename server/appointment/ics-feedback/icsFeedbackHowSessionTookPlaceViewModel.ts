@@ -1,4 +1,4 @@
-import { GovukFrontendBackLink, GovukFrontendInput, GovukFrontendSelect } from '@govuk-frontend'
+import { GovukFrontendBackLink, GovukFrontendSummaryList } from '@govuk-frontend'
 import { GlobalContent } from '../../../assets/content/GlobalContent'
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 
@@ -17,22 +17,14 @@ export interface IcsFeedbackHowSessionTookPlaceFormData {
 }
 
 export type IcsFeedbackHowSessionTookPlaceViewModel = {
+  methodTitle: string
   pageHeader: string
   submitButtonText: string
   submitHref: string
   backLink: GovukFrontendBackLink
   sessionLocationLines: string[]
-  phoneCallReasonInputArgs: GovukFrontendInput
-  videoCallReasonInputArgs: GovukFrontendInput
-  probationDeliveryUnitSelectArgs: GovukFrontendSelect
-  somewhereElseInputArgs: GovukFrontendInput[]
-  howSessionRadiosArgs: (
-    phoneCallHtml: string,
-    videoCallHtml: string,
-    probationOfficeHtml: string,
-    somewhereElseHtml: string,
-  ) => GovukFrontendRadiosWithConditional
-  didSessionTakePlaceRadiosArgs: (howSessionHtml: string) => GovukFrontendRadiosWithConditional
+  sessionMethodSummary?: GovukFrontendSummaryList
+  didSessionTakePlaceRadiosArgs: () => GovukFrontendRadiosWithConditional
 }
 
 export type IcsFeedbackHowSessionTookPlaceContent = GlobalContent['icsFeedback']['id']['didSessionTakePlace']

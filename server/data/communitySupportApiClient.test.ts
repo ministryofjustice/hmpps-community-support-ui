@@ -26,6 +26,8 @@ import type {
   OffenceSentenceRequest,
   WithdrawReferralRequest,
   SubmitCaseNoteRequest,
+  SubmitNonContactSessionRequest,
+  SuccessMessageResponse,
 } from '@community-support-api'
 import { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { AgentConfig, ApiConfig } from '@ministryofjustice/hmpps-rest-client'
@@ -457,6 +459,26 @@ describe('CommunitySupportApiClient tests', () => {
       return expect(result).resolves.toEqual(response)
     })
   })
+  describe('submitNonContactSession tests', () => {
+    it('should POST the non-contact session to the referral non-contact-session endpoint', () => {
+      const caseReference = 'AB1234CD'
+      const request: SubmitNonContactSessionRequest = {
+        title: 'Activity title',
+        details: 'Activity details',
+        startDate: '2025-07-10T00:00:00.000Z',
+        durationHours: 1,
+        durationMinutes: 30,
+        pathways: ['pathway-id-1'],
+      }
+      const response: SuccessMessageResponse = { success: true, message: 'Non-contact session submitted successfully' }
+
+      nock('http://localhost:8080').post(`/referral/${caseReference}/non-contact-session`, request).reply(200, response)
+
+      const result = communitySupportApiClient.submitNonContactSession(caseReference, request, 'user1')
+
+      return expect(result).resolves.toEqual(response)
+    })
+  })
   describe('getPersonInvolvement tests', () => {
     it('should return person involvement questions and answers', async () => {
       const caseReference = 'AB1234CD'
@@ -598,7 +620,6 @@ describe('CommunitySupportApiClient tests', () => {
       ],
       ['did-session-take-place', 'DidSessionTakePlace', c => c.getIcsFeedbackDidSessionTakePlace(caseRefId, username)],
       ['check-answers', 'CheckAnswers', c => c.getIcsFeedbackCheckAnswers(caseRefId, username)],
-      ['attendance', 'Attendance', c => c.getIcsFeedbackAttendance(caseRefId, username)],
       ['session-details', 'SessionDetails', c => c.getIcsFeedbackSessionDetails(caseRefId, username)],
     ]
 
@@ -608,6 +629,16 @@ describe('CommunitySupportApiClient tests', () => {
       nock('http://localhost:8080').get(`/bff/ics-feedback/${caseRefId}/${page}`).reply(200, mockResponse)
 
       await expect(call(communitySupportApiClient)).resolves.toEqual(mockResponse)
+    })
+
+    it('calls /bff/ics-feedback/{caseRefId}/ics/{icsId}/attendance', async () => {
+      const mockResponse = { page: 'attendance' }
+
+      nock('http://localhost:8080').get(`/bff/ics-feedback/${caseRefId}/ics/ics-1/attendance`).reply(200, mockResponse)
+
+      await expect(communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics-1', username)).resolves.toEqual(
+        mockResponse,
+      )
     })
 
     it('calls /bff/referral-details/{caseRefId}/ics-view-or-change', async () => {

@@ -1,26 +1,60 @@
-import { GovukFrontendInput, GovukFrontendSelect } from '@govuk-frontend'
-import { ProbationOffice, SessionMethod } from '@community-support-api'
+import { AppointmentIcsResponse, SessionMethod } from '@community-support-api'
+import { GovukFrontendSummaryList } from '@govuk-frontend'
 import PresenterBase from '../../presenter/presenterBase'
 import {
   IcsFeedbackHowSessionTookPlaceContent,
   IcsFeedbackHowSessionTookPlaceFormData,
   IcsFeedbackHowSessionTookPlaceViewModel,
 } from './icsFeedbackHowSessionTookPlaceViewModel'
-import {
-  GovukFrontendRadiosItemWithConditional,
-  GovukFrontendRadiosWithConditional,
-} from '../../@types/govukFrontend/derived'
+import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import { govFrontendSummaryList, govFrontendSummaryListRow } from '../../utils/viewUtils'
 
 export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBase<IcsFeedbackHowSessionTookPlaceViewModel> {
   constructor(
     private readonly caseRefId: string,
     private readonly sessionMethod: SessionMethod,
-    private readonly probationOffices: ProbationOffice[],
+    private readonly appointmentType: AppointmentIcsResponse['appointmentType'],
     private readonly formData?: IcsFeedbackHowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
+    private readonly appointmentId?: string,
   ) {
     super()
+  }
+
+  private sessionTypeLabel(): string {
+    switch (this.appointmentType) {
+      case 'ICS':
+        return 'ICS'
+      case 'CONTACT_SESSION':
+        return 'contact session'
+      case 'PRE_RELEASE_SESSION':
+        return 'pre-release session'
+      case 'POST_RELEASE_SESSION':
+        return 'post-release session'
+      case 'HANDOVER_SESSION':
+        return 'handover session'
+      default:
+        return 'session'
+    }
+  }
+
+  private methodTitle(): string {
+    if (this.appointmentType === 'ICS') {
+      return 'ICS method'
+    }
+
+    const sessionTypeLabel = this.sessionTypeLabel()
+    return `${sessionTypeLabel.charAt(0).toUpperCase()}${sessionTypeLabel.slice(1)} method`
+  }
+
+  private buildPageHeader(content: IcsFeedbackHowSessionTookPlaceContent): string {
+    const { type } = this.sessionMethod
+    const pageHeaderTemplate =
+      type in content.pageHeaders
+        ? content.pageHeaders[type as keyof typeof content.pageHeaders]
+        : content.pageHeaders.default
+    return pageHeaderTemplate.replace('{{ sessionTypeLabel }}', this.sessionTypeLabel())
   }
 
   private buildSessionLocationLines(): string[] {
@@ -28,6 +62,9 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
     const sm = this.sessionMethod as Record<string, string | undefined>
     if (type === 'IN_PERSON_PROBATION_OFFICE') {
       return sm.probationOfficeName ? [sm.probationOfficeName] : []
+    }
+    if (type === 'IN_PERSON_PRISON') {
+      return sm.prisonName ? [sm.prisonName] : []
     }
     if (type === 'IN_PERSON_OTHER_LOCATION') {
       return [sm.addressLine1, sm.addressLine2, sm.townOrCity, sm.county, sm.postcode].filter((line): line is string =>
@@ -37,160 +74,57 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
     return []
   }
 
-  private buildVideoCallReasonInputArgs(content: IcsFeedbackHowSessionTookPlaceContent): GovukFrontendInput {
-    return {
-      id: 'videoCallReason',
-      name: 'videoCallReason',
-      type: 'text',
-      value: this.formData?.videoCallReason ?? null,
-      errorMessage: this.validationErrors?.messages.videoCallReason ?? null,
-      spellcheck: false,
-      label: { text: content.videoCallReasonLabel },
+  private formatMethodForDisplay(): string {
+    if (this.sessionMethod.type === 'IN_PERSON_PROBATION_OFFICE') {
+      return 'In person: probation office'
     }
-  }
 
-  private buildPhoneCallReasonInputArgs(content: IcsFeedbackHowSessionTookPlaceContent): GovukFrontendInput {
-    return {
-      id: 'phoneCallReason',
-      name: 'phoneCallReason',
-      type: 'text',
-      value: this.formData?.phoneCallReason ?? null,
-      errorMessage: this.validationErrors?.messages.phoneCallReason ?? null,
-      spellcheck: false,
-      label: { text: content.phoneCallReasonLabel },
+    if (this.sessionMethod.type === 'IN_PERSON_OTHER_LOCATION') {
+      return 'In person: another address'
     }
-  }
 
-  private buildProbationDeliveryUnitSelectArgs(content: IcsFeedbackHowSessionTookPlaceContent): GovukFrontendSelect {
-    const blankItem = { value: '', text: content.probationOfficeSelectBlankText }
-    const officeItems = (this.probationOffices ?? []).map(office => ({
-      value: String(office.probationOfficeId),
-      text: office.name,
-    }))
-    return {
-      id: 'probationDeliveryUnit',
-      name: 'probationDeliveryUnit',
-      label: { text: content.probationOfficeSelectLabel, classes: 'govuk-visually-hidden' },
-      items: [blankItem, ...officeItems],
-      value: this.formData?.probationDeliveryUnit ?? null,
-      errorMessage: this.validationErrors?.messages.probationDeliveryUnit ?? null,
+    if (this.sessionMethod.type === 'IN_PERSON_PRISON') {
+      return 'In person: prison'
     }
+
+    return ''
   }
 
-  private buildSomewhereElseInputArgs(content: IcsFeedbackHowSessionTookPlaceContent): GovukFrontendInput[] {
-    return [
-      {
-        label: { text: content.addressLine1Label },
-        id: 'addressLine1',
-        name: 'addressLine1',
-        value: this.formData?.addressLine1 ?? null,
-        errorMessage: this.validationErrors?.messages.addressLine1 ?? null,
-        autocomplete: 'address-line1',
-      },
-      {
-        label: { text: content.addressLine2Label },
-        id: 'addressLine2',
-        name: 'addressLine2',
-        value: this.formData?.addressLine2 ?? null,
-        errorMessage: this.validationErrors?.messages.addressLine2 ?? null,
-        autocomplete: 'address-line2',
-      },
-      {
-        label: { text: content.townOrCityLabel },
-        classes: 'govuk-!-width-two-thirds',
-        id: 'townOrCity',
-        name: 'townOrCity',
-        value: this.formData?.townOrCity ?? null,
-        errorMessage: this.validationErrors?.messages.townOrCity ?? null,
-        autocomplete: 'address-level2',
-      },
-      {
-        label: { text: content.countyLabel },
-        classes: 'govuk-!-width-two-thirds',
-        id: 'county',
-        name: 'county',
-        value: this.formData?.county ?? null,
-        errorMessage: this.validationErrors?.messages.county ?? null,
-      },
-      {
-        label: { text: content.postcodeLabel },
-        classes: 'govuk-input--width-10',
-        id: 'postcode',
-        name: 'postcode',
-        value: this.formData?.postcode ?? null,
-        errorMessage: this.validationErrors?.messages.postcode ?? null,
-        autocomplete: 'postal-code',
-      },
-    ]
-  }
-
-  private buildHowSessionRadiosArgs(
+  private buildSessionMethodSummary(
     content: IcsFeedbackHowSessionTookPlaceContent,
-    phoneCallHtml: string,
-    videoCallHtml: string,
-    probationOfficeHtml: string,
-    somewhereElseHtml: string,
-  ): GovukFrontendRadiosWithConditional {
-    const { type } = this.sessionMethod
-    const items: GovukFrontendRadiosItemWithConditional[] = []
-
-    if (type !== 'PHONE') {
-      items.push({
-        value: 'PHONE',
-        text: content.phoneCallOptionText,
-        checked: this.formData?.howSessionTookPlace === 'PHONE',
-        conditional: { html: phoneCallHtml },
-      })
+  ): GovukFrontendSummaryList | undefined {
+    if (
+      this.sessionMethod.type !== 'IN_PERSON_PROBATION_OFFICE' &&
+      this.sessionMethod.type !== 'IN_PERSON_OTHER_LOCATION' &&
+      this.sessionMethod.type !== 'IN_PERSON_PRISON'
+    ) {
+      return undefined
     }
 
-    if (type !== 'VIDEO') {
-      items.push({
-        value: 'VIDEO',
-        text: content.videoCallOptionText,
-        checked: this.formData?.howSessionTookPlace === 'VIDEO',
-        conditional: { html: videoCallHtml },
-      })
+    const locationLines = this.buildSessionLocationLines()
+    let locationLabel = content.appointmentAddressLabel
+    if (this.sessionMethod.type === 'IN_PERSON_PROBATION_OFFICE') {
+      locationLabel = content.probationAddressLabel
+    } else if (this.sessionMethod.type === 'IN_PERSON_PRISON') {
+      locationLabel = content.prisonLabel
     }
 
-    if (type !== 'IN_PERSON_PROBATION_OFFICE') {
-      items.push({
-        value: 'IN_PERSON_PROBATION_OFFICE',
-        text: content.probationOfficeOptionText,
-        checked: this.formData?.howSessionTookPlace === 'IN_PERSON_PROBATION_OFFICE',
-        conditional: { html: probationOfficeHtml },
-      })
-    }
+    const rows = [
+      govFrontendSummaryListRow(content.methodLabel, this.formatMethodForDisplay()),
+      govFrontendSummaryListRow(locationLabel, { html: locationLines.join('<br>') }),
+    ]
 
-    items.push({
-      value: 'IN_PERSON_OTHER_LOCATION',
-      text: content.somewhereElseOptionText,
-      checked: this.formData?.howSessionTookPlace === 'IN_PERSON_OTHER_LOCATION',
-      conditional: { html: somewhereElseHtml },
-    })
-
-    return {
-      idPrefix: 'howSessionTookPlace',
-      name: 'howSessionTookPlace',
-      fieldset: {
-        legend: {
-          text: content.howSessionLegend,
-          classes: 'govuk-fieldset__legend--s',
-        },
-      },
-      hint: { text: content.howSessionHint },
-      errorMessage: this.validationErrors?.messages.howSessionTookPlace ?? null,
-      items,
-    }
+    return govFrontendSummaryList(rows, { showBorders: true }, undefined, { 'data-testid': 'session-method-summary' })
   }
 
   private buildDidSessionTakePlaceRadiosArgs(
     content: IcsFeedbackHowSessionTookPlaceContent,
     pageHeader: string,
-    howSessionHtml: string,
   ): GovukFrontendRadiosWithConditional {
     return {
       idPrefix: 'didSessionTakePlaceAsPlanned',
       name: 'didSessionTakePlaceAsPlanned',
+      classes: 'govuk-radios--inline',
       fieldset: {
         legend: {
           text: pageHeader,
@@ -208,7 +142,6 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
           value: 'no',
           text: content.noText,
           checked: this.formData?.didSessionTakePlaceAsPlanned === 'no',
-          conditional: { html: howSessionHtml },
         },
       ],
     }
@@ -216,25 +149,16 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
 
   buildViewModel(): IcsFeedbackHowSessionTookPlaceViewModel {
     const content = this.globalContent().icsFeedback.id.didSessionTakePlace
-    const { type } = this.sessionMethod
-    const pageHeader =
-      type in content.pageHeaders
-        ? content.pageHeaders[type as keyof typeof content.pageHeaders]
-        : content.pageHeaders.default
+    const pageHeader = this.buildPageHeader(content)
     return {
+      methodTitle: this.methodTitle(),
       pageHeader,
       submitButtonText: content.submitButtonText,
       submitHref: `/ics-feedback/${this.caseRefId}/did-session-take-place`,
-      backLink: { href: `/ics-feedback/${this.caseRefId}/attendance` },
+      backLink: { href: `/ics-feedback/${this.caseRefId}/${this.appointmentId}/attendance` },
       sessionLocationLines: this.buildSessionLocationLines(),
-      phoneCallReasonInputArgs: this.buildPhoneCallReasonInputArgs(content),
-      videoCallReasonInputArgs: this.buildVideoCallReasonInputArgs(content),
-      probationDeliveryUnitSelectArgs: this.buildProbationDeliveryUnitSelectArgs(content),
-      somewhereElseInputArgs: this.buildSomewhereElseInputArgs(content),
-      howSessionRadiosArgs: (phoneCallHtml, videoCallHtml, probationOfficeHtml, somewhereElseHtml) =>
-        this.buildHowSessionRadiosArgs(content, phoneCallHtml, videoCallHtml, probationOfficeHtml, somewhereElseHtml),
-      didSessionTakePlaceRadiosArgs: howSessionHtml =>
-        this.buildDidSessionTakePlaceRadiosArgs(content, pageHeader, howSessionHtml),
+      sessionMethodSummary: this.buildSessionMethodSummary(content),
+      didSessionTakePlaceRadiosArgs: () => this.buildDidSessionTakePlaceRadiosArgs(content, pageHeader),
     }
   }
 
