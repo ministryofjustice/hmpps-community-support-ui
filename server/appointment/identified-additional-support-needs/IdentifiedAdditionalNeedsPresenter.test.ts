@@ -29,7 +29,7 @@ describe('IdentifiedAdditionalNeedsPresenter', () => {
 
       expect(res.render).toHaveBeenCalledTimes(1)
       expect(res.render).toHaveBeenCalledWith('appointment/identifiedAdditionalNeeds', {
-        content: presenter.buildViewModel(),
+        content: expect.objectContaining({ pageHeader: content.pageHeader }),
       })
     })
   })
@@ -48,7 +48,7 @@ describe('IdentifiedAdditionalNeedsPresenter', () => {
         submitButton: { text: content.submitButtonText },
         backLink: { href: `/ics-feedback/${caseRefId}/issues-or-concerns` },
       })
-      expect(viewModel.didYouIdentifyRadio).toMatchObject({
+      expect(viewModel.didYouIdentifyRadio('<p>conditional</p>')).toMatchObject({
         name: 'didYouIdentify',
         fieldset: {
           attributes: { 'data-testid': 'fieldset-didYouIdentify' },
@@ -68,19 +68,17 @@ describe('IdentifiedAdditionalNeedsPresenter', () => {
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.formData).toEqual({})
-      expect(viewModel.didYouIdentifyRadio.items).toEqual([
+      expect(viewModel.didYouIdentifyRadio('<p>conditional</p>').items).toEqual([
         {
           id: 'YesRadio',
           value: 'Yes',
           text: 'Yes',
           checked: false,
-          conditional: { html: expect.any(String) },
+          conditional: { html: '<p>conditional</p>' },
         },
         { id: 'NoRadio', value: 'No', text: 'No', checked: false },
       ])
-      expect(viewModel.didYouIdentifyRadio.items[0].conditional.html).toContain(
-        'name=identifyDetails rows="5" spellcheck="false" ></textarea>',
-      )
+      expect(viewModel.identifyDetailsTextBoxArgs.value).toBe('')
     })
 
     it.each([true, false])('restores a previously selected answer of %s', didYouIdentify => {
@@ -88,36 +86,27 @@ describe('IdentifiedAdditionalNeedsPresenter', () => {
       const presenter = new IdentifiedAdditionalNeedsPresenter(caseRefId, firstName, dto, formData)
 
       const viewModel = presenter.buildViewModel()
+      const { items } = viewModel.didYouIdentifyRadio('')
 
       expect(viewModel.formData).toEqual(formData)
-      expect(viewModel.didYouIdentifyRadio.items[0].checked).toBe(didYouIdentify)
-      expect(viewModel.didYouIdentifyRadio.items[1].checked).toBe(!didYouIdentify)
-      expect(viewModel.didYouIdentifyRadio.items[0].conditional.html).toContain('>Help with reading</textarea>')
+      expect(items[0].checked).toBe(didYouIdentify)
+      expect(items[1].checked).toBe(!didYouIdentify)
+      expect(viewModel.identifyDetailsTextBoxArgs.value).toBe('Help with reading')
     })
 
     it('personalises the conditional textarea label and sets its field identifiers', () => {
       const presenter = new IdentifiedAdditionalNeedsPresenter(caseRefId, firstName, dto, {})
 
-      const { html } = presenter.buildViewModel().didYouIdentifyRadio.items[0].conditional
-
-      expect(html).toContain('data-testid=identifyDetails')
-      expect(html).toContain('id=identifyDetailsLabel')
-      expect(html).toContain(
-        content.didYouIdentifyRadio.items.identifyDetailsLabel.replace('{{ firstname }}', firstName),
-      )
-      expect(html).toContain('id=identifyDetailsInput name=identifyDetails')
-    })
-
-    it('escapes special characters in previously entered details', () => {
-      const presenter = new IdentifiedAdditionalNeedsPresenter(caseRefId, firstName, dto, {
-        didYouIdentify: true,
-        identifyDetails: '<script>alert("test")</script> & \'details\'',
+      expect(presenter.buildViewModel().identifyDetailsTextBoxArgs).toMatchObject({
+        id: 'identifyDetails',
+        name: 'identifyDetails',
+        label: {
+          text: content.didYouIdentifyRadio.items.identifyDetailsLabel.replace('{{ firstname }}', firstName),
+        },
+        rows: '5',
+        formGroup: { attributes: { 'data-testid': 'identifyDetails' } },
+        errorMessage: null,
       })
-
-      const { html } = presenter.buildViewModel().didYouIdentifyRadio.items[0].conditional
-
-      expect(html).toContain('&lt;script&gt;alert(&quot;test&quot;)&lt;/script&gt; &amp; &apos;details&apos;')
-      expect(html).not.toContain('<script>')
     })
 
     it('shows radio and textarea validation errors while retaining form values', () => {
@@ -131,32 +120,28 @@ describe('IdentifiedAdditionalNeedsPresenter', () => {
         {
           list: [
             { href: '#didYouIdentify', text: radioError.text },
-            { href: '#identifyDetailsInput', text: detailsError.text },
+            { href: '#identifyDetails', text: detailsError.text },
           ],
           messages: { didYouIdentify: radioError, identifyDetails: detailsError },
         },
       )
 
       const viewModel = presenter.buildViewModel()
-      const { html } = viewModel.didYouIdentifyRadio.items[0].conditional
+      const radio = viewModel.didYouIdentifyRadio('')
 
-      expect(viewModel.didYouIdentifyRadio.errorMessage).toEqual(radioError)
-      expect(viewModel.didYouIdentifyRadio.items[0].checked).toBe(true)
-      expect(html).toContain('govuk-form-group--error')
-      expect(html).toContain('id="identifyDetailsError" class="govuk-error-message"')
-      expect(html).toContain(detailsError.text)
-      expect(html).toContain('>Existing details</textarea>')
+      expect(radio.errorMessage).toEqual(radioError)
+      expect(radio.items[0].checked).toBe(true)
+      expect(viewModel.identifyDetailsTextBoxArgs.errorMessage).toEqual(detailsError)
+      expect(viewModel.identifyDetailsTextBoxArgs.value).toBe('Existing details')
     })
 
     it.each([undefined, { list: [], messages: {} }])('does not show validation errors when errors are %j', errors => {
       const presenter = new IdentifiedAdditionalNeedsPresenter(caseRefId, firstName, dto, {}, errors)
 
       const viewModel = presenter.buildViewModel()
-      const { html } = viewModel.didYouIdentifyRadio.items[0].conditional
 
-      expect(viewModel.didYouIdentifyRadio.errorMessage).toBeUndefined()
-      expect(html).not.toContain('govuk-form-group--error')
-      expect(html).not.toContain('govuk-error-message')
+      expect(viewModel.didYouIdentifyRadio('').errorMessage).toBeUndefined()
+      expect(viewModel.identifyDetailsTextBoxArgs.errorMessage).toBeNull()
     })
   })
 

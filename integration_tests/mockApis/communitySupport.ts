@@ -126,6 +126,12 @@ const stubGetIcsFeedbackAttendance = (caseRefId: string, appointment: Appointmen
   return stubGetIcsFeedbackPage(caseRefId, `ics/${appointment.appointmentIcsId}/attendance`, body)
 }
 
+const stubGetIcsFeedbackExistingSupportNeeds = (caseRefId: string, referralSupportNeeds: Record<string, string> = {}) =>
+  stubGetIcsFeedbackPage(caseRefId, 'identified-additional-support-needs', {
+    referralFirstName: 'John',
+    referralSupportNeeds,
+  })
+
 const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsFeedbackSessionDetailsBffDto = {
     referralFirstName: appointment.referralFirstName,
@@ -201,6 +207,7 @@ export default {
   stubGetIcsFeedbackPage,
   stubGetIcsFeedbackDidSessionTakePlace,
   stubGetIcsFeedbackAttendance,
+  stubGetIcsFeedbackExistingSupportNeeds,
   stubGetIcsFeedbackSessionDetails,
   stubGetIcsViewOrChange,
   stubGetIcsChangeDetails,

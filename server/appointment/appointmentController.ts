@@ -1170,8 +1170,14 @@ class AppointmentController {
       res.redirect(`/progress/${caseRefId}`)
       return
     }
-    icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds =
-      req.body.didYouIdentify === 'Yes' ? req.body.identifyDetails : null
+    const { didYouIdentify, identifyDetails } = req.body
+    if (didYouIdentify === 'Yes') {
+      icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds = identifyDetails
+    } else if (didYouIdentify === 'No') {
+      icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds = null
+    } else {
+      delete icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds
+    }
 
     req.session.icsFeedbackSubmission = icsFeedbackSubmission
 

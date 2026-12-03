@@ -2035,6 +2035,37 @@ describe('AppointmentController', () => {
     })
   })
 
+  describe('submitIdentifiedAdditionalNeeds', () => {
+    beforeEach(() => {
+      appointmentService.getIcsFeedbackIdentifiedAdditionalNeeds = jest
+        .fn()
+        .mockResolvedValue({ referralFirstName: 'Alex' })
+      req.params = { caseRefId }
+      req.session.icsFeedbackSubmission = {
+        caseReferenceId: caseRefId,
+        appointmentId: 'ics-1',
+        record: { didSessionHappen: true },
+      }
+    })
+
+    test.each([
+      [{ didYouIdentify: 'Yes', identifyDetails: 'Help with reading' }, 'Help with reading'],
+      [{ didYouIdentify: 'No', identifyDetails: '' }, null],
+    ])('saves the answer for %j', async (body, expected) => {
+      req.body = body
+      await appointmentController.submitIdentifiedAdditionalNeeds(req, res)
+      expect(req.session.icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds).toBe(expected)
+      expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/next-steps`)
+    })
+
+    test('does not save an answer when no radio is selected', async () => {
+      req.body = { identifyDetails: '' }
+      await appointmentController.submitIdentifiedAdditionalNeeds(req, res)
+      expect(req.session.icsFeedbackSubmission).not.toHaveProperty('newlyIdentifiedAdditionalSupportNeeds')
+      expect(res.redirect).not.toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/next-steps`)
+    })
+  })
+
   describe('checkIcsFeedback', () => {
     let icsFeedbackCheckReq: Request
     let icsFeedbackCheckRes: Response

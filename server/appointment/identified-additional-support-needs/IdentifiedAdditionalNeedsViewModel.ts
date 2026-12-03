@@ -1,22 +1,19 @@
-import { GovukFrontendBackLink, GovukFrontendButton, GovukFrontendSummaryList } from '@govuk-frontend'
+import {
+  GovukFrontendBackLink,
+  GovukFrontendButton,
+  GovukFrontendSummaryList,
+  GovukFrontendTextarea,
+} from '@govuk-frontend'
 import { GlobalContent } from '../../../assets/content/GlobalContent'
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
+
+export type IdentifiedAdditionalNeedsContent = GlobalContent['icsFeedback']['id']['identifiedAdditionalNeeds']
+export type DidYouIdentifyRadioContent = IdentifiedAdditionalNeedsContent['didYouIdentifyRadio']
+export type DidYouIdentifyRadioItemsContent = DidYouIdentifyRadioContent['items']
 
 export interface IdentifiedAdditionalNeedsFormData {
   didYouIdentify?: boolean
   identifyDetails?: string
-}
-export type DidYouIdentifyRadioItemsContent = {
-  yesText: string
-  noText: string
-  identifyDetailsName: string
-  identifyDetailsLabel: string
-}
-
-export type DidYouIdentifyRadioContent = {
-  name: string
-  title: string
-  items: DidYouIdentifyRadioItemsContent
 }
 
 export type IdentifiedAdditionalNeedsViewModel = {
@@ -25,10 +22,9 @@ export type IdentifiedAdditionalNeedsViewModel = {
   pageSubHeader: string
   firstname: string
   existingSupportNeedsDetails?: GovukFrontendSummaryList
-  didYouIdentifyRadio: GovukFrontendRadiosWithConditional
+  didYouIdentifyRadio: (conditionalHtml: string) => GovukFrontendRadiosWithConditional
+  identifyDetailsTextBoxArgs: GovukFrontendTextarea
   submitButton: GovukFrontendButton
   backLink: GovukFrontendBackLink
   formData: IdentifiedAdditionalNeedsFormData
 }
-
-export type IdentifiedAdditionalNeedsContent = GlobalContent['icsFeedback']['id']['identifiedAdditionalNeeds']

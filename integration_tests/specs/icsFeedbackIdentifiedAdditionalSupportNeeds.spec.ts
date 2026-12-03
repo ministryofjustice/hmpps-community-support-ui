@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test'
 import { IcsFeedbackIdentifiedAdditionalNeedsBffDto, IcsFeedbackSubmission } from '@community-support-api'
 import { login, resetStubs, seedSessionWithIcsFeedback } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
-import { stubFor } from '../mockApis/wiremock'
 import IcsFeedbackIdentifiedAdditionalSupportNeedsPage from '../pages/IcsFeedbackIdentifiedAdditionalSupportNeedsPage'
 
 const CASE_REFERENCE = 'AB1234CD'
@@ -25,13 +24,7 @@ test.describe('Identified Additional Support Needs Page', () => {
       'identified-additional-needs',
       mockIdentifiedAdditionalNeeds,
     )
-    await stubFor({
-      request: {
-        method: 'GET',
-        urlPathPattern: `/community-support/bff/referral/${CASE_REFERENCE}/existing-support-needs`,
-      },
-      response: { status: 404 },
-    })
+    await communitySupport.stubGetIcsFeedbackExistingSupportNeeds(CASE_REFERENCE)
   })
 
   test('AC1 Page displays inputs and labels', async ({ page }) => {

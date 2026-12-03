@@ -39,7 +39,7 @@ export default class IcsFeedbackIdentifiedAdditionalSupportNeedsPage extends Abs
       page.locator('[data-testid="didYouIdentify"]'),
       page.locator('[data-testid="didYouIdentify-legend"]'),
     )
-    const textArea = page.locator('[id="identifyDetailsInput"]')
+    const textArea = page.locator('[id="identifyDetails"]')
 
     await expect(header).toBeVisible()
     return new IcsFeedbackIdentifiedAdditionalSupportNeedsPage(
