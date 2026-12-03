@@ -32,30 +32,53 @@ const minuteSchema = z
   .min(0, { error: errors.time.minute.invalid })
   .max(59, { error: errors.time.minute.tooLarge })
 
-const minuteStringSchema = z
-  .string()
-  .min(1, { error: errors.time.empty })
-  .refine(isNumeric, { error: errors.time.minute.invalid })
-  .transform(Number)
-  .pipe(minuteSchema)
-
 const hourSchema = z
   .int({ error: errors.time.hour.invalid })
   .min(0, { error: errors.time.hour.invalid })
   .max(time.hour.max, { error: errors.time.hour.tooLarge })
 
-const hourStringSchema = z
-  .string()
-  .min(1, { error: errors.time.empty })
-  .refine(isNumeric, { error: errors.time.hour.invalid })
-  .transform(Number)
-  .pipe(hourSchema)
+const EMPTY_DURATION = 'EMPTY_DURATION'
 
-export const NonContactSessionDetailsSchema = z
-  .object({
+const durationFieldSchema = (schema: z.ZodNumber, invalid: string) =>
+  z
+    .string()
+    .refine(value => value !== EMPTY_DURATION, { error: errors.time.empty, abort: true })
+    .refine(isNumeric, { error: invalid })
+    .transform(Number)
+    .pipe(schema)
+    .optional()
+
+const durationFieldsSchema = z.object({
+  'time-Hour': durationFieldSchema(hourSchema, errors.time.hour.invalid),
+  'time-Minute': durationFieldSchema(minuteSchema, errors.time.minute.invalid),
+})
+
+const isBlankDuration = (value: unknown): boolean => value === undefined || value === ''
+const isZeroDuration = (value: unknown): boolean => !isBlankDuration(value) && Number(value) === 0
+
+// Blank time fields become undefined, and the hour is marked empty when the duration is blank or zero, so the error comes from the field itself
+const markEmptyDuration = (input: unknown): unknown => {
+  if (typeof input !== 'object' || input === null) return input
+  const raw = input as Record<string, unknown>
+  const body = {
+    ...raw,
+    'time-Hour': raw['time-Hour'] === '' ? undefined : raw['time-Hour'],
+    'time-Minute': raw['time-Minute'] === '' ? undefined : raw['time-Minute'],
+  }
+  if (!durationFieldsSchema.safeParse(body).success) return body
+  const hour = body['time-Hour']
+  const minute = body['time-Minute']
+  if (isBlankDuration(hour) || isBlankDuration(minute) || (isZeroDuration(hour) && isZeroDuration(minute))) {
+    return { ...body, 'time-Hour': EMPTY_DURATION }
+  }
+  return input
+}
+
+export const NonContactSessionDetailsSchema = z.preprocess(
+  markEmptyDuration,
+  z.object({
     date: DateSchema.refine(isFutureDate, { error: errors.date.future }),
-    'time-Hour': hourStringSchema,
-    'time-Minute': minuteStringSchema,
+    ...durationFieldsSchema.shape,
     title: z
       .string()
       .min(1, { error: errors.title.empty })
@@ -68,11 +91,8 @@ export const NonContactSessionDetailsSchema = z
       .max(activity.maxLength, {
         error: errors.activity.max.replace('{{ size }}', activity.maxLength.toLocaleString()),
       }),
-  })
-  .refine(data => !(data['time-Hour'] === 0 && data['time-Minute'] === 0), {
-    error: errors.time.empty,
-    path: ['time-Hour'],
-  })
+  }),
+)
 
 type NonContactSessionDetailsData = z.infer<typeof NonContactSessionDetailsSchema>
 export default NonContactSessionDetailsData

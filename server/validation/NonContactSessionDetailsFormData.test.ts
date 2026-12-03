@@ -195,6 +195,31 @@ describe('NonContactSessionDetailsSchema', () => {
       const [issue] = result.error.issues
       expect(issue.message).toBe('Enter how long it took')
     })
+
+    test('gives one duration error when both fields are empty', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        'time-Hour': '',
+        'time-Minute': '',
+      })
+
+      expect(result.success).toBeFalsy()
+      expect(result.error.issues).toHaveLength(1)
+      expect(result.error.issues[0].path).toEqual(['time-Hour'])
+      expect(result.error.issues[0].message).toBe('Enter how long it took')
+    })
+
+    test('reports the duration error before title and activity errors', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        'time-Hour': '',
+        'time-Minute': '',
+        title: '',
+        activity: '',
+      })
+
+      expect(result.error.issues.map(issue => issue.path[0])).toEqual(['time-Hour', 'title', 'activity'])
+    })
   })
 
   describe('title validation', () => {
