@@ -23,15 +23,14 @@
 
   <form method="post" action="{{ content.submitHref }}">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    {# {{ mojDatePicker(content.dateInput) }}
-    {{ timeInput(content.timeInput) }} #}
-    {{ govukRadios(content.howWillTheSessionTakePlaceInput) }}
-    {% if content.meetAtTheGateInput %}
+
+    {{ govukRadios(content.howSessionTookPlaceInput) }}
+    {# {% if content.meetAtTheGateInput %}
       {{ govukRadios(content.meetAtTheGateInput) }}
-    {% endif %}
-    {% if content.howWasTheyInformedAboutTheSessionInput %}
+    {% endif %} #}
+    {# {% if content.howWasTheyInformedAboutTheSessionInput %}
       {{ govukCheckboxes(content.howWasTheyInformedAboutTheSessionInput) }}
-    {% endif %}
+    {% endif %} #}
     {{ govukButton(content.submitButton) }}
   </form>
 {% endblock %}

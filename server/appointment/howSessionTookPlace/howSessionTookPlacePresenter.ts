@@ -253,7 +253,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     ]
   }
 
-  private buildHowWillTheSessionTakePlaceRadios(
+  private buildHowSessionTookPlaceRadios(
     content: HowSessionTookPlaceContent,
   ): GovukFrontendRadiosWithConditional {
     const { hint } = content
@@ -261,12 +261,41 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return {
       name: 'sessionTakePlace',
       classes: grouped ? 'grouped-radio' : undefined,
+      fieldset: {
+        legend: {
+          //text: content.label,
+          isPageHeading: false,
+          classes: 'govuk-fieldset__legend govuk-fieldset__legend--m',
+        },
+        attributes: { 'data-testid': 'sessionTakePlace-fieldset' },
+      },
       value: this.formData?.sessionTakePlace || '',
       errorMessage: this.validationErrors?.messages?.sessionTakePlace,
       hint: hint ? { text: hint } : undefined,
       items: this.buildRadioItems(content),
       attributes: { 'data-testid': 'sessionTakePlace-radios' },
     }
+  }
+
+   private sessionTypeLabel(): string {
+    switch (this.appointmentType) {
+      case 'ICS':
+        return 'ICS'
+      case 'CONTACT_SESSION':
+        return 'contact session'
+      case 'PRE_RELEASE_SESSION':
+        return 'pre-release session'
+      case 'POST_RELEASE_SESSION':
+        return 'post-release session'
+      case 'HANDOVER_SESSION':
+        return 'handover session'
+      default:
+        return 'session'
+    }
+  }
+
+   private buildPageHeader(content: HowSessionTookPlaceContent): string {
+    return content.pageHeader.replace('{{ sessionTypeLabel }}', this.sessionTypeLabel())
   }
 
   // private buildHowWasTheyInformedAboutTheSession(
@@ -401,24 +430,11 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       (this.appointmentType ? `?session=${this.appointmentType}` : '')
     const backLinkHref = content.backLink.replace('{{ caseRef }}', this.caseReference)
     return {
-      pageHeader: content.pageHeader,
+      pageHeader: this.buildPageHeader(content),
       submitButton: this.buildSubmit(content),
-      //  submitButtonText: content.submitButtonText,
-
-      // pageHeader:
-      //   (this.appointmentType && 'pageHeaders' in content && content.pageHeaders[this.appointmentType]) ||
-      //   content.pageHeader,
-      // submitButton: this.buildSubmit(content),
       submitHref,
       backLink: { href: backLinkHref },
-      // dateInput: this.buildDateInput(content),
-      // timeInput: this.buildTimeInput(content),
-      howWillTheSessionTakePlaceInput: this.buildHowWillTheSessionTakePlaceRadios(content),
-      // meetAtTheGateInput: this.buildMeetAtTheGateInput(content),
-      //   howWasTheyInformedAboutTheSessionInput:
-      //     this.inCustody || this.rules?.informed === false
-      //       ? undefined
-      //       : this.buildHowWasTheyInformedAboutTheSession(content),
+      howSessionTookPlaceInput: this.buildHowSessionTookPlaceRadios(content),
     }
   }
 

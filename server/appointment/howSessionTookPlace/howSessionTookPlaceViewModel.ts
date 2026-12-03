@@ -33,7 +33,7 @@ export interface HowSessionTookPlaceViewModel {
   submitButton: GovukFrontendButton
   submitHref: string
   backLink: GovukFrontendBackLink
-  howWillTheSessionTakePlaceInput: GovukFrontendRadiosWithConditional
+  howSessionTookPlaceInput: GovukFrontendRadiosWithConditional
 }
 
 export type HowSessionTookPlaceContent = GlobalContent['icsFeedback']['id']['howSessionTookPlace']
