@@ -537,42 +537,22 @@ class AppointmentController {
     })
   }
   
-
-
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     logger.info(`recordHowSessionTookPlace Request body: `, req.body)
     const { username } = res.locals.user
     const { caseRefId } = req.params as { caseRefId: string }
      const appointmentType = this.getRequestedAppointmentType(req)
      logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
-     logger.info(`Appointment type: ${appointmentType}`) // ICS
-    // if (!appointmentType) {
-    //   return res.redirect(`/referral/${caseRefId}/create-an-appointment/appointment-type`)
-    // }
-    const { schema, prisons } = await this.prepareSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
-    logger.info(`Schema prepared: ${JSON.stringify(schema)}`)
-    logger.info(`Prisons prepared: ${JSON.stringify(prisons)}`)
-    logger.info('Preparing to validate request body against schema')
+     logger.info(`Appointment type: ${appointmentType}`)
+    const { schema } = await this.prepareHowSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
+
 
     return validateRequestBodyAgainstSchema(schema, req, res, () => {
-      logger.info(`Validating request body against schema`)
       
-      const method = req.body.sessionTakePlace
-      logger.info(`Method: ${method}`)
+      const method = req.body.sessionTakePlace    
       const normalisedMethod = normaliseAppointmentMethod(method)
-      logger.info(`Normalised method: ${normalisedMethod}`)
-      const prisonCode = typeof req.body.prisonList === 'string' ? req.body.prisonList.trim() : ''
-      const prison =
-        normalisedMethod === 'IN_PERSON_PRISON' ? prisons.find(item => item.agencyId === prisonCode) : undefined
-      if (normalisedMethod === 'IN_PERSON_PRISON' && !prison) {
-        logger.error('Validated prison was not present in the reference data')
-        throw new Error('Validated prison was not present in the reference data')
-      }
-      // const meetAtTheGateValue = appointmentTypeRules[appointmentType].meetAtTheGate
-      //   ? req.body.meetAtTheGate
-      //   : undefined
       let reasonSessionNotInPerson: string | undefined
-      // let meetAtTheGate: boolean | undefined
+
 
       if (normalisedMethod === 'PHONE') {
         reasonSessionNotInPerson = req.body.ByPhone
@@ -580,11 +560,6 @@ class AppointmentController {
         reasonSessionNotInPerson = req.body.ByVideo
       }
 
-      // if (meetAtTheGateValue === 'yes') {
-      //   meetAtTheGate = true
-      // } else if (meetAtTheGateValue === 'no') {
-      //   meetAtTheGate = false
-      // }
 
       req.session.appointmentSessionData = {
         ...req.session.appointmentSessionData,
@@ -598,8 +573,6 @@ class AppointmentController {
         method: normalisedMethod,
         probationOfficeLocationId:
           normalisedMethod === 'IN_PERSON_PROBATION_OFFICE' ? req.body.probationOfficeList : undefined,
-        prisonCode: prison?.agencyId,
-        prisonName: prison?.description,
         addressLines:
           normalisedMethod === 'IN_PERSON_OTHER_LOCATION'
             ? [
@@ -621,11 +594,9 @@ class AppointmentController {
               }
             : undefined,
         reasonSessionNotInPerson,
-       // meetAtTheGate,
-       // informedBy: req.session.createAppointmentRequest?.sessionCommunication,
       }
 
-      return res.redirect(`/referral/${caseRefId}/create-an-appointment/check-your-answers`)
+      return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
   }
 
@@ -789,7 +760,7 @@ class AppointmentController {
     }
   }
 
-  private async prepareSessionTookPlaceRequest(
+  private async prepareHowSessionTookPlaceRequest(
     req: Request,
     username: string,
     caseRefId: string,
@@ -797,18 +768,15 @@ class AppointmentController {
   ): Promise<{
     schema: ZodType
     referralInformation: ReferralInformation
-    prisons: Prison[]
+   // prisons: Prison[]
   }> {
     const referralInformation = await this.referralService.getReferralInformation(caseRefId, username)
-    const referralDate = parseISO(referralInformation.referralDate)
-    const prisons =
-      appointmentType && appointmentTypeRules[appointmentType].prison && req.body.sessionTakePlace === 'InPrison'
-        ? await this.referenceDataService.getPrisons()
-        : []
-    const schema =// appointmentType
-     // ? buildCreateAppointmentFormData(referralDate, appointmentType, prisons) : 
-      buildHowSessionTookPlaceFormData()
-      logger.info('Building how session took place form data')
+    //const referralDate = parseISO(referralInformation.referralDate)
+    // const prisons =
+    //   appointmentType && appointmentTypeRules[appointmentType].prison && req.body.sessionTakePlace === 'InPrison'
+    //     ? await this.referenceDataService.getPrisons()
+    //     : []
+    const schema = buildHowSessionTookPlaceFormData()
     const informedMethodArr: string[] =
       typeof req.body.informedMethods === 'string' ? [req.body.informedMethods] : req.body.informedMethods
 
@@ -839,7 +807,7 @@ class AppointmentController {
     return {
       schema,
       referralInformation,
-      prisons,
+    //  prisons,
     }
   }
 
