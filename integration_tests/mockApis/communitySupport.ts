@@ -31,6 +31,7 @@ import {
   CheckDraftReferralDetailsDto,
   AdditionalInformationForTheDeliveryPartner,
   OffenceSentenceInfoBffResponseDto,
+  SentenceCandidates,
   WithdrawReferralRequest,
   IcsViewOrChangeBffDto,
   IcsChangeDetailsBffDto,

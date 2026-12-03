@@ -2,7 +2,6 @@ import { GovukFrontendRadios } from '@govuk-frontend'
 import { SentenceCandidate, SentenceCandidates } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { ErrorMiddlewareErrors } from '../../@types/express'
-import { formatIsoDateOrNull } from '../../utils/dateFormat'
 
 export default class SentenceSelectionPresenter extends PresenterBase<object> {
   constructor(
@@ -22,13 +21,6 @@ export default class SentenceSelectionPresenter extends PresenterBase<object> {
       items: (this.data?.candidates ?? []).map((candidate: SentenceCandidate) => ({
         value: candidate.sentenceId,
         text: candidate.offence || content.notAvailable,
-        hint: {
-          text: [
-            candidate.offenceSubCategory || content.notAvailable,
-            candidate.outcome || content.notAvailable,
-            formatIsoDateOrNull(candidate.sentenceEndDate) || content.notAvailable,
-          ].join(' | '),
-        },
       })),
       value: this.selectedId ?? this.data?.selectedSentenceId ?? null,
       errorMessage: this.errors.messages.sentenceId ?? null,
