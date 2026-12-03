@@ -78,10 +78,47 @@ import type {
 import config from '../config'
 import logger from '../../logger'
 import { PagedResponse } from '../@types/communitySupportApi/derived'
+import { PathsFor, RequestOptions, ResponseBody, resolvePath } from './typedApi'
 
 export default class CommunitySupportApiClient extends RestClient {
   constructor(authenticationClient: AuthenticationClient, apiConfig: ApiConfig = null) {
     super('Community Support API', apiConfig || config.apis.communitySupportService, logger, authenticationClient)
+  }
+
+  // Paths, params, request bodies and responses are checked against the generated OpenAPI types
+  private typedGet<P extends PathsFor<'get'>>(
+    path: P,
+    options: RequestOptions<'get', P>,
+    username: string,
+  ): Promise<ResponseBody<'get', P>> {
+    const { pathParams, query } = options as { pathParams?: Record<string, string>; query?: Record<string, string> }
+    return this.get({ path: resolvePath(path, pathParams), query }, asSystem(username))
+  }
+
+  private typedPost<P extends PathsFor<'post'>>(
+    path: P,
+    options: RequestOptions<'post', P>,
+    username: string,
+  ): Promise<ResponseBody<'post', P>> {
+    const { pathParams, query, body } = options as {
+      pathParams?: Record<string, string>
+      query?: Record<string, string>
+      body?: Record<string, unknown>
+    }
+    return this.post({ path: resolvePath(path, pathParams), query, data: body }, asSystem(username))
+  }
+
+  private typedPut<P extends PathsFor<'put'>>(
+    path: P,
+    options: RequestOptions<'put', P>,
+    username: string,
+  ): Promise<ResponseBody<'put', P>> {
+    const { pathParams, query, body } = options as {
+      pathParams?: Record<string, string>
+      query?: Record<string, string>
+      body?: Record<string, unknown>
+    }
+    return this.put({ path: resolvePath(path, pathParams), query, data: body }, asSystem(username))
   }
 
   getCaseDetailsById(referralId: string, username: string): Promise<ReferralDetailsResponseDto> {
@@ -104,7 +141,7 @@ export default class CommunitySupportApiClient extends RestClient {
   }
 
   async createReferral(referralData: CreateReferralRequest, username: string): Promise<ReferralInformation> {
-    return this.post({ path: '/referral', data: referralData }, asSystem(username))
+    return this.typedPost('/referral', { body: referralData }, username)
   }
 
   getCheckDraftReferralDetails(referralId: string, username: string): Promise<CheckDraftReferralDetailsDto> {
@@ -112,7 +149,7 @@ export default class CommunitySupportApiClient extends RestClient {
   }
 
   async submitReferralById(referralId: string, username: string): Promise<SubmitReferralResponse> {
-    return this.post({ path: `/${referralId}/submit-a-referral` }, asSystem(username))
+    return this.typedPost('/{referralId}/submit-a-referral', { pathParams: { referralId } }, username)
   }
 
   async getCaseList(username: string, page: PagedRequest, assigned: boolean = false): Promise<PagedResponse<CaseList>> {
@@ -395,7 +432,11 @@ export default class CommunitySupportApiClient extends RestClient {
     rescheduleAppointmentRequest: CreateAppointmentRequest & ChangeAppointmentDetails,
     username: string,
   ): Promise<AppointmentIcsResponse> {
-    return this.put({ path: `/referral/${caseRefId}/ics`, data: rescheduleAppointmentRequest }, asSystem(username))
+    return this.typedPut(
+      '/referral/{caseReference}/ics',
+      { pathParams: { caseReference: caseRefId }, body: rescheduleAppointmentRequest },
+      username,
+    )
   }
 
   getIcsSessionFeedback(icsFeedbackId: string, username: string): Promise<IcsFeedbackSubmissionResponse> {
@@ -437,9 +478,10 @@ export default class CommunitySupportApiClient extends RestClient {
     riskInformation: CommunitySupportRiskInformationDto,
     username: string,
   ): Promise<CommunitySupportRiskInformationDto> {
-    return this.put(
-      { path: `/draft-referral/risk-information/${referralId}`, data: riskInformation },
-      asSystem(username),
+    return this.typedPut(
+      '/draft-referral/risk-information/{referralId}',
+      { pathParams: { referralId }, body: riskInformation },
+      username,
     )
   }
 
