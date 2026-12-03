@@ -1,0 +1,20 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block contentBody %}
+{% if content.error or not content.hasCandidates %}
+  <h1 class="govuk-heading-l">{{ content.heading if content.error else content.noSentencesHeading }}</h1>
+  <p class="govuk-body">{{ content.error or content.noSentences }}</p>
+  {% if content.error %}
+  <p class="govuk-body"><a class="govuk-link" href="/referral/task-list/select-sentence">{{ content.retry }}</a></p>
+  {% endif %}
+  <p class="govuk-body"><a class="govuk-link" href="/referral/task-list">{{ content.returnToTaskList }}</a></p>
+{% else %}
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    {{ govukRadios(content.radios) }}
+    {{ govukButton({ text: content.continueButton }) }}
+  </form>
+{% endif %}
+{% endblock %}

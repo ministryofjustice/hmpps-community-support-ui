@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import type { OffenceSentenceInfoBffResponseDto, OffenceSentenceRequest } from '@community-support-api'
+import type { OffenceSentenceInfoBffResponseDto } from '@community-support-api'
 import { getMatchingRequests } from '../mockApis/wiremock'
 import communitySupport from '../mockApis/communitySupport'
 import { login, resetStubs, seedSessionRiskSummary } from '../testUtils'
@@ -39,6 +39,18 @@ const goToOffenceSentencePage = async (
   page: Page,
   response: OffenceSentenceInfoBffResponseDto = buildResponse(),
 ): Promise<OffenceSentencePage> => {
+  await communitySupport.stubGetSentenceCandidates(referralId, {
+    candidates: [
+      {
+        sentenceId: '42',
+        offence: 'Robbery',
+        offenceSubCategory: 'Aggravated robbery',
+        outcome: 'Community order',
+        sentenceEndDate: null,
+      },
+    ],
+    selectedSentenceId: null,
+  })
   await communitySupport.stubGetOffenceSentencePage(referralId, response)
   await page.goto(OffenceSentencePage.url())
   return OffenceSentencePage.verifyOnPage(page)
@@ -50,6 +62,53 @@ test.describe('Offence Sentence Page', () => {
     await page.goto('/')
     await login(page)
     await seedSessionRiskSummary(page, referralId)
+  })
+
+  test('requires a choice when several sentences are available and saves the chosen ID', async ({ page }) => {
+    const candidates = [
+      {
+        sentenceId: '42',
+        offence: 'Robbery',
+        offenceSubCategory: 'Aggravated robbery',
+        outcome: 'Community order',
+        sentenceEndDate: null,
+      },
+      { sentenceId: '43', offence: 'Theft', offenceSubCategory: 'Shoplifting', outcome: 'Fine', sentenceEndDate: null },
+    ]
+    await communitySupport.stubGetSentenceCandidates(referralId, { candidates, selectedSentenceId: null })
+    await communitySupport.stubSelectSentence(referralId, buildResponse())
+    await communitySupport.stubGetOffenceSentencePage(referralId, buildResponse())
+
+    await page.goto('/referral/task-list/select-sentence')
+    await expect(page.locator('.govuk-radios__item')).toHaveText(['Robbery', 'Theft'])
+    await expect(page.getByRole('radio', { name: 'Robbery', exact: true })).not.toBeChecked()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await expect(page.getByText('Select a sentence').first()).toBeVisible()
+    await page.getByRole('radio', { name: 'Theft', exact: true }).check()
+    await communitySupport.stubGetSentenceCandidates(referralId, { candidates, selectedSentenceId: '43' })
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await expect(page).toHaveURL(OffenceSentencePage.url())
+    const requests = await getMatchingRequests({
+      method: 'PATCH',
+      urlPathPattern: `/community-support/draft-referral/${referralId}/sentence`,
+    })
+    expect(JSON.parse(requests.body.requests[0].body)).toEqual({ sentenceId: '43' })
+  })
+
+  test('explains when no sentences are available', async ({ page }) => {
+    await communitySupport.stubGetSentenceCandidates(referralId, { candidates: [], selectedSentenceId: null })
+    await page.goto('/referral/task-list/select-sentence')
+    await expect(page.getByRole('heading', { name: 'There are no sentences for this person' })).toBeVisible()
+    await expect(page.getByText('You cannot continue without a sentence.')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Try again' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Return to the task list' })).toBeVisible()
+  })
+
+  test('offers retry when sentence retrieval fails', async ({ page }) => {
+    await communitySupport.stubGetSentenceCandidates(referralId, { candidates: [], selectedSentenceId: null }, 503)
+    await page.goto('/referral/task-list/select-sentence')
+    await expect(page.getByText('There was a problem retrieving sentences. Try again.')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Try again' })).toBeVisible()
   })
 
   test('shows sentence end date row when sentence end date is returned', async ({ page }) => {
@@ -185,9 +244,10 @@ test.describe('Offence Sentence Page', () => {
 
     const [savedRequest] = matchingRequests.body.requests
     expect(JSON.parse(savedRequest.body)).toEqual({
+      sentenceId: '42',
       hasLicenceConditionsOrZones: false,
       licenceConditionsOrZonesDetails: null,
-    } satisfies OffenceSentenceRequest)
+    })
   })
 
   test('saves Yes selection with details and redirects to additional information for delivery partner', async ({
@@ -217,8 +277,9 @@ test.describe('Offence Sentence Page', () => {
 
     const [savedRequest] = matchingRequests.body.requests
     expect(JSON.parse(savedRequest.body)).toEqual({
+      sentenceId: '42',
       hasLicenceConditionsOrZones: true,
       licenceConditionsOrZonesDetails: 'No contact with victim',
-    } satisfies OffenceSentenceRequest)
+    })
   })
 })

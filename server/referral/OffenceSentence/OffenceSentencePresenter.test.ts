@@ -1,9 +1,7 @@
+import { OffenceSentenceInfoBffResponseDto } from '@community-support-api'
 import OffenceSentencePresenter from './OffenceSentencePresenter'
-import { components } from '../../@types/communitySupportApi/imported'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { globalContent } from '../../../assets/content/GlobalContent'
-
-type OffenceSentenceInfoBffResponseDto = components['schemas']['OffenceSentenceInfoBffResponseDto']
 
 const content = globalContent.referral.taskList.offenceSentence
 

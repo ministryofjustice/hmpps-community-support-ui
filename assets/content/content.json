@@ -1218,6 +1218,19 @@
         "backLink": "/referral/task-list/service-end-date",
         "continueButton": "Save and continue"
       },
+      "sentenceSelection": {
+        "pageTitle": "Select the sentence for this referral",
+        "heading": "Select the sentence for this referral",
+        "noSentencesHeading": "There are no sentences for this person",
+        "noSentences": "You cannot continue without a sentence.",
+        "retrievalError": "There was a problem retrieving sentences. Try again.",
+        "selectionError": "The sentence could not be selected. Review the available sentences and try again.",
+        "saveError": "There was a problem saving the sentence. Try again.",
+        "retry": "Try again",
+        "returnToTaskList": "Return to the task list",
+        "continueButton": "Save and continue",
+        "notAvailable": "Not available"
+      },
       "offenceSentence": {
         "pageTitle": "Check offence and sentence information",
         "crnLabel": "CRN",

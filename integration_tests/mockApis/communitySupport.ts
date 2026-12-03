@@ -31,6 +31,7 @@ import {
   CheckDraftReferralDetailsDto,
   AdditionalInformationForTheDeliveryPartner,
   OffenceSentenceInfoBffResponseDto,
+  SentenceCandidates,
   WithdrawReferralRequest,
   IcsViewOrChangeBffDto,
   IcsChangeDetailsBffDto,
@@ -1234,6 +1235,30 @@ export default {
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: response,
         transformers: ['response-template'],
+      },
+    }),
+  stubGetSentenceCandidates: (referralId: string, response: SentenceCandidates, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/community-support/bff/draft-referral/${referralId}/sentences`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
+      },
+    }),
+  stubSelectSentence: (referralId: string, response: OffenceSentenceInfoBffResponseDto): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'PATCH',
+        urlPathPattern: `/community-support/draft-referral/${referralId}/sentence`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
       },
     }),
   stubGetOffenceSentencePage: (
