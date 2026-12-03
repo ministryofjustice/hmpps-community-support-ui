@@ -1,6 +1,6 @@
 import { GovukFrontendRadios } from '@govuk-frontend'
+import { SentenceCandidate, SentenceCandidates } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
-import { SentenceCandidates } from '../../data/communitySupportApiClient'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { formatIsoDateOrNull } from '../../utils/dateFormat'
 
@@ -19,7 +19,7 @@ export default class SentenceSelectionPresenter extends PresenterBase<object> {
     const radios: GovukFrontendRadios = {
       name: 'sentenceId',
       fieldset: { legend: { text: content.heading, classes: 'govuk-fieldset__legend--l', isPageHeading: true } },
-      items: (this.data?.candidates ?? []).map(candidate => ({
+      items: (this.data?.candidates ?? []).map((candidate: SentenceCandidate) => ({
         value: candidate.sentenceId,
         text: candidate.offence || content.notAvailable,
         hint: {

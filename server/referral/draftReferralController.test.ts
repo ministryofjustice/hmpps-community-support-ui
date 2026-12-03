@@ -1,9 +1,8 @@
 import { Request, Response } from 'express'
-import { CheckDraftReferralDetailsDto } from '@community-support-api'
+import { CheckDraftReferralDetailsDto, SentenceCandidate } from '@community-support-api'
 import DraftReferralController from './draftReferralController'
 import ReferralService from '../services/referralService'
 import CheckReferralInformationPresenter from './check-referral-information/checkReferralInformationPresenter'
-import type { SentenceCandidate } from '../data/communitySupportApiClient'
 
 jest.mock('../services/referralService')
 jest.mock('./check-referral-information/checkReferralInformationPresenter')
