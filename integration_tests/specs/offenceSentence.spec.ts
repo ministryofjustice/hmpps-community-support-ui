@@ -80,10 +80,11 @@ test.describe('Offence Sentence Page', () => {
     await communitySupport.stubGetOffenceSentencePage(referralId, buildResponse())
 
     await page.goto('/referral/task-list/select-sentence')
-    await expect(page.getByRole('radio', { name: /Robbery/ })).not.toBeChecked()
+    await expect(page.locator('.govuk-radios__item')).toHaveText(['Robbery', 'Theft'])
+    await expect(page.getByRole('radio', { name: 'Robbery', exact: true })).not.toBeChecked()
     await page.getByRole('button', { name: 'Save and continue' }).click()
     await expect(page.getByText('Select a sentence').first()).toBeVisible()
-    await page.getByRole('radio', { name: /Theft/ }).check()
+    await page.getByRole('radio', { name: 'Theft', exact: true }).check()
     await communitySupport.stubGetSentenceCandidates(referralId, { candidates, selectedSentenceId: '43' })
     await page.getByRole('button', { name: 'Save and continue' }).click()
     await expect(page).toHaveURL(OffenceSentencePage.url())
@@ -97,10 +98,10 @@ test.describe('Offence Sentence Page', () => {
   test('explains when no sentences are available', async ({ page }) => {
     await communitySupport.stubGetSentenceCandidates(referralId, { candidates: [], selectedSentenceId: null })
     await page.goto('/referral/task-list/select-sentence')
-    await expect(
-      page.getByText('No sentences are available for this person. You cannot continue without a sentence.'),
-    ).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Try again' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'There are no sentences for this person' })).toBeVisible()
+    await expect(page.getByText('You cannot continue without a sentence.')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Try again' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Return to the task list' })).toBeVisible()
   })
 
   test('offers retry when sentence retrieval fails', async ({ page }) => {

@@ -298,6 +298,7 @@ export default class DraftReferralController {
       if (!error && (data.candidates.length === 1 || (data.candidates.length === 0 && data.selectedSentenceId))) {
         return res.redirect(offenceSentenceURL)
       }
+      // Future remand referrals may need a path through this flow without a sentence; contacts and appointments need consideration.
       return new SentenceSelectionPresenter(data, res.locals.errors, formData.sentenceId, error).renderPage(res)
     } catch (e) {
       logger.error('Error retrieving sentence candidates:', e)
@@ -345,6 +346,7 @@ export default class DraftReferralController {
       const sentenceId =
         candidates.selectedSentenceId ??
         (candidates.candidates.length === 1 ? candidates.candidates[0].sentenceId : undefined)
+      // Future remand referrals may need to continue without a sentence ID.
       if (!sentenceId) return res.redirect(selectSentenceURL)
       const data = await this.referralService.getOffenceSentencePage(referralId, username, sentenceId)
       const presenter = new OffenceSentencePresenter(

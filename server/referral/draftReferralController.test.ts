@@ -1,8 +1,11 @@
 import { Request, Response } from 'express'
 import { CheckDraftReferralDetailsDto, SentenceCandidate } from '@community-support-api'
+import nunjucks from 'nunjucks'
 import DraftReferralController from './draftReferralController'
 import ReferralService from '../services/referralService'
 import CheckReferralInformationPresenter from './check-referral-information/checkReferralInformationPresenter'
+import SentenceSelectionPresenter from './OffenceSentence/SentenceSelectionPresenter'
+import { ErrorMiddlewareErrors } from '../@types/express'
 
 jest.mock('../services/referralService')
 jest.mock('./check-referral-information/checkReferralInformationPresenter')
@@ -95,6 +98,16 @@ describe('DraftReferralController', () => {
   })
 
   describe('sentence selection', () => {
+    const environment = new nunjucks.Environment(
+      new nunjucks.FileSystemLoader([
+        'server/views',
+        'node_modules/govuk-frontend/dist/',
+        'node_modules/@ministryofjustice/frontend/',
+      ]),
+      { autoescape: true },
+    )
+    environment.addFilter('assetMap', (url: string) => url)
+
     const candidate: SentenceCandidate = {
       sentenceId: '9007199254740993',
       offence: 'Theft',
@@ -116,13 +129,23 @@ describe('DraftReferralController', () => {
 
     it('shows multiple candidates without selecting one', async () => {
       referralService.getSentenceCandidates.mockResolvedValue({
-        candidates: [candidate, { ...candidate, sentenceId: '2' }],
+        candidates: [candidate, { ...candidate, sentenceId: '2', offence: null }],
         selectedSentenceId: null,
       })
       await draftReferralController.showSelectSentence(req, res)
       expect(res.render).toHaveBeenCalledWith(
         'referral/selectSentence',
-        expect.objectContaining({ content: expect.objectContaining({ hasCandidates: true }) }),
+        expect.objectContaining({
+          content: expect.objectContaining({
+            hasCandidates: true,
+            radios: expect.objectContaining({
+              items: [
+                { value: candidate.sentenceId, text: 'Theft' },
+                { value: '2', text: 'Not available' },
+              ],
+            }),
+          }),
+        }),
       )
       expect(referralService.selectSentence).not.toHaveBeenCalled()
     })
@@ -134,6 +157,29 @@ describe('DraftReferralController', () => {
         'referral/selectSentence',
         expect.objectContaining({ content: expect.objectContaining({ hasCandidates: false }) }),
       )
+    })
+
+    it('renders the empty state without retrying when there are no sentences', () => {
+      const errors: ErrorMiddlewareErrors = { list: [], messages: {} }
+      const content = new SentenceSelectionPresenter(
+        { candidates: [], selectedSentenceId: null },
+        errors,
+      ).buildViewModel()
+      const html = environment.render('referral/selectSentence.njk', { content, errors })
+
+      expect(html).toContain('<h1 class="govuk-heading-l">There are no sentences for this person</h1>')
+      expect(html).not.toContain('Try again')
+      expect(html).toContain('Return to the task list')
+    })
+
+    it('keeps retry available when sentence retrieval fails', () => {
+      const errors: ErrorMiddlewareErrors = { list: [], messages: {} }
+      const content = new SentenceSelectionPresenter(null, errors, undefined, 'Retrieval failed').buildViewModel()
+      const html = environment.render('referral/selectSentence.njk', { content, errors })
+
+      expect(html).toContain('<h1 class="govuk-heading-l">Select the sentence for this referral</h1>')
+      expect(html).toContain('Retrieval failed')
+      expect(html).toContain('Try again')
     })
 
     it('requires selection before directly opening the offence page with multiple candidates', async () => {

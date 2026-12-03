@@ -4,9 +4,11 @@
 
 {% block contentBody %}
 {% if content.error or not content.hasCandidates %}
-  <h1 class="govuk-heading-l">{{ content.heading }}</h1>
+  <h1 class="govuk-heading-l">{{ content.heading if content.error else content.noSentencesHeading }}</h1>
   <p class="govuk-body">{{ content.error or content.noSentences }}</p>
+  {% if content.error %}
   <p class="govuk-body"><a class="govuk-link" href="/referral/task-list/select-sentence">{{ content.retry }}</a></p>
+  {% endif %}
   <p class="govuk-body"><a class="govuk-link" href="/referral/task-list">{{ content.returnToTaskList }}</a></p>
 {% else %}
   <form method="post" novalidate>
