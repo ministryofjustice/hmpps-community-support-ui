@@ -38,25 +38,25 @@ const buildProbationOfficesSelectItems = (
   )
 }
 
-const buildPrisonOfficesSelectItems = (
-  prisionOffices: Prison[],
-  formData: HowSessionTookPlaceFormData | undefined,
-  content: HowSessionTookPlaceContent,
-): GovukFrontendSelectItem[] => {
-  const defaultItem = [
-    {
-      value: '',
-      text: content.radioItems.prison.label,
-    },
-  ]
-  return defaultItem.concat(
-    (prisionOffices ?? []).map(prison => ({
-      value: `${prison.agencyId}`,
-      text: prison.description,
-      selected: formData?.prison === `${prison.agencyId}`,
-    })),
-  )
-}
+// const buildPrisonOfficesSelectItems = (
+//   prisionOffices: Prison[],
+//   formData: HowSessionTookPlaceFormData | undefined,
+//   content: HowSessionTookPlaceContent,
+// ): GovukFrontendSelectItem[] => {
+//   const defaultItem = [
+//     {
+//       value: '',
+//       text: content.radioItems.prison.label,
+//     },
+//   ]
+//   return defaultItem.concat(
+//     (prisionOffices ?? []).map(prison => ({
+//       value: `${prison.agencyId}`,
+//       text: prison.description,
+//       selected: formData?.prison === `${prison.agencyId}`,
+//     })),
+//   )
+// }
 
 export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessionTookPlaceViewModel> {
   private readonly inCustody: boolean
@@ -169,30 +169,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return [{ value: 'InPerson', text: 'inPerson' in radioItems ? radioItems.inPerson.text : undefined }]
   }
 
-  private buildInCustodyRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
-    const items = [
-      {
-        value: 'InPrison',
-        text: content.radioItems.prison.text,
-        conditional: {
-          html: buildSelect({
-            id: 'prisonList',
-            name: 'prisonList',
-            label: { text: content.radioItems.prison.label },
-            items: buildPrisonOfficesSelectItems(
-              this.rules?.prison ? this.prisonOffices.filter(prison => prison.active) : this.prisonOffices,
-              this.formData,
-              content,
-            ),
-            value: this.formData?.prison,
-            errorMessage: this.validationErrors?.messages?.prisonList,
-          }),
-        },
-      },
-    ]
-    return this.rules && !this.rules.prison && !this.rules.probationOffice && !this.rules.somewhereElse ? [] : items
-  }
-
   private buildRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
     const remoteItemsWithReasons: WithConditional<GovukFrontendRadiosItem>[] = [
       {
@@ -232,10 +208,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         },
       },
     ]
-    const locationItems =
-      this.inCustody || this.rules?.prison
-        ? this.buildInCustodyRadioItems(content)
-        : this.buildInCommunityRadioItems(content)
+    const locationItems = this.buildInCommunityRadioItems(content)
     const inPersonItems = locationItems.concat(this.rules?.inPerson ? this.buildInPersonRadioItems(content) : [])
 
     const groupHeadings = 'groupHeadings' in content ? content.groupHeadings : undefined
