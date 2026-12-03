@@ -4,7 +4,9 @@ import AbstractPage from './abstractPage'
 export default class IcsFeedbackHowSessionTookPlacePage extends AbstractPage {
   readonly header: Locator
 
-  readonly sessionLocation: Locator
+  readonly questionHeading: Locator
+
+  readonly sessionMethodSummary: Locator
 
   readonly errorHeader: Locator
 
@@ -49,7 +51,8 @@ export default class IcsFeedbackHowSessionTookPlacePage extends AbstractPage {
   private constructor(page: Page) {
     super(page)
     this.header = page.locator('h1')
-    this.sessionLocation = page.locator('[data-testid="session-location"]')
+    this.questionHeading = page.locator('h2.govuk-heading-m')
+    this.sessionMethodSummary = page.locator('[data-testid="session-method-summary"]')
     this.errorHeader = page.locator('h2', { hasText: 'There is a problem' })
     this.didSessionTakePlaceAsPlannedYesRadio = page.locator(
       'input[type="radio"][name="didSessionTakePlaceAsPlanned"][value="yes"]',
