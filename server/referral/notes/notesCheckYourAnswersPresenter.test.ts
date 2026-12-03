@@ -24,7 +24,8 @@ describe('NotesCheckYourAnswersPresenter', () => {
   }
 
   const buildRows = (sessionData: NoteData, pathways = pathwaysResponse) =>
-    new NotesCheckYourAnswersPresenter(caseReference, sessionData, pathways, undefined).buildViewModel().summaryList.rows
+    new NotesCheckYourAnswersPresenter(caseReference, sessionData, pathways, undefined).buildViewModel().summaryList
+      .rows
 
   it('builds the case note summary rows with change links', () => {
     const rows = buildRows(caseNote)
@@ -115,14 +116,24 @@ describe('NotesCheckYourAnswersPresenter', () => {
   })
 
   it('builds the page header and submit button', () => {
-    const viewModel = new NotesCheckYourAnswersPresenter(caseReference, caseNote, pathwaysResponse, undefined).buildViewModel()
+    const viewModel = new NotesCheckYourAnswersPresenter(
+      caseReference,
+      caseNote,
+      pathwaysResponse,
+      undefined,
+    ).buildViewModel()
 
     expect(viewModel.pageHeader).toBe(content.pageHeader)
     expect(viewModel.caseNoteDetailsSubHeader).toBe(content.caseNoteDetailsSubHeader)
   })
 
   it('links back to case note details for a case note', () => {
-    const viewModel = new NotesCheckYourAnswersPresenter(caseReference, caseNote, pathwaysResponse, undefined).buildViewModel()
+    const viewModel = new NotesCheckYourAnswersPresenter(
+      caseReference,
+      caseNote,
+      pathwaysResponse,
+      undefined,
+    ).buildViewModel()
 
     expect(viewModel.backLink.href).toBe(`/referral/${caseReference}/notes/case-note-details`)
   })
