@@ -1,6 +1,5 @@
 import { ProbationOffice, ReferralInformation } from '@community-support-api'
 import { GovukFrontendButton, GovukFrontendRadiosItem, GovukFrontendSelectItem } from '@govuk-frontend'
-import { Prison } from '@prison-api'
 import PresenterBase from '../../presenter/presenterBase'
 import {
   HowSessionTookPlaceContent,
@@ -38,26 +37,6 @@ const buildProbationOfficesSelectItems = (
   )
 }
 
-// const buildPrisonOfficesSelectItems = (
-//   prisionOffices: Prison[],
-//   formData: HowSessionTookPlaceFormData | undefined,
-//   content: HowSessionTookPlaceContent,
-// ): GovukFrontendSelectItem[] => {
-//   const defaultItem = [
-//     {
-//       value: '',
-//       text: content.radioItems.prison.label,
-//     },
-//   ]
-//   return defaultItem.concat(
-//     (prisionOffices ?? []).map(prison => ({
-//       value: `${prison.agencyId}`,
-//       text: prison.description,
-//       selected: formData?.prison === `${prison.agencyId}`,
-//     })),
-//   )
-// }
-
 export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessionTookPlaceViewModel> {
   private readonly inCustody: boolean
 
@@ -66,7 +45,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
   constructor(
     private readonly caseReference: string,
     private readonly probationOffices: ProbationOffice[],
-    private readonly prisonOffices: Prison[],
     private readonly referralInformation: ReferralInformation,
     private readonly formData?: HowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
@@ -226,9 +204,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     ]
   }
 
-  private buildHowSessionTookPlaceRadios(
-    content: HowSessionTookPlaceContent,
-  ): GovukFrontendRadiosWithConditional {
+  private buildHowSessionTookPlaceRadios(content: HowSessionTookPlaceContent): GovukFrontendRadiosWithConditional {
     const { hint } = content
     const grouped = 'groupHeadings' in content && !this.rules?.inPerson
     return {
@@ -236,7 +212,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       classes: grouped ? 'grouped-radio' : undefined,
       fieldset: {
         legend: {
-          //text: content.label,
+          // text: content.label,
           isPageHeading: false,
           classes: 'govuk-fieldset__legend govuk-fieldset__legend--m',
         },
@@ -250,7 +226,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-   private sessionTypeLabel(): string {
+  private sessionTypeLabel(): string {
     switch (this.appointmentType) {
       case 'ICS':
         return 'ICS'
@@ -267,137 +243,17 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-   private buildPageHeader(content: HowSessionTookPlaceContent): string {
+  private buildPageHeader(content: HowSessionTookPlaceContent): string {
     return content.pageHeader.replace('{{ sessionTypeLabel }}', this.sessionTypeLabel())
   }
-
-  // private buildHowWasTheyInformedAboutTheSession(
-  //   content: HowSessionTookPlaceContent,
-  // ): GovukFrontendCheckboxesWithConditional | undefined {
-  //   return {
-  //     name: 'informedMethods',
-  //     fieldset: {
-  //       legend: {
-  //         text: content.informed.label.replace('{{ firstname }}', this.referralInformation.firstName),
-  //         isPageHeading: false,
-  //         classes: 'govuk-fieldset__legend govuk-fieldset__legend--m',
-  //       },
-  //     },
-  //     hint: {
-  //       text: content.informed.hint,
-  //     },
-  //     items: [
-  //       {
-  //         value: 'informedByEmail',
-  //         text: content.informed.selectionItems.email,
-  //         checked:
-  //           this.formData && this.formData.informedMethods && this.formData.informedMethods.includes('informedByEmail'),
-  //       },
-  //       {
-  //         value: 'informedByPhone',
-  //         text: content.informed.selectionItems.phone,
-  //         checked:
-  //           this.formData && this.formData.informedMethods && this.formData.informedMethods.includes('informedByPhone'),
-  //       },
-  //       {
-  //         value: 'informedByTextMessage',
-  //         text: content.informed.selectionItems.text,
-  //         checked:
-  //           this.formData &&
-  //           this.formData.informedMethods &&
-  //           this.formData.informedMethods.includes('informedByTextMessage'),
-  //       },
-  //       {
-  //         value: 'informedByOtherMethod',
-  //         text: content.informed.selectionItems.other.text,
-  //         checked:
-  //           Boolean(this.formData?.informedMethods?.includes('informedByOtherMethod')) ||
-  //           Boolean(this.formData?.otherMethodOfContact),
-  //         conditional: {
-  //           html: buildInput({
-  //             id: 'otherMethodOfContact',
-  //             name: 'otherMethodOfContact',
-  //             value: this.formData?.otherMethodOfContact,
-  //             type: 'text',
-  //             errorMessage: this.validationErrors?.messages?.otherMethodOfContact,
-  //             spellcheck: false,
-  //             classes: 'govuk-!-width-full',
-  //             label: {
-  //               text: content.informed.selectionItems.other.label,
-  //             },
-  //           }),
-  //         },
-  //       },
-  //     ],
-  //     values: this.formData?.informedMethods,
-  //     errorMessage: this.validationErrors?.messages?.informedMethods,
-  //   }
-  // }
-
-  // private buildMeetAtTheGateInput(content: HowSessionTookPlaceContent): GovukFrontendRadios | undefined {
-  //   if (!this.rules?.meetAtTheGate || !('meetAtTheGate' in content)) {
-  //     return undefined
-  //   }
-  //   return {
-  //     name: 'meetAtTheGate',
-  //     classes: 'govuk-radios--inline',
-  //     fieldset: {
-  //       legend: {
-  //         text: content.meetAtTheGate.label,
-  //         isPageHeading: false,
-  //         classes: 'govuk-fieldset__legend govuk-fieldset__legend--m',
-  //       },
-  //     },
-  //     value: this.formData?.meetAtTheGate || '',
-  //     errorMessage: this.validationErrors?.messages?.meetAtTheGate,
-  //     items: [
-  //       { value: 'yes', text: content.meetAtTheGate.yes },
-  //       { value: 'no', text: content.meetAtTheGate.no },
-  //     ],
-  //   }
-  // }
 
   private buildSubmit({ submitButtonText }: HowSessionTookPlaceContent): GovukFrontendButton {
     return { text: submitButtonText, classes: 'govuk-!-margin-top-6' }
   }
 
-  // buildViewModel(): IcsFeedbackHowSessionTookPlaceViewModel {
-  //   const content = this.globalContent().icsFeedback.id.didSessionTakePlace
-  //   const { type } = this.sessionMethod
-  //   const pageHeader =
-  //     type in content.pageHeaders
-  //       ? content.pageHeaders[type as keyof typeof content.pageHeaders]
-  //       : content.pageHeaders.default
-  //   return {
-  //     pageHeader,
-  //     submitButtonText: content.submitButtonText,
-  //     submitHref: `/ics-feedback/${this.caseRefId}/did-session-take-place`,
-  //     backLink: { href: `/ics-feedback/${this.caseRefId}/attendance` },
-  //     sessionLocationLines: this.buildSessionLocationLines(),
-  //     phoneCallReasonInputArgs: this.buildPhoneCallReasonInputArgs(content),
-  //     videoCallReasonInputArgs: this.buildVideoCallReasonInputArgs(content),
-  //     probationDeliveryUnitSelectArgs: this.buildProbationDeliveryUnitSelectArgs(content),
-  //     somewhereElseInputArgs: this.buildSomewhereElseInputArgs(content),
-  //     howSessionRadiosArgs: (phoneCallHtml, videoCallHtml, probationOfficeHtml, somewhereElseHtml) =>
-  //       this.buildHowSessionRadiosArgs(content, phoneCallHtml, videoCallHtml, probationOfficeHtml, somewhereElseHtml),
-  //     didSessionTakePlaceRadiosArgs: howSessionHtml =>
-  //       this.buildDidSessionTakePlaceRadiosArgs(content, pageHeader, howSessionHtml),
-  //   }
-  // }
-
   buildViewModel(): HowSessionTookPlaceViewModel {
     // const referralContent = this.globalContent().referral.id
     const content = this.globalContent().icsFeedback.id.howSessionTookPlace
-    //  const { type } = this.sessionMethod
-    // const pageHeader =
-    //       type in content.pageHeaders
-    //         ? content.pageHeaders[type as keyof typeof content.pageHeaders]
-    //         : content.pageHeaders.default
-    //   // const content = {
-    //   appointmentDetails: referralContent.createAnAppointment.appointmentDetails,
-    //   scheduleIcs: referralContent.appointment.scheduleIcs,
-    //   icsChangeDetails: referralContent.icsChangeDetails.page,
-    // }[this.contentKey]
     const submitHref =
       content.submitHref.replace('{{ caseRef }}', this.caseReference) +
       (this.appointmentType ? `?session=${this.appointmentType}` : '')
@@ -411,9 +267,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-  // getTemplatePath(): string {
-  //   return 'appointment/scheduleIcsAppointment'
-  // }
   getTemplatePath(): string {
     return 'appointment/howSessionTookPlace'
   }

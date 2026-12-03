@@ -536,30 +536,26 @@ class AppointmentController {
       return res.redirect(`/referral/${caseRefId}/create-an-appointment/check-your-answers`)
     })
   }
-  
+
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     logger.info(`recordHowSessionTookPlace Request body: `, req.body)
     const { username } = res.locals.user
     const { caseRefId } = req.params as { caseRefId: string }
-     const appointmentType = this.getRequestedAppointmentType(req)
-     logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
-     logger.info(`Appointment type: ${appointmentType}`)
+    const appointmentType = this.getRequestedAppointmentType(req)
+    logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
+    logger.info(`Appointment type: ${appointmentType}`)
     const { schema } = await this.prepareHowSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
 
-
     return validateRequestBodyAgainstSchema(schema, req, res, () => {
-      
-      const method = req.body.sessionTakePlace    
+      const method = req.body.sessionTakePlace
       const normalisedMethod = normaliseAppointmentMethod(method)
       let reasonSessionNotInPerson: string | undefined
-
 
       if (normalisedMethod === 'PHONE') {
         reasonSessionNotInPerson = req.body.ByPhone
       } else if (normalisedMethod === 'VIDEO') {
         reasonSessionNotInPerson = req.body.ByVideo
       }
-
 
       req.session.appointmentSessionData = {
         ...req.session.appointmentSessionData,
@@ -768,10 +764,10 @@ class AppointmentController {
   ): Promise<{
     schema: ZodType
     referralInformation: ReferralInformation
-   // prisons: Prison[]
+    // prisons: Prison[]
   }> {
     const referralInformation = await this.referralService.getReferralInformation(caseRefId, username)
-    //const referralDate = parseISO(referralInformation.referralDate)
+    // const referralDate = parseISO(referralInformation.referralDate)
     // const prisons =
     //   appointmentType && appointmentTypeRules[appointmentType].prison && req.body.sessionTakePlace === 'InPrison'
     //     ? await this.referenceDataService.getPrisons()
@@ -807,7 +803,7 @@ class AppointmentController {
     return {
       schema,
       referralInformation,
-    //  prisons,
+      //  prisons,
     }
   }
 
@@ -868,7 +864,7 @@ class AppointmentController {
 
   async howSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
-    const caseRefId = req.params.caseRefId as string;
+    const caseRefId = req.params.caseRefId as string
     const appointmentType = 'ICS'
     if (!appointmentType) {
       return res.redirect(`/referral/${caseRefId}/create-an-appointment/appointment-type`)

@@ -6,7 +6,6 @@ const postcodeRegex: RegExp = /^[a-zA-Z0-9\s]*$/
 const ukPostcodeRegex: RegExp = /^(GIR\s*0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i
 const POSTCODE_MAX_LENGTH = 100
 
-
 const whyIsThisSessionNotInPersonStringSchema = z
   .string()
   .trim()
@@ -76,7 +75,6 @@ const howSessionTookPlaceSchema = z.discriminatedUnion(
   { error: 'Select how the session took place' },
 )
 
-const buildHowSessionTookPlaceFormData = () =>
-  howSessionTookPlaceSchema
+const buildHowSessionTookPlaceFormData = () => howSessionTookPlaceSchema
 
 export default buildHowSessionTookPlaceFormData
