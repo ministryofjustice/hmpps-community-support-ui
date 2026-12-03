@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, resetStubs } from '../testUtils'
+import { login, loginDeliusUser, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import ReferralNotesPage from '../pages/referralNotesPage'
 import ReferralNoteTypePage from '../pages/referralNoteTypePage'
@@ -147,6 +147,74 @@ test.describe('Referral Notes Page', () => {
         details: 'Aenean ut faucibus ante. Integer faucibus dolor vel eleifend volutpat.',
       })
       await pom.clickContinue()
+    })
+  })
+})
+
+test.describe('Referral Notes Page as Probation Practitioner', () => {
+  const caseReference = 'AB1234CD'
+
+  test.beforeEach(async ({ page }) => {
+    await resetStubs()
+    await page.goto('/')
+    await loginDeliusUser(page)
+  })
+
+  test('creates a case note as a probation practitioner through the notes and details pages', async ({ page }) => {
+    await communitySupport.stubGetReferralNotes(
+      {
+        fullName: 'John Smith',
+        notesAndNonContactSessions: { content: [], page: 0, size: 25, totalElements: 0, totalPages: 0 },
+      },
+      caseReference,
+    )
+    await communitySupport.stubGetReferralInformation(200, caseReference, referralInformationInCommunity)
+    await communitySupport.stubGetReferralPathways(
+      {
+        pathways: [
+          { id: '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11', title: 'Accommodation' },
+          { id: '2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22', title: 'Employment' },
+        ],
+      },
+      caseReference,
+    )
+    await page.goto(ReferralNotesPage.url(caseReference))
+
+    await test.step('Start creating Note', async () => {
+      const notesPage = new ReferralNotesPage(page)
+      await notesPage.verifyOnPage()
+      await notesPage.addNoteButton.click()
+    })
+
+    await test.step('Add details', async () => {
+      const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
+      await caseNoteDetailsPage.verifyOnPage(true)
+      await caseNoteDetailsPage.titleInput.fill('Case note title')
+      await caseNoteDetailsPage.detailsInput.fill('Case note details')
+      await caseNoteDetailsPage.continue()
+    })
+
+    await test.step('Check your answers', async () => {
+      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      await checkYourAnswersPage.verifyOnPage()
+      await expect(checkYourAnswersPage.backLink).toHaveAttribute(
+        'href',
+        ReferralCaseNoteDetailsPage.url(caseReference),
+      )
+
+      await communitySupport.stubSubmitCaseNote(caseReference, {
+        title: 'Case note title',
+        details: 'Case note details',
+        shouldNotify: false,
+        pathways: [],
+      })
+      await checkYourAnswersPage.submit()
+    })
+
+    await test.step('Notes page shows success banner', async () => {
+      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
+      const notesPage = new ReferralNotesPage(page)
+      await expect(notesPage.caseNoteSubmittedBanner).toBeVisible()
     })
   })
 })

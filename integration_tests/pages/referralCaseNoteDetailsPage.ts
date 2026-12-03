@@ -25,11 +25,13 @@ export default class ReferralCaseNoteDetailsPage extends AbstractPage {
     this.continueButton = page.getByRole('button', { name: `Continue`, exact: true })
   }
 
-  async verifyOnPage(): Promise<void> {
+  async verifyOnPage(isDelius: boolean = false): Promise<void> {
     await expect(this.header).toBeVisible()
     await expect(this.titleInput).toBeVisible()
     await expect(this.detailsInput).toBeVisible()
-    await expect(this.shouldNotifyRadio).toBeVisible()
+    if (!isDelius) {
+      await expect(this.shouldNotifyRadio).toBeVisible()
+    }
     await expect(this.continueButton).toBeVisible()
   }
 

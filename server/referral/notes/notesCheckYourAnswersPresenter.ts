@@ -6,12 +6,14 @@ import { NoteData } from '../../@types/express'
 import { NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
 import { escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
 import { NotesCheckYourAnswersContent, NotesCheckYourAnswersViewModel } from './notesCheckYourAnswersViewModel'
+import { AuthSource } from '../../interfaces/hmppsUser'
 
 export default class NotesCheckYourAnswersPresenter extends ReferralLayoutPresenter<NotesCheckYourAnswersViewModel> {
   constructor(
     private readonly caseReference: string,
     private readonly sessionData: NoteData,
     private readonly pathwaysResponse: ReferenceDataReferralPathwaysDto,
+    private readonly authSource: AuthSource,
   ) {
     super(ReferralNavigationValues.notesTab, caseReference)
   }
@@ -53,20 +55,30 @@ export default class NotesCheckYourAnswersPresenter extends ReferralLayoutPresen
 
   private buildSummaryRows(content: NotesCheckYourAnswersContent): GovukFrontendSummaryListRow[] {
     const isCaseNote = this.sessionData.noteType === 'CASE_NOTE'
+    const isDelius = this.authSource === 'delius'
     const detailsHref = isCaseNote ? '/notes/case-note-details' : '/notes/non-contact-session-details'
     return [
-      this.buildRow(
-        content.noteTypeLabel,
-        { text: isCaseNote ? content.caseNoteType : content.nonContactNoteType },
-        '/notes/type',
-        content,
-      ),
-      this.buildRow(content.pathwayLabel, this.buildPathwaysValue(content), '/notes/pathways', content),
-      ...(isCaseNote
+      ...(isDelius
         ? []
         : [
-            this.buildRow(content.nonContactDateLabel, { text: this.buildDateText() }, detailsHref, content),
-            this.buildRow(content.nonContactDurationLabel, { text: this.buildDurationText() }, detailsHref, content),
+            this.buildRow(
+              content.noteTypeLabel,
+              { text: isCaseNote ? content.caseNoteType : content.nonContactNoteType },
+              '/notes/type',
+              content,
+            ),
+            this.buildRow(content.pathwayLabel, this.buildPathwaysValue(content), '/notes/pathways', content),
+            ...(isCaseNote
+              ? []
+              : [
+                  this.buildRow(content.nonContactDateLabel, { text: this.buildDateText() }, detailsHref, content),
+                  this.buildRow(
+                    content.nonContactDurationLabel,
+                    { text: this.buildDurationText() },
+                    detailsHref,
+                    content,
+                  ),
+                ]),
           ]),
       this.buildRow(
         isCaseNote ? content.caseNoteTitleLabel : content.nonContactTitleLabel,
@@ -80,7 +92,7 @@ export default class NotesCheckYourAnswersPresenter extends ReferralLayoutPresen
         detailsHref,
         content,
       ),
-      ...(isCaseNote
+      ...(isCaseNote && !isDelius
         ? [
             this.buildRow(
               content.shouldNotifyLabel,

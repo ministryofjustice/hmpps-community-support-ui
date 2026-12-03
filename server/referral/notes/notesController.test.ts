@@ -73,7 +73,7 @@ describe('NotesController', () => {
         page: 0,
         size: 25,
       })
-      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined)
+      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined, undefined)
       expect(NotesListPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
 
@@ -83,7 +83,7 @@ describe('NotesController', () => {
 
       await controller.showReferralNotes(request, res)
 
-      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, 'ADD_CASE_NOTE')
+      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined, 'ADD_CASE_NOTE')
       expect(request.session.noteAlertType).toBeUndefined()
     })
 
@@ -286,6 +286,7 @@ describe('NotesController', () => {
         caseReference,
         { noteType: 'CASE_NOTE', pathways: ['id_2', 'id_2'] },
         undefined,
+        undefined,
       )
       expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
@@ -305,10 +306,24 @@ describe('NotesController', () => {
       expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
         caseReference,
         { noteType: 'CASE_NOTE', title: '', details: 'New details', shouldNotify: false },
+        undefined,
         {
           list: ['titleInput'],
           messages: { titleInput: { text: 'Enter a title for the case note' } },
         },
+      )
+      expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it('renders the case note details page as a probation practitioner', async () => {
+      res.locals.user.authSource = 'delius'
+      await controller.showCaseNoteDetails(req, res)
+
+      expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
+        caseReference,
+        { noteType: 'CASE_NOTE', pathways: [] },
+        'delius',
+        undefined,
       )
       expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
@@ -426,7 +441,12 @@ describe('NotesController', () => {
       await controller.showCheckYourAnswers(req, res)
 
       expect(referralService.getPathways).toHaveBeenCalledWith(caseReference, 'user1')
-      expect(NotesCheckYourAnswersPresenter).toHaveBeenCalledWith(caseReference, completeCaseNote, { pathways: [] })
+      expect(NotesCheckYourAnswersPresenter).toHaveBeenCalledWith(
+        caseReference,
+        completeCaseNote,
+        { pathways: [] },
+        undefined,
+      )
     })
 
     it('submits the case note to the API, clears the session and redirects to the notes list', async () => {
