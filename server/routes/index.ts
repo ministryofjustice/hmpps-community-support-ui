@@ -101,7 +101,7 @@ export default function routes({
   )
 
   get('/ics-feedback/:caseRefId/how-session-took-place', (req, res) =>
-    appointmentController.howSessionTookPlace(req, res),
+    appointmentController.showHowSessionTookPlace(req, res),
   )
 
   post('/ics-feedback/:caseRefId/how-session-took-place', async (req, res) =>

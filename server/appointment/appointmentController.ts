@@ -862,16 +862,15 @@ class AppointmentController {
     return presenter.renderPage(res)
   }
 
-  async howSessionTookPlace(req: Request, res: Response): Promise<void> {
+  async showHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
     const caseRefId = req.params.caseRefId as string
     const appointmentType = 'ICS'
     if (!appointmentType) {
       return res.redirect(`/referral/${caseRefId}/create-an-appointment/appointment-type`)
     }
-    const [probationOffices, prisons, referralInformation] = await Promise.all([
+    const [probationOffices, referralInformation] = await Promise.all([
       this.referenceDataService.getProbationOffices(),
-      this.referenceDataService.getPrisons(),
       this.referralService.getReferralInformation(caseRefId, username),
     ])
     const submitted = getFlashedFormValues(req)
@@ -895,7 +894,6 @@ class AppointmentController {
     const presenter = new HowSessionTookPlacePresenter(
       caseRefId,
       probationOffices,
-      prisons,
       referralInformation,
       formData,
       validationErrors,
