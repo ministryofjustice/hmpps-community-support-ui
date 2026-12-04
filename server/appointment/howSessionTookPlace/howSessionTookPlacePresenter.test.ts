@@ -2,13 +2,10 @@ import path from 'path'
 import nunjucks from 'nunjucks'
 import { Response } from 'express'
 import { ProbationOffice } from '@community-support-api'
-import { GovukFrontendErrorMessage, GovukFrontendRadiosItem } from '@govuk-frontend'
 import { globalContent } from '../../../assets/content/GlobalContent'
-import type { HowSessionTookPlaceFormData, HowSessionTookPlaceViewModel } from './howSessionTookPlaceViewModel'
+import type { HowSessionTookPlaceFormData } from './howSessionTookPlaceViewModel'
 import ReferralInformationFactory from '../../testutils/factories/ReferralInformation'
 import HowSessionTookPlacePresenter from './howSessionTookPlacePresenter'
-//import { buildInput, buildSelect } from '../../utils/utils'
-import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 
 jest.useFakeTimers().setSystemTime(new Date('2026-06-18'))
 
@@ -38,27 +35,13 @@ describe('HowSessionTookPlacePresenter', () => {
       deliusCRSLocationId: 'CRS0032',
     },
   ]
-  // const probationOfficeItems = [
-  //   {
-  //     value: '',
-  //     text: 'Select a probation office',
-  //   },
-  //   {
-  //     value: 'Derby: Derwent Centre',
-  //     text: 'Derby: Derwent Centre',
-  //   },
-  //   {
-  //     value: 'Derbyshire: Buxton Probation Office',
-  //     text: 'Derbyshire: Buxton Probation Office',
-  //   },
-  // ]
 
   const content = globalContent.icsFeedback.id.howSessionTookPlace
 
   const caseReference = 'AB1234CD'
   const referralInformation = ReferralInformationFactory.build({ personIdentifier: 'A123456' })
   let res: Response
-  
+
   beforeEach(() => {
     res = {
       locals: { content },
@@ -66,41 +49,6 @@ describe('HowSessionTookPlacePresenter', () => {
       redirect: jest.fn(),
     } as unknown as Response
   })
-
-  const checkHowSessionTookPlaceRadios = (
-    how: GovukFrontendRadiosWithConditional,
-    formData: Pick<HowSessionTookPlaceFormData, 'sessionTakePlace' | 'ByPhone' | 'ByVideo' | 'probationOffice' | 'addressLine1' | 'addressLine2' | 'addressTown' | 'addressCounty' | 'addressPostcode'>,
-    errorMessages: {
-      sessionTakePlace: GovukFrontendErrorMessage | undefined
-      byPhone: GovukFrontendErrorMessage | undefined
-      byVideo: GovukFrontendErrorMessage | undefined
-      probationOfficeList: GovukFrontendErrorMessage | undefined
-      addressLine1: GovukFrontendErrorMessage | undefined
-      addressLine2: GovukFrontendErrorMessage | undefined
-      addressTown: GovukFrontendErrorMessage | undefined
-      addressCounty: GovukFrontendErrorMessage | undefined
-      addressPostcode: GovukFrontendErrorMessage | undefined
-    },
-  ) => {
-    expect(how.fieldset.legend.isPageHeading).toBe(false)
-    expect(how.fieldset.attributes).toStrictEqual({ 'data-testid': 'sessionTakePlace-fieldset' })
-    expect(how.attributes).toStrictEqual({ 'data-testid': 'sessionTakePlace-radios' })
-    
-    if (errorMessages.sessionTakePlace) {
-      expect(how.errorMessage?.text).toBe(errorMessages.sessionTakePlace.text)
-    } else {
-      expect(how.errorMessage).toBeUndefined()
-    }
-    
-    if (formData.sessionTakePlace) {
-      expect(how.value).toBe(formData.sessionTakePlace)
-    } else {
-      expect(how.value).toBe('')
-    }
-
-    // Check items structure
-    expect(how.items.length).toBeGreaterThan(0)
-  }
 
   test('renders the howSessionTookPlace template', () => {
     const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
@@ -179,14 +127,14 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         // Should have In Person section and Remote section
         expect(radios.items.length).toBeGreaterThan(0)
-        
+
         // Find phone and video options
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
-        
+
         expect(phoneOption).toBeDefined()
         expect(videoOption).toBeDefined()
       })
@@ -195,7 +143,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption).toBeDefined()
         expect(probationOption?.conditional?.html).toContain('probationOfficeList')
@@ -205,7 +153,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption).toBeDefined()
         expect(addressOption?.conditional?.html).toContain('addressLine1')
@@ -228,9 +176,9 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         expect(radios.value).toBe('ByPhone')
-        
+
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         expect(phoneOption?.conditional?.html).toContain('Not available to meet in person')
       })
@@ -248,9 +196,9 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         expect(radios.value).toBe('ByVideo')
-        
+
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
         expect(videoOption?.conditional?.html).toContain('Preferred contact method')
       })
@@ -268,9 +216,9 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         expect(radios.value).toBe('InProbationOffice')
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption?.conditional?.html).toContain('Derby: Derwent Centre')
       })
@@ -292,9 +240,9 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         expect(radios.value).toBe('InSomewhereElse')
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('123 High Street')
         expect(addressOption?.conditional?.html).toContain('Apartment 2')
@@ -329,7 +277,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         expect(radios.errorMessage?.text).toBe('Select how the ICS took place')
       })
 
@@ -359,7 +307,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption?.conditional?.html).toContain('Select a probation office')
       })
@@ -393,7 +341,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter an address line 1')
       })
@@ -427,7 +375,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a town or city')
       })
@@ -461,7 +409,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a postcode')
       })
@@ -495,7 +443,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a valid postcode')
       })
@@ -527,7 +475,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         expect(phoneOption?.conditional?.html).toContain('Enter why the session is not in person')
       })
@@ -559,7 +507,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
         expect(videoOption?.conditional?.html).toContain('Enter why the session is not in person')
       })
@@ -592,7 +540,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         const html = addressOption?.conditional?.html || ''
         expect(html).toContain('Enter an address line 1')
@@ -633,7 +581,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         // Should have phone, video, probation office, and somewhere else options
         expect(radios.items.length).toBeGreaterThanOrEqual(4)
       })
@@ -642,7 +590,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption).toBeDefined()
       })
@@ -651,7 +599,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption).toBeDefined()
       })
@@ -662,10 +610,10 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         const html = probationOption?.conditional?.html || ''
-        
+
         expect(html).toContain('Derby: Derwent Centre')
         expect(html).toContain('Derbyshire: Buxton Probation Office')
       })
@@ -683,10 +631,10 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         const html = probationOption?.conditional?.html || ''
-        
+
         expect(html).toContain('Derbyshire: Buxton Probation Office')
       })
     })
@@ -696,10 +644,10 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         const html = addressOption?.conditional?.html || ''
-        
+
         expect(html).toContain('Address line 1')
         expect(html).toContain('Address line 2 (optional)')
         expect(html).toContain('Town or city')
@@ -711,28 +659,35 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceInput
-        
+
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
-        
+
         const phoneHtml = phoneOption?.conditional?.html || ''
         const videoHtml = videoOption?.conditional?.html || ''
-        
+
         expect(phoneHtml).toContain('Reason session is not in person')
         expect(videoHtml).toContain('Reason session is not in person')
       })
     })
   })
 
-   describe('AC2 - Display options for session methods', () => {
+  describe('AC2 - Display options for session methods', () => {
     it('displays in-person options (probation office and another address)', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceInput
-      
+
       const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
       const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
-      
+
       expect(probationOption).toBeDefined()
       expect(probationOption?.text).toBeDefined()
       expect(addressOption).toBeDefined()
@@ -740,13 +695,20 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays remote options (phone call and video call)', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceInput
-      
+
       const phoneOption = radios.items.find(item => item.value === 'ByPhone')
       const videoOption = radios.items.find(item => item.value === 'ByVideo')
-      
+
       expect(phoneOption).toBeDefined()
       expect(phoneOption?.text).toBeDefined()
       expect(videoOption).toBeDefined()
@@ -754,95 +716,157 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays conditional content for probation office option', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceInput
-      
+
       const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
-      
+
       expect(probationOption?.conditional).toBeDefined()
       expect(probationOption?.conditional?.html).toContain('Select probation office')
     })
 
     it('displays conditional content for another address option', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceInput
-      
+
       const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
       const html = addressOption?.conditional?.html || ''
-      
+
       expect(html).toContain('Address line 1')
       expect(html).toContain('Postcode')
     })
   })
-  
+
   describe('AC10 - Page heading', () => {
     it('displays page heading using pageHeaders from content for appointment type', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.pageHeader).toBe('How did the ICS take place?')
     })
 
     it('displays page heading for CONTACT_SESSION appointment type', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'CONTACT_SESSION')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'CONTACT_SESSION',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.pageHeader).toBe('How did the contact session take place?')
     })
 
     it('displays fallback heading when appointmentType is not provided', () => {
       const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.pageHeader).toBe('Session details')
     })
   })
 
   describe('AC11 - Back link navigation for remote appointment methods', () => {
     it('displays back link navigating to phone call attendance page when session method is PHONE', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.backLink).toBeDefined()
       expect(viewModel.backLink.href).toBeDefined()
       expect(viewModel.backLink.href).toContain(caseReference)
     })
 
     it('displays back link navigating to video call attendance page when session method is VIDEO', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.backLink).toBeDefined()
       expect(viewModel.backLink.href).toBeDefined()
       expect(viewModel.backLink.href).toContain(caseReference)
     })
   })
 
-
   describe('AC12 - Navigation to session feedback', () => {
     it('provides submit href pointing to session details page', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.submitHref).toBeDefined()
       expect(viewModel.submitHref).toContain(caseReference)
     })
 
     it('provides back link href for navigation', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.backLink).toBeDefined()
       expect(viewModel.backLink.href).toBeDefined()
       expect(viewModel.backLink.href).toContain(caseReference)
     })
 
     it('provides submit button for form submission', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation, undefined, undefined, 'ICS')
+      const presenter = new HowSessionTookPlacePresenter(
+        caseReference,
+        probationOfficesData,
+        referralInformation,
+        undefined,
+        undefined,
+        'ICS',
+      )
       const viewModel = presenter.buildViewModel()
-      
+
       expect(viewModel.submitButton).toBeDefined()
       expect(viewModel.submitButton.text).toBeDefined()
     })

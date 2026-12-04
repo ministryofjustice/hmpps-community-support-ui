@@ -547,14 +547,14 @@ class AppointmentController {
     logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
     logger.info(`Appointment type: ${appointmentType}`)
     const { schema } = await this.prepareHowSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
-    //TODO: Will discuss with DEV, uncomment and see the effect of using createAppointmentRequest instead of prepareHowSessionTookPlaceRequest
-    //const { schema } = await this.createAppointmentRequest(req, username, caseRefId, appointmentType)
-    
+    // TODO: Will discuss with DEV, uncomment and see the effect of using createAppointmentRequest instead of prepareHowSessionTookPlaceRequest
+    // const { schema } = await this.createAppointmentRequest(req, username, caseRefId, appointmentType)
+
     const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
     const { sessionMethod } = icsAppointment
 
     return validateRequestBodyAgainstSchema(schema, req, res, () => {
-      let { icsFeedbackSubmission } = req.session
+      const { icsFeedbackSubmission } = req.session
 
       icsFeedbackSubmission.record = {
         ...icsFeedbackSubmission.record,
@@ -881,14 +881,11 @@ class AppointmentController {
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-
-       let { icsFeedbackSubmission } = req.session
+      let { icsFeedbackSubmission } = req.session
       if (!icsFeedbackSubmission?.record) {
         icsFeedbackSubmission = {
           ...icsFeedbackSubmission,
-          record: { didSessionHappen: false,
-            howSessionTookPlace: undefined
-           },
+          record: { didSessionHappen: false, howSessionTookPlace: undefined },
         }
       }
 
