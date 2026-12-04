@@ -1,11 +1,12 @@
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import PresenterBase from '../../presenter/presenterBase'
+import { NonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 import { NonContactSessionModel } from './nonContactSessionModel'
 
 export default class NonContactSessionPresenter extends PresenterBase<NonContactSessionModel> {
   constructor(
     private readonly caseReference: string,
-    private readonly formData: Record<string, string>,
+    private readonly formData: Partial<NonContactSessionDetailsRawFormData>,
     private readonly validationErrors?: ErrorMiddlewareErrors,
   ) {
     super()
@@ -17,9 +18,9 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
 
   buildViewModel(): NonContactSessionModel {
     const content = this.globalContent().referral.id.notes['non-contact-session-details']
-    const messages = this.validationErrors?.messages
+    const messages = this.validationErrors?.messages ?? {}
     return {
-      backLink: content.backLink.replace('{{ id }}', this.caseReference),
+      backLink: { href: content.backLink.replace('{{ id }}', this.caseReference) },
       pageHeader: content.pageHeader,
       date: {
         id: 'date',
@@ -54,7 +55,7 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
             value: this.formData['time-Minute'],
           },
         ],
-        errorMessages: [messages['time-Hour'], messages['time-Minutes']].filter(item => item !== undefined),
+        errorMessages: [messages['time-Hour'], messages['time-Minute']].filter(item => item !== undefined),
       },
       title: {
         name: 'title',
@@ -68,7 +69,7 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
       activity: {
         name: 'activity',
         maxlength: content.activity.maxLength.toString(),
-        maxwords: '',
+        maxwords: null,
         label: {
           text: content.activity.label,
           classes: 'govuk-!-font-weight-bold',

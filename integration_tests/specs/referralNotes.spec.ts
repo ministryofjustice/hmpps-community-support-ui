@@ -9,7 +9,7 @@ import ReferralCaseNoteDetailsPage from '../pages/referralCaseNoteDetailsPage'
 import ReferralCheckYourAnswersPage from '../pages/referralCheckYourAnswersPage'
 import DetailsOfNonContactActivityPage from '../pages/DetailsOfNonContactActivityPage'
 
-test.describe('Referral Notes Page', () => {
+test.describe('Referral Notes Journey', () => {
   const caseReference = 'AB1234CD'
 
   test.beforeEach(async ({ page }) => {
@@ -96,7 +96,9 @@ test.describe('Referral Notes Page', () => {
     })
   })
 
-  test('creates a non-contact activity note without the does not relate option', async ({ page }) => {
+  test('creates a non-contact activity note through the notes, note type, pathway, details and check your answers pages', async ({
+    page,
+  }) => {
     await communitySupport.stubGetReferralNotes(
       {
         fullName: 'John Smith',
@@ -140,6 +142,13 @@ test.describe('Referral Notes Page', () => {
 
     await test.step('Complete activity details', async () => {
       const pom = new DetailsOfNonContactActivityPage(page)
+      await pom.verifyOnPage()
+      await pom.clickContinue()
+      await expect(pom.getErrorBanner()).toBeVisible()
+      await expect(pom.getErrorBanner().getByRole('link', { name: 'Enter how long it took', exact: true })).toHaveCount(
+        1,
+      )
+
       await pom.completeForm({
         date: '30/11/2026',
         hour: '1',
@@ -148,6 +157,39 @@ test.describe('Referral Notes Page', () => {
         details: 'Aenean ut faucibus ante. Integer faucibus dolor vel eleifend volutpat.',
       })
       await pom.clickContinue()
+    })
+
+    await test.step('Check your answers', async () => {
+      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      await checkYourAnswersPage.verifyOnPage()
+      await expect(checkYourAnswersPage.summaryValue('Note type')).toHaveText('Non-contact activity note')
+      await expect(checkYourAnswersPage.summaryValue('Pathway')).toHaveText('Employment')
+      await expect(checkYourAnswersPage.summaryValue('Date')).toHaveText('Monday 30 November 2026')
+      await expect(checkYourAnswersPage.summaryValue('How long it took')).toHaveText('1 hour 30 minutes')
+      await expect(checkYourAnswersPage.summaryValue('Activity title')).toHaveText('Activity Title')
+      await expect(checkYourAnswersPage.summaryValue('Activity details')).toHaveText(
+        'Aenean ut faucibus ante. Integer faucibus dolor vel eleifend volutpat.',
+      )
+      await expect(checkYourAnswersPage.backLink).toHaveAttribute(
+        'href',
+        DetailsOfNonContactActivityPage.url(caseReference),
+      )
+
+      await communitySupport.stubSubmitNonContactSession(caseReference, {
+        title: 'Activity Title',
+        details: 'Aenean ut faucibus ante. Integer faucibus dolor vel eleifend volutpat.',
+        startDate: '2026-11-30T00:00:00.000Z',
+        durationHours: 1,
+        durationMinutes: 30,
+        pathways: ['2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22'],
+      })
+      await checkYourAnswersPage.submit()
+    })
+
+    await test.step('Notes page shows non-contact success banner', async () => {
+      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
+      const notesPage = new ReferralNotesPage(page)
+      await expect(notesPage.caseNoteSubmittedBanner).toContainText('You added a non-contact activity note')
     })
   })
 })
