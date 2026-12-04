@@ -16,6 +16,7 @@ import {
   CaseNoteSubmissionSchema,
   NonContactSessionSubmissionSchema,
 } from '../../validation/NotesCheckYourAnswersFormData'
+import { caseNoteDetails, nonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 
 const NOTES_PAGE_SIZE = 25
 
@@ -106,8 +107,11 @@ export default class NotesController {
               : undefined,
           }
         : req.session.note
-
-    const presenter = new NotesCaseNoteDetailsPresenter(caseReference, noteSessionData, validationErrors)
+    const presenter = new NotesCaseNoteDetailsPresenter(
+      caseReference,
+      caseNoteDetails(noteSessionData, req),
+      validationErrors,
+    )
     return presenter.renderPage(res)
   }
 
@@ -131,12 +135,15 @@ export default class NotesController {
 
   async showNonContactSessionDetails(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-    if (!req.session?.note) {
+    const { note } = req.session
+    if (!note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
-    const validationErrors = res.locals.errors
-    const nonContactSessionFormInput = JSON.parse(req.flash('value').at(0) || '{}')
-    const presenter = new NonContactSessionPresenter(caseReference, nonContactSessionFormInput, validationErrors)
+    const presenter = new NonContactSessionPresenter(
+      caseReference,
+      nonContactSessionDetailsRawFormData(note, req),
+      res.locals.errors,
+    )
     return presenter.renderPage(res)
   }
 

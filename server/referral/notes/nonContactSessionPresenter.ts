@@ -1,11 +1,12 @@
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import PresenterBase from '../../presenter/presenterBase'
+import { NonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 import { NonContactSessionModel } from './nonContactSessionModel'
 
 export default class NonContactSessionPresenter extends PresenterBase<NonContactSessionModel> {
   constructor(
     private readonly caseReference: string,
-    private readonly formData: Record<string, string>,
+    private readonly formData: Partial<NonContactSessionDetailsRawFormData>,
     private readonly validationErrors?: ErrorMiddlewareErrors,
   ) {
     super()
