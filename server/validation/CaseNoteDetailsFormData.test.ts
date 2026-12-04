@@ -1,20 +1,48 @@
-import { CaseNoteDetailsSchema } from './CaseNoteDetailsFormData'
+import { CaseNoteDetailsSchemaBuilder } from './CaseNoteDetailsFormData'
 
-describe('CaseNoteDetailsSchema', () => {
+describe('CaseNoteDetailsSchemaBuilder', () => {
+  const schema = CaseNoteDetailsSchemaBuilder(false)
+  const deliusSchema = CaseNoteDetailsSchemaBuilder(true)
+
   const validData = {
-    titleInput: 'Case note title',
-    detailsInput: 'Details',
-    shouldNotify: 'no',
+    titleInput: 'Note title',
+    detailsInput: 'Note details',
+    shouldNotify: 'yes',
   }
 
-  test('accepts details of exactly 12000 characters', () => {
-    const result = CaseNoteDetailsSchema.safeParse({ ...validData, detailsInput: 'a'.repeat(12000) })
+  const validDeliusData = {
+    titleInput: 'Note title',
+    detailsInput: 'Note details',
+  }
+
+  it('accepts valid data when the user is not delius', () => {
+    const result = schema.safeParse(validData)
+    expect(result.success).toBe(true)
+  })
+
+  it('fails with shouldNotify data when the user is delius', () => {
+    const result = deliusSchema.safeParse(validData)
+    expect(result.success).toBe(false)
+  })
+
+  it('accepts valid delius data when the user is delius', () => {
+    const result = deliusSchema.safeParse(validDeliusData)
+    expect(result.success).toBe(true)
+  })
+
+  it('fails with valid delius data when the user is not delius', () => {
+    const result = schema.safeParse(validDeliusData)
+    expect(result.success).toBe(false)
+  })
+
+  it('accepts details of exactly 12000 characters', () => {
+    const result = schema.safeParse({ ...validData, detailsInput: 'a'.repeat(12000) })
 
     expect(result.success).toBeTruthy()
   })
 
-  test('counts each line break as one character, as the browser does', () => {
-    const result = CaseNoteDetailsSchema.safeParse({
+  it('counts each line break as one character, as the browser does', () => {
+    const result = schema.safeParse({
       ...validData,
       detailsInput: `${'a'.repeat(11000)}${'\r\n'.repeat(500)}`,
     })
@@ -22,8 +50,8 @@ describe('CaseNoteDetailsSchema', () => {
     expect(result.success).toBeTruthy()
   })
 
-  test('fails when details exceed 12000 characters', () => {
-    const result = CaseNoteDetailsSchema.safeParse({ ...validData, detailsInput: 'a'.repeat(12001) })
+  it('fails when details exceed 12000 characters', () => {
+    const result = schema.safeParse({ ...validData, detailsInput: 'a'.repeat(12001) })
 
     expect(result.success).toBeFalsy()
     expect(result.error.issues[0].message).toBe('Case note details must be 12000 characters or less')

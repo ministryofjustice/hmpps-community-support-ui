@@ -2,11 +2,13 @@ import { GovukFrontendCharacterCount, GovukFrontendInput, GovukFrontendRadios } 
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
 import { NotesCaseNoteDetailsContent, NotesCaseNoteDetailsViewModel } from './notesCaseNoteDetailsViewModel'
 import { ErrorMiddlewareErrors, NoteData } from '../../@types/express'
+import { AuthSource } from '../../interfaces/hmppsUser'
 
 export default class NotesCaseNoteDetailsPresenter extends ReferralLayoutPresenter<NotesCaseNoteDetailsViewModel> {
   constructor(
     private readonly caseReference: string,
     private readonly sessionData?: NoteData,
+    private readonly authSource?: AuthSource,
     private readonly validationErrors?: ErrorMiddlewareErrors,
   ) {
     super(ReferralNavigationValues.notesTab, caseReference)
@@ -54,13 +56,14 @@ export default class NotesCaseNoteDetailsPresenter extends ReferralLayoutPresent
 
   buildViewModel(): NotesCaseNoteDetailsViewModel {
     const content: NotesCaseNoteDetailsContent = this.globalContent().referral.id.notes['case-note-details']
+    const backPath = this.authSource === 'delius' ? '' : '/pathways'
 
     return {
       pageHeader: content.pageHeader,
-      backLink: { href: `/referral/${this.caseReference}/notes/pathways` },
+      backLink: { href: `/referral/${this.caseReference}/notes${backPath}` },
       titleInput: this.buildTitleInput(content),
       detailsCharacterCount: this.buildDetails(content),
-      shouldNotifyRadio: this.buildShouldNotifyRadio(content),
+      shouldNotifyRadio: this.authSource === 'delius' ? undefined : this.buildShouldNotifyRadio(content),
       continueButton: { text: content.continueText },
       continueButtonLink: `/referral/${this.caseReference}/notes/case-note-details`,
     }

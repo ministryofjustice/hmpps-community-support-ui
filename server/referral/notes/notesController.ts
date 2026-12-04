@@ -8,12 +8,13 @@ import { NotesTypeSchema } from '../../validation/NotesTypeFormData'
 import NotesPathwaysPresenter from './notesPathwaysPresenter'
 import { buildNotesPathwaysSchema, NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
-import { CaseNoteDetailsSchema } from '../../validation/CaseNoteDetailsFormData'
+import CaseNoteDetailsFormData, { CaseNoteDetailsSchemaBuilder } from '../../validation/CaseNoteDetailsFormData'
 import NonContactSessionPresenter from './nonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
 import {
   CaseNoteSubmissionSchema,
+  DeliusNoteSubmissionSchema,
   NonContactSessionSubmissionSchema,
 } from '../../validation/NotesCheckYourAnswersFormData'
 import { caseNoteDetails, nonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
@@ -25,7 +26,7 @@ export default class NotesController {
 
   async showReferralNotes(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-    const { username } = res.locals.user
+    const { username, authSource } = res.locals.user
     const page = Math.max(1, Number.parseInt(String(req.query.page ?? '1'), 10) || 1)
     const notesResponse = await this.referralService.getReferralNotes(caseReference, username, {
       page: page - 1,
@@ -33,7 +34,7 @@ export default class NotesController {
     })
     const alertType = req.session?.noteAlertType
     delete req.session.noteAlertType
-    const presenter = new NotesListPresenter(notesResponse, caseReference, alertType)
+    const presenter = new NotesListPresenter(notesResponse, caseReference, authSource, alertType)
     return presenter.renderPage(res)
   }
 
@@ -91,7 +92,14 @@ export default class NotesController {
 
   async showCaseNoteDetails(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
+    const { authSource } = res.locals.user
     const validationErrors = res.locals.errors
+    if (authSource === 'delius') {
+      req.session.note = {
+        noteType: 'CASE_NOTE',
+        pathways: [],
+      }
+    }
     if (!req.session?.note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
@@ -110,6 +118,7 @@ export default class NotesController {
     const presenter = new NotesCaseNoteDetailsPresenter(
       caseReference,
       caseNoteDetails(noteSessionData, req),
+      authSource,
       validationErrors,
     )
     return presenter.renderPage(res)
@@ -117,17 +126,24 @@ export default class NotesController {
 
   async submitCaseNoteDetails(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
+    const { authSource } = res.locals.user
     if (!req.session?.note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
+    const isDelius = authSource === 'delius'
+    const schema = CaseNoteDetailsSchemaBuilder(isDelius)
 
-    return validateRequestBodyAgainstSchema(CaseNoteDetailsSchema, req, res, async data => {
-      const { titleInput, detailsInput, shouldNotify } = data
+    return validateRequestBodyAgainstSchema(schema, req, res, async data => {
+      const { titleInput, detailsInput } = data
+      let shouldNotify
+      if (!isDelius) {
+        shouldNotify = (data as CaseNoteDetailsFormData).shouldNotify
+      }
       req.session.note = {
         ...req.session.note,
         title: titleInput,
         details: detailsInput,
-        shouldNotify: shouldNotify === 'yes',
+        shouldNotify: shouldNotify ? shouldNotify === 'yes' : undefined,
       } as NoteData
       return res.redirect(`/referral/${caseReference}/notes/check-your-answers`)
     })
@@ -170,28 +186,29 @@ export default class NotesController {
 
   async showCheckYourAnswers(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-    const { username } = res.locals.user
+    const { username, authSource } = res.locals.user
     const noteSessionData: NoteData = req.session?.note
     if (!noteSessionData) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
 
     const pathways = await this.referralService.getPathways(caseReference, username)
-    const presenter = new NotesCheckYourAnswersPresenter(caseReference, noteSessionData, pathways)
+    const presenter = new NotesCheckYourAnswersPresenter(caseReference, noteSessionData, pathways, authSource)
     return presenter.renderPage(res)
   }
 
   async submitCheckYourAnswers(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-    const { username } = res.locals.user
+    const { username, authSource } = res.locals.user
     const noteSessionData: NoteData = req.session?.note
-    if (noteSessionData?.noteType === 'CASE_NOTE' && CaseNoteSubmissionSchema.safeParse(noteSessionData).success) {
+    const caseNoteSchema = authSource === 'delius' ? DeliusNoteSubmissionSchema : CaseNoteSubmissionSchema
+    if (noteSessionData?.noteType === 'CASE_NOTE' && caseNoteSchema.safeParse(noteSessionData).success) {
       await this.referralService.submitCaseNote(
         caseReference,
         {
           title: noteSessionData.title,
           details: noteSessionData.details,
-          shouldNotify: noteSessionData.shouldNotify,
+          shouldNotify: !!noteSessionData.shouldNotify,
           pathways: noteSessionData.pathways.filter(pathway => pathway !== NO_PATHWAY_VALUE),
         },
         username,

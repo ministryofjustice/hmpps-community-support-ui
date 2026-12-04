@@ -71,11 +71,26 @@ describe('NotesCaseNoteDetailsPresenter', () => {
       },
     }
 
-    const viewModel = new NotesCaseNoteDetailsPresenter(caseReference, undefined, validationErrors).buildViewModel()
+    const viewModel = new NotesCaseNoteDetailsPresenter(
+      caseReference,
+      undefined,
+      undefined,
+      validationErrors,
+    ).buildViewModel()
     expect(viewModel.titleInput.errorMessage.text).toEqual('Enter a title for the case note')
     expect(viewModel.detailsCharacterCount.errorMessage.text).toEqual('Enter the details of the case note')
     expect(viewModel.shouldNotifyRadio.errorMessage.text).toEqual(
       'Select whether you want to send an email to the probation practitioner',
     )
+  })
+
+  test('hides shouldNotify radio when user is probation practitioner', () => {
+    const viewModel = new NotesCaseNoteDetailsPresenter(caseReference, undefined, 'delius', undefined).buildViewModel()
+
+    expect(viewModel.pageHeader).toBe(content.pageHeader)
+    expect(viewModel.titleInput.label.text).toBe(content.titleLabel)
+    expect(viewModel.detailsCharacterCount.label.text).toBe(content.detailsLabel)
+    expect(viewModel.shouldNotifyRadio).toBeUndefined()
+    expect(viewModel.backLink.href).toBe('/referral/AB1234CD/notes')
   })
 })
