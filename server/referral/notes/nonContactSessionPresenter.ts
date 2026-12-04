@@ -18,7 +18,7 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
 
   buildViewModel(): NonContactSessionModel {
     const content = this.globalContent().referral.id.notes['non-contact-session-details']
-    const messages = this.validationErrors?.messages
+    const messages = this.validationErrors?.messages ?? {}
     return {
       backLink: { href: content.backLink.replace('{{ id }}', this.caseReference) },
       pageHeader: content.pageHeader,
@@ -55,7 +55,7 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
             value: this.formData['time-Minute'],
           },
         ],
-        errorMessages: [messages['time-Hour'], messages['time-Minutes']].filter(item => item !== undefined),
+        errorMessages: [messages['time-Hour'], messages['time-Minute']].filter(item => item !== undefined),
       },
       title: {
         name: 'title',

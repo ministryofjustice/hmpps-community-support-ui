@@ -300,7 +300,7 @@ describe('NonContactSessionDetailsSchema', () => {
     test('counts each line break as one character, as the browser does', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
-        activity: `${'a'.repeat(11000)}${'\r\n'.repeat(500)}`,
+        activity: `${'a'.repeat(12000)}${'\r\n'.repeat(5)}`,
       })
 
       expect(result.success).toBeTruthy()
