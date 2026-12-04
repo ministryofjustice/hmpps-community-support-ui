@@ -44,7 +44,7 @@ describe('CaseNoteDetailsSchemaBuilder', () => {
   it('counts each line break as one character, as the browser does', () => {
     const result = schema.safeParse({
       ...validData,
-      detailsInput: `${'a'.repeat(11000)}${'\r\n'.repeat(500)}`,
+      detailsInput: `${'a'.repeat(12000)}${'\r\n'.repeat(5)}`,
     })
 
     expect(result.success).toBeTruthy()
