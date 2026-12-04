@@ -1,0 +1,23 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% set pageTitle = content.pageHeader + " - Community Support" %}
+{% set mainClasses = "govuk-body" %}
+
+{% block contentBody %}
+<h1 class="govuk-heading-l" data-testid="page-heading">{{ content.pageHeader }}</h1>
+
+  {% if content.notificationBanner %}
+    {{ govukNotificationBanner(content.notificationBanner) }}
+  {% endif %}
+
+  <form method="post" action="{{ content.submitHref }}">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+    {{ govukRadios(content.howSessionTookPlaceInput) }}
+
+    {{ govukButton(content.submitButton) }}
+  </form>
+{% endblock %}
