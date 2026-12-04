@@ -4,6 +4,8 @@ import AbstractPage from './abstractPage'
 export default class ReferralCaseNoteDetailsPage extends AbstractPage {
   readonly header: Locator
 
+  readonly backLink: Locator
+
   readonly titleInput: Locator
 
   readonly detailsInput: Locator
@@ -19,6 +21,7 @@ export default class ReferralCaseNoteDetailsPage extends AbstractPage {
   constructor(page: Page) {
     super(page)
     this.header = page.getByRole('heading', { name: `Details of the case note`, exact: true })
+    this.backLink = page.getByRole('link', { name: 'Back', exact: true })
     this.titleInput = page.getByLabel('Case note title', { exact: true })
     this.detailsInput = page.getByLabel('Case note details', { exact: true })
     this.shouldNotifyRadio = page.locator('[data-testid="shouldNotifyRadio"]')

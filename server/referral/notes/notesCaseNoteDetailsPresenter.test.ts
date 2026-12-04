@@ -91,5 +91,6 @@ describe('NotesCaseNoteDetailsPresenter', () => {
     expect(viewModel.titleInput.label.text).toBe(content.titleLabel)
     expect(viewModel.detailsCharacterCount.label.text).toBe(content.detailsLabel)
     expect(viewModel.shouldNotifyRadio).toBeUndefined()
+    expect(viewModel.backLink.href).toBe('/referral/AB1234CD/notes')
   })
 })

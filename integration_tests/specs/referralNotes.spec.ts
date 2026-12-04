@@ -63,6 +63,7 @@ test.describe('Referral Notes Page', () => {
     await test.step('Add details', async () => {
       const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
       await caseNoteDetailsPage.verifyOnPage()
+      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', ReferralPathwaysPage.url(caseReference))
       await caseNoteDetailsPage.titleInput.fill('Case note title')
       await caseNoteDetailsPage.detailsInput.fill('Case note details')
       await caseNoteDetailsPage.shouldNotify()
@@ -189,6 +190,8 @@ test.describe('Referral Notes Page as Probation Practitioner', () => {
     await test.step('Add details', async () => {
       const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
       await caseNoteDetailsPage.verifyOnPage(true)
+      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', ReferralNotesPage.url(caseReference))
+
       await caseNoteDetailsPage.titleInput.fill('Case note title')
       await caseNoteDetailsPage.detailsInput.fill('Case note details')
       await caseNoteDetailsPage.continue()

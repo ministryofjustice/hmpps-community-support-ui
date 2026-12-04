@@ -56,10 +56,11 @@ export default class NotesCaseNoteDetailsPresenter extends ReferralLayoutPresent
 
   buildViewModel(): NotesCaseNoteDetailsViewModel {
     const content: NotesCaseNoteDetailsContent = this.globalContent().referral.id.notes['case-note-details']
+    const backPath = this.authSource === 'delius' ? '' : '/pathways'
 
     return {
       pageHeader: content.pageHeader,
-      backLink: { href: `/referral/${this.caseReference}/notes/pathways` },
+      backLink: { href: `/referral/${this.caseReference}/notes${backPath}` },
       titleInput: this.buildTitleInput(content),
       detailsCharacterCount: this.buildDetails(content),
       shouldNotifyRadio: this.authSource === 'delius' ? undefined : this.buildShouldNotifyRadio(content),
