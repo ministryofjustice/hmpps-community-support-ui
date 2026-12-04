@@ -2,23 +2,27 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 
 {% set pageTitle = content.pageTtile %}
 {% set mainClasses = "govuk-body" %}
 
 {% block contentBody %}
-<h1 class="govuk-heading-l">{{ content.pageHeader }}</h1>
+  <h1 class="govuk-heading-l">{{ content.pageHeader }}</h1>
 
-{% if content.existingSupportNeedsDetails %}
-<p class="govuk-body" data-testid="subheading">{{ content.pageSubHeader }} </p>
-{{ govukSummaryList(content.existingSupportNeedsDetails) }}
-{% endif %}
+  {% if content.existingSupportNeedsDetails %}
+    <p class="govuk-body" data-testid="subheading">{{ content.pageSubHeader }} </p>
+    {{ govukSummaryList(content.existingSupportNeedsDetails) }}
+  {% endif %}
 
-<form method="post">
-  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
 
-  {{ govukRadios(content.didYouIdentifyRadio) }}
+    {% set identifyDetailsHtml %}
+    {{ govukTextarea(content.identifyDetailsTextBoxArgs) }}
+    {% endset %}
+    {{ govukRadios(content.didYouIdentifyRadio(identifyDetailsHtml)) }}
 
-  {{ govukButton(content.submitButton) }}
-</form>
+    {{ govukButton(content.submitButton) }}
+  </form>
 {% endblock %}

@@ -1,14 +1,13 @@
 import path from 'path'
 import nunjucks from 'nunjucks'
 import { Response } from 'express'
-import { SessionMethod } from '@community-support-api'
+import { AppointmentIcsResponse, SessionMethod } from '@community-support-api'
 import type {
   IcsFeedbackHowSessionTookPlaceContent,
   IcsFeedbackHowSessionTookPlaceViewModel,
 } from './icsFeedbackHowSessionTookPlaceViewModel'
 import IcsFeedbackHowSessionTookPlacePresenter from './icsFeedbackHowSessionTookPlacePresenter'
 import IcsFeedbackContentFactory from '../../testutils/factories/IcsFeedbackContent'
-import { probationOfficesData } from '../../../integration_tests/mockData/referenceData'
 
 beforeAll(() => {
   nunjucks.configure([
@@ -32,17 +31,19 @@ describe('IcsFeedbackPresenter', () => {
   })
 
   const caseRefId = 'ics-test-123'
+  const appointmentId = 'ics-1'
   const sessionMethod: SessionMethod = { type: 'PHONE', appointmentCategory: 'VIRTUAL' }
+  const appointmentType: AppointmentIcsResponse['appointmentType'] = 'ICS'
 
   describe('renderPage', () => {
     it('renders the ics-feedback template', () => {
       const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
         caseRefId,
         sessionMethod,
-        probationOfficesData,
+        appointmentType,
         undefined,
         undefined,
-        'ics-1',
+        appointmentId,
       )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith('appointment/icsFeedback', expect.objectContaining({}))
@@ -52,31 +53,55 @@ describe('IcsFeedbackPresenter', () => {
       const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
         caseRefId,
         sessionMethod,
-        probationOfficesData,
+        appointmentType,
         undefined,
         undefined,
-        'ics-1',
+        appointmentId,
       )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith(
         'appointment/icsFeedback',
         expect.objectContaining({
           content: expect.objectContaining<Partial<IcsFeedbackHowSessionTookPlaceViewModel>>({
-            pageHeader: 'Did the session take place by phone call?',
+            methodTitle: 'ICS method',
+            pageHeader: 'Did the ICS take place by phone call?',
             submitButtonText: content.submitButtonText,
           }),
         }),
       )
     })
 
+    it('uses appointment type label in remote headers', () => {
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        'CONTACT_SESSION',
+        undefined,
+        undefined,
+        appointmentId,
+      )
+      presenter.renderPage(res)
+      const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
+      expect(viewModel.pageHeader).toBe('Did the contact session take place by phone call?')
+      expect(viewModel.methodTitle).toBe('Contact session method')
+    })
+
     it.each([
-      ['PHONE', 'VIRTUAL', 'Did the session take place by phone call?'],
-      ['VIDEO', 'VIRTUAL', 'Did the session take place by video call?'],
-      ['IN_PERSON_PROBATION_OFFICE', 'IN_PERSON', 'Did the session take place in person at this location?'],
-      ['IN_PERSON_OTHER_LOCATION', 'IN_PERSON', 'Did the session take place in person at this location?'],
+      ['PHONE', 'VIRTUAL', 'Did the ICS take place by phone call?'],
+      ['VIDEO', 'VIRTUAL', 'Did the ICS take place by video call?'],
+      ['IN_PERSON_PROBATION_OFFICE', 'IN_PERSON', 'Did the ICS take place in person at this probation office?'],
+      ['IN_PERSON_OTHER_LOCATION', 'IN_PERSON', 'Did the ICS take place in person at this address?'],
+      ['IN_PERSON_PRISON', 'IN_PERSON', 'Did the ICS take place in person at this prison?'],
     ])('builds correct pageHeader for sessionMethodType %s', (type, appointmentCategory, expectedHeader) => {
-      const sm = { type, appointmentCategory } as SessionMethod
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const currentSessionMethod = { type, appointmentCategory } as SessionMethod
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        currentSessionMethod,
+        appointmentType,
+        undefined,
+        undefined,
+        appointmentId,
+      )
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.pageHeader).toBe(expectedHeader)
@@ -86,10 +111,10 @@ describe('IcsFeedbackPresenter', () => {
       const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
         caseRefId,
         sessionMethod,
-        probationOfficesData,
+        appointmentType,
         undefined,
         undefined,
-        'ics-1',
+        appointmentId,
       )
       presenter.renderPage(res)
       expect(res.render).toHaveBeenCalledWith(
@@ -104,14 +129,23 @@ describe('IcsFeedbackPresenter', () => {
     })
 
     it('builds didSessionTakePlaceRadiosArgs that returns yes/no items', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        appointmentType,
+        undefined,
+        undefined,
+        appointmentId,
+      )
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
-      const radios = viewModel.didSessionTakePlaceRadiosArgs('<div>how session html</div>')
+      const radios = viewModel.didSessionTakePlaceRadiosArgs()
       expect(radios.name).toBe('didSessionTakePlaceAsPlanned')
+      expect(radios.classes).toBe('govuk-radios--inline')
       expect(radios.items).toHaveLength(2)
       expect(radios.items[0].value).toBe('yes')
       expect(radios.items[1].value).toBe('no')
+      expect(radios.items[1].conditional).toBeUndefined()
     })
 
     it('sets checked state on didSessionTakePlaceRadiosArgs items from formData', () => {
@@ -123,45 +157,27 @@ describe('IcsFeedbackPresenter', () => {
       const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
         caseRefId,
         sessionMethod,
-        probationOfficesData,
+        appointmentType,
         formData,
+        undefined,
+        appointmentId,
       )
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
-      const radios = viewModel.didSessionTakePlaceRadiosArgs('<div>how session html</div>')
+      const radios = viewModel.didSessionTakePlaceRadiosArgs()
       expect(radios.items[0].checked).toBe(false)
       expect(radios.items[1].checked).toBe(true)
     })
 
-    it('excludes the current sessionMethodType from howSessionRadiosArgs items', () => {
-      const sm: SessionMethod = { type: 'PHONE', appointmentCategory: 'VIRTUAL' }
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
-      presenter.renderPage(res)
-      const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
-      const howSessionRadios = viewModel.howSessionRadiosArgs('<phone/>', '<video/>', '<office/>', '<somewhere/>')
-      const itemValues = howSessionRadios.items.map(i => i.value)
-      expect(itemValues).not.toContain('PHONE')
-      expect(itemValues).toContain('VIDEO')
-    })
-
-    it('exposes probationDeliveryUnitSelectArgs with office names in items', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, probationOfficesData)
-      presenter.renderPage(res)
-      const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
-      const selectItems = viewModel.probationDeliveryUnitSelectArgs.items ?? []
-      expect(selectItems.some(item => item.text === probationOfficesData[0].name)).toBe(true)
-    })
-
-    it('exposes probationDeliveryUnitSelectArgs with blank first option', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, [])
-      presenter.renderPage(res)
-      const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
-      const selectItems = viewModel.probationDeliveryUnitSelectArgs.items ?? []
-      expect(selectItems[0].text).toBe('Select a probation office')
-    })
-
     it('handles empty probationOffices gracefully', () => {
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sessionMethod, [])
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
+        caseRefId,
+        sessionMethod,
+        appointmentType,
+        undefined,
+        undefined,
+        appointmentId,
+      )
       presenter.renderPage(res)
       const renderCall = (res.render as jest.Mock).mock.calls[0]
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = renderCall[1].content
@@ -172,18 +188,20 @@ describe('IcsFeedbackPresenter', () => {
   describe('sessionLocationLines', () => {
     it('returns empty array for PHONE', () => {
       const sm: SessionMethod = { type: 'PHONE', appointmentCategory: 'VIRTUAL' }
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual([])
+      expect(viewModel.sessionMethodSummary).toBeUndefined()
     })
 
     it('returns empty array for VIDEO', () => {
       const sm: SessionMethod = { type: 'VIDEO', appointmentCategory: 'VIRTUAL' }
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual([])
+      expect(viewModel.sessionMethodSummary).toBeUndefined()
     })
 
     it('returns probationOfficeName for IN_PERSON_PROBATION_OFFICE', () => {
@@ -192,15 +210,22 @@ describe('IcsFeedbackPresenter', () => {
         appointmentCategory: 'IN_PERSON',
         probationOfficeName: 'Manchester Probation Office',
       } as SessionMethod
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual(['Manchester Probation Office'])
+      expect(viewModel.sessionMethodSummary?.rows[0].key.text).toBe('Method')
+      expect(viewModel.sessionMethodSummary?.rows[0].value.text).toBe('In person: probation office')
+      expect(viewModel.sessionMethodSummary?.rows[1].key.text).toBe('Probation address')
+      expect(viewModel.sessionMethodSummary?.rows[1].value.html).toBe('Manchester Probation Office')
     })
 
     it('returns empty array for IN_PERSON_PROBATION_OFFICE without probationOfficeName', () => {
-      const sm = { type: 'IN_PERSON_PROBATION_OFFICE', appointmentCategory: 'IN_PERSON' } as SessionMethod
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const sm = {
+        type: 'IN_PERSON_PROBATION_OFFICE',
+        appointmentCategory: 'IN_PERSON',
+      } as SessionMethod
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual([])
@@ -216,10 +241,15 @@ describe('IcsFeedbackPresenter', () => {
         county: 'Cambridgeshire',
         postcode: 'PE19 1JG',
       } as SessionMethod
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual(['46 High St', 'St Neots', 'Cambridgeshire', 'PE19 1JG'])
+      expect(viewModel.sessionMethodSummary?.rows[0].value.text).toBe('In person: another address')
+      expect(viewModel.sessionMethodSummary?.rows[1].key.text).toBe('Appointment address')
+      expect(viewModel.sessionMethodSummary?.rows[1].value.html).toBe(
+        '46 High St<br>St Neots<br>Cambridgeshire<br>PE19 1JG',
+      )
     })
 
     it('omits empty address fields for IN_PERSON_OTHER_LOCATION', () => {
@@ -230,10 +260,25 @@ describe('IcsFeedbackPresenter', () => {
         townOrCity: 'London',
         postcode: 'N1 6XE',
       } as SessionMethod
-      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, probationOfficesData)
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
       presenter.renderPage(res)
       const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
       expect(viewModel.sessionLocationLines).toEqual(['56 Carlisle Road', 'London', 'N1 6XE'])
+    })
+
+    it('returns prison name for IN_PERSON_PRISON', () => {
+      const sm = {
+        type: 'IN_PERSON_PRISON',
+        appointmentCategory: 'IN_PERSON',
+        prisonName: 'HMP Lewes',
+      } as SessionMethod
+      const presenter = new IcsFeedbackHowSessionTookPlacePresenter(caseRefId, sm, appointmentType)
+      presenter.renderPage(res)
+      const viewModel: IcsFeedbackHowSessionTookPlaceViewModel = (res.render as jest.Mock).mock.calls[0][1].content
+      expect(viewModel.sessionLocationLines).toEqual(['HMP Lewes'])
+      expect(viewModel.sessionMethodSummary?.rows[0].value.text).toBe('In person: prison')
+      expect(viewModel.sessionMethodSummary?.rows[1].key.text).toBe('Prison')
+      expect(viewModel.sessionMethodSummary?.rows[1].value.html).toBe('HMP Lewes')
     })
   })
 })
