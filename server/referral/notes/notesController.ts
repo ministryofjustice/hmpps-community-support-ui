@@ -16,7 +16,7 @@ import {
   CaseNoteSubmissionSchema,
   NonContactSessionSubmissionSchema,
 } from '../../validation/NotesCheckYourAnswersFormData'
-import { caseNoteDetails, nonContactSessionDetailsRawFormData } from './nonContactSessionDetailsRawData'
+import { caseNoteDetails, nonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 
 const NOTES_PAGE_SIZE = 25
 

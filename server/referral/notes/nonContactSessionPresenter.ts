@@ -1,6 +1,6 @@
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import PresenterBase from '../../presenter/presenterBase'
-import { NonContactSessionDetailsRawFormData } from './nonContactSessionDetailsRawData'
+import { NonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 import { NonContactSessionModel } from './nonContactSessionModel'
 
 export default class NonContactSessionPresenter extends PresenterBase<NonContactSessionModel> {
