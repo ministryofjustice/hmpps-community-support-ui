@@ -86,8 +86,7 @@ export const NonContactSessionDetailsSchema = z.preprocess(
     activity: z
       .string()
       .overwrite(value => value.replace(/\r/g, ''))
-      .trim()
-      .min(1, { error: errors.activity.empty })
+      .refine(value => value.trim() !== '', { error: errors.activity.empty })
       .max(activity.maxLength, {
         error: errors.activity.max.replace('{{ size }}', activity.maxLength.toLocaleString()),
       }),

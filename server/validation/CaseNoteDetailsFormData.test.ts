@@ -44,10 +44,18 @@ describe('CaseNoteDetailsSchemaBuilder', () => {
   it('counts each line break as one character, as the browser does', () => {
     const result = schema.safeParse({
       ...validData,
-      detailsInput: `${'a'.repeat(12000)}${'\r\n'.repeat(5)}`,
+      detailsInput: `${'a'.repeat(11995)}${'\r\n'.repeat(5)}`,
     })
 
     expect(result.success).toBeTruthy()
+  })
+
+  it('fails when details only contain whitespace', () => {
+    const result = schema.safeParse({ ...validData, detailsInput: '     ' })
+
+    expect(result.success).toBeFalsy()
+    expect(result.error.issues).toHaveLength(1)
+    expect(result.error.issues[0].message).toBe('Enter the details of the case note')
   })
 
   it('fails when details exceed 12000 characters', () => {
