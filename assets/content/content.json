@@ -1453,7 +1453,13 @@
         "noText": "No"
       },
       "howSessionTookPlace": {
-        "pageHeader": "How did the {{ sessionTypeLabel }} take place?",
+        "pageHeaders": {
+          "ICS": "How did the ICS take place?",
+          "CONTACT_SESSION": "How did the contact session take place?",
+          "PRE_RELEASE_SESSION": "How did the pre-release session take place?",
+          "POST_RELEASE_SESSION": "How did the post-release session take place?",
+          "HANDOVER_SESSION": "How did the handover session take place?"
+        },
         "submitButtonText": "Continue",
           "submitHref": "/ics-feedback/{{ caseRef }}/how-session-took-place",
           "backLink": "/ics-feedback/{{ caseRef }}/did-session-take-place",

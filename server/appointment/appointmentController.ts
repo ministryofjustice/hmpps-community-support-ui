@@ -81,6 +81,7 @@ import DidAttendPresenter from './did-attend/DidAttendPresenter'
 import DidAttendFormData, { DidAttendFormDataSchema } from '../validation/DidAttendFormData'
 import { globalContent } from '../../assets/content/GlobalContent'
 import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPlacePresenter'
+import { HowSessionTookPlaceFormData } from './howSessionTookPlace/howSessionTookPlaceViewModel'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -546,53 +547,23 @@ class AppointmentController {
     logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
     logger.info(`Appointment type: ${appointmentType}`)
     const { schema } = await this.prepareHowSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
+    //TODO: Will discuss with DEV, uncomment and see the effect of using createAppointmentRequest instead of prepareHowSessionTookPlaceRequest
+    //const { schema } = await this.createAppointmentRequest(req, username, caseRefId, appointmentType)
+    
+    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
+    const { sessionMethod } = icsAppointment
 
     return validateRequestBodyAgainstSchema(schema, req, res, () => {
-      const method = req.body.sessionTakePlace
-      const normalisedMethod = normaliseAppointmentMethod(method)
-      let reasonSessionNotInPerson: string | undefined
+      let { icsFeedbackSubmission } = req.session
 
-      if (normalisedMethod === 'PHONE') {
-        reasonSessionNotInPerson = req.body.ByPhone
-      } else if (normalisedMethod === 'VIDEO') {
-        reasonSessionNotInPerson = req.body.ByVideo
+      icsFeedbackSubmission.record = {
+        ...icsFeedbackSubmission.record,
+        howSessionTookPlace: buildHowSessionTookPlace(
+          req.body as HowSessionTookPlaceFormData,
+          sessionMethod,
+        ) as SessionMethodRequest,
       }
-
-      req.session.appointmentSessionData = {
-        ...req.session.appointmentSessionData,
-        appointmentType,
-        date: req.body.sessionDate,
-        startTime: formatTime12Hr(
-          Number(req.body['sessionTime-hour']),
-          req.body['sessionTime-minute'],
-          req.body['sessionTime-meridiem'],
-        ),
-        method: normalisedMethod,
-        probationOfficeLocationId:
-          normalisedMethod === 'IN_PERSON_PROBATION_OFFICE' ? req.body.probationOfficeList : undefined,
-        addressLines:
-          normalisedMethod === 'IN_PERSON_OTHER_LOCATION'
-            ? [
-                req.body.addressLine1,
-                req.body.addressLine2,
-                req.body.addressTown,
-                req.body.addressCounty,
-                req.body.addressPostcode,
-              ].filter(Boolean)
-            : undefined,
-        address:
-          normalisedMethod === 'IN_PERSON_OTHER_LOCATION'
-            ? {
-                addressLine1: req.body.addressLine1,
-                addressLine2: req.body.addressLine2,
-                townOrCity: req.body.addressTown,
-                county: req.body.addressCounty,
-                postcode: req.body.addressPostcode,
-              }
-            : undefined,
-        reasonSessionNotInPerson,
-      }
-
+      req.session.icsFeedbackSubmission = icsFeedbackSubmission
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
   }
@@ -910,7 +881,18 @@ class AppointmentController {
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      return res.redirect(`/ics-feedback/${caseRefId}/did-session-take-place`)
+
+       let { icsFeedbackSubmission } = req.session
+      if (!icsFeedbackSubmission?.record) {
+        icsFeedbackSubmission = {
+          ...icsFeedbackSubmission,
+          record: { didSessionHappen: false,
+            howSessionTookPlace: undefined
+           },
+        }
+      }
+
+      return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
     }
 
     req.body.sessionMethodType = sessionMethod.type
@@ -922,13 +904,13 @@ class AppointmentController {
           record: { didSessionHappen: true },
         }
       }
-      icsFeedbackSubmission.record = {
-        ...icsFeedbackSubmission.record,
-        howSessionTookPlace: buildHowSessionTookPlace(
-          req.body as IcsFeedbackHowSessionTookPlaceFormData,
-          sessionMethod,
-        ) as SessionMethodRequest,
-      }
+      // icsFeedbackSubmission.record = {
+      //   ...icsFeedbackSubmission.record,
+      //   howSessionTookPlace: buildHowSessionTookPlace(
+      //     req.body as IcsFeedbackHowSessionTookPlaceFormData,
+      //     sessionMethod,
+      //   ) as SessionMethodRequest,
+      // }
       req.session.icsFeedbackSubmission = icsFeedbackSubmission // Debug log to check the updated session data
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })

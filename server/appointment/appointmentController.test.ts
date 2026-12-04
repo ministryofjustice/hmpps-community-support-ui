@@ -1717,7 +1717,7 @@ describe('AppointmentController', () => {
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
-      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
       expect(icsFeedbackReq.session.pending).toEqual(expect.objectContaining({ didSessionTakePlaceAsPlanned: 'no' }))
       expect(icsFeedbackReq.session.icsFeedbackSubmission).toBeUndefined()
     })
@@ -1742,7 +1742,7 @@ describe('AppointmentController', () => {
       expect(icsFeedbackReq.session.pending).toBeUndefined()
     })
 
-    it('saves howSessionTookPlace to session and redirects on valid POST with phoneCall yes (no prior session)', async () => {
+    it('saves didSessionHappen to session and redirects on valid POST with yes (no prior session)', async () => {
       icsFeedbackReq.method = 'POST'
       icsFeedbackReq.body = { didSessionTakePlaceAsPlanned: 'yes' }
       icsFeedbackReq.session.icsFeedbackSubmission = {
@@ -1756,13 +1756,11 @@ describe('AppointmentController', () => {
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
-      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({
-        type: 'PHONE' as const,
-      })
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeNull()
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith(`/ics-feedback/ics-123/session-details`)
     })
 
-    it('saves howSessionTookPlace to session and redirects on valid POST with phoneCall yes', async () => {
+    it('saves didSessionHappen to session and redirects on valid POST with yes', async () => {
       icsFeedbackReq.method = 'POST'
       icsFeedbackReq.body = {
         didSessionTakePlaceAsPlanned: 'yes',
@@ -1776,9 +1774,7 @@ describe('AppointmentController', () => {
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
-      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({
-        type: 'PHONE',
-      })
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith(`/ics-feedback/ics-123/session-details`)
     })
 
@@ -1798,7 +1794,7 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
       expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
-      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
     })
 
     it('does not save howSessionTookPlace when No is selected with VIDEO details', async () => {
@@ -1817,7 +1813,7 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
       expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
-      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
     })
 
     it('does not save howSessionTookPlace when No is selected with IN_PERSON_PROBATION_OFFICE details', async () => {
@@ -1836,7 +1832,7 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
       expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
-      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
     })
 
     it('does not save howSessionTookPlace when No is selected with IN_PERSON_OTHER_LOCATION details', async () => {
@@ -1859,7 +1855,7 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
       expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
-      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
     })
   })
 

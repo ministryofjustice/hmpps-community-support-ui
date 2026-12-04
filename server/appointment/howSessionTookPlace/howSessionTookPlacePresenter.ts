@@ -226,25 +226,12 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-  private sessionTypeLabel(): string {
-    switch (this.appointmentType) {
-      case 'ICS':
-        return 'ICS'
-      case 'CONTACT_SESSION':
-        return 'contact session'
-      case 'PRE_RELEASE_SESSION':
-        return 'pre-release session'
-      case 'POST_RELEASE_SESSION':
-        return 'post-release session'
-      case 'HANDOVER_SESSION':
-        return 'handover session'
-      default:
-        return 'session'
-    }
-  }
-
   private buildPageHeader(content: HowSessionTookPlaceContent): string {
-    return content.pageHeader.replace('{{ sessionTypeLabel }}', this.sessionTypeLabel())
+    if (!this.appointmentType || !('pageHeaders' in content)) {
+      return 'Session details'
+    }
+    const pageHeaders = content.pageHeaders as Record<string, string>
+    return pageHeaders[this.appointmentType] || pageHeaders.default || 'Session details'
   }
 
   private buildSubmit({ submitButtonText }: HowSessionTookPlaceContent): GovukFrontendButton {
