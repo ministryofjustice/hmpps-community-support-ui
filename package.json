@@ -73,6 +73,7 @@
     "moment": "^2.31.0",
     "@opentelemetry/instrumentation-http": "^0.222.0",
     "cross-spawn": "^7.0.7",
+    "tar": "^8.0.0",
     "jest": {
       "glob": "^14.0.7",
       "minimatch": "^11.0.10"
