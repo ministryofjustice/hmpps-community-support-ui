@@ -1,13 +1,13 @@
-import { globalContent } from '../../../assets/content/GlobalContent'
-import NonContactSessionPresenter from './nonContactSessionPresenter'
-import { ErrorMiddlewareErrors } from '../../@types/express'
+import { globalContent } from '../../../../assets/content/GlobalContent'
+import NotesNonContactSessionPresenter from './notesNonContactSessionPresenter'
+import { ErrorMiddlewareErrors } from '../../../@types/express'
 
-describe('NonContactSessionPresenter', () => {
+describe('NotesNonContactSessionPresenter', () => {
   const caseReference = 'AB1234CD'
   const content = globalContent.referral.id.notes['non-contact-session-details']
 
   test('build static content in view model', () => {
-    const viewModel = new NonContactSessionPresenter(caseReference, {}).buildViewModel()
+    const viewModel = new NotesNonContactSessionPresenter(caseReference, {}).buildViewModel()
 
     expect(viewModel.backLink.href).toBe(content.backLink.replace('{{ id }}', caseReference))
     expect(viewModel.pageHeader).toBe(content.pageHeader)
@@ -21,7 +21,7 @@ describe('NonContactSessionPresenter', () => {
   })
 
   test('persists inputs from session data', () => {
-    const viewModel = new NonContactSessionPresenter(caseReference, {
+    const viewModel = new NotesNonContactSessionPresenter(caseReference, {
       date: '01/01/2025',
       'time-Hour': '1',
       'time-Minute': '30',
@@ -52,7 +52,7 @@ describe('NonContactSessionPresenter', () => {
       },
     }
 
-    const viewModel = new NonContactSessionPresenter(caseReference, {}, validationErrors).buildViewModel()
+    const viewModel = new NotesNonContactSessionPresenter(caseReference, {}, validationErrors).buildViewModel()
     expect(viewModel.date.errorMessage.text).toEqual('Enter a date')
     expect(viewModel.time.errorMessages).toEqual([{ text: 'Enter how long it took' }])
     expect(viewModel.title.errorMessage.text).toEqual('Enter a title')
@@ -67,7 +67,7 @@ describe('NonContactSessionPresenter', () => {
       },
     }
 
-    const viewModel = new NonContactSessionPresenter(caseReference, {}, validationErrors).buildViewModel()
+    const viewModel = new NotesNonContactSessionPresenter(caseReference, {}, validationErrors).buildViewModel()
     expect(viewModel.time.errorMessages).toEqual([{ text: 'Minute must be between 0 and 59' }])
   })
 })

@@ -5,9 +5,9 @@ import {
   GovukFrontendInput,
 } from '@govuk-frontend'
 import { MojDatePicker } from '@moj-frontend'
-import { ComponentsTimeInputNoMeridiem } from '../../@types/components'
+import { ComponentsTimeInputNoMeridiem } from '../../../@types/components'
 
-export interface NonContactSessionModel {
+export interface NotesNonContactSessionModel {
   backLink: GovukFrontendBackLink
   pageHeader: string
   date: MojDatePicker

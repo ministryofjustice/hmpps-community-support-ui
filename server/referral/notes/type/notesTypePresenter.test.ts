@@ -1,5 +1,5 @@
 import NotesTypePresenter from './notesTypePresenter'
-import { globalContent } from '../../../assets/content/GlobalContent'
+import { globalContent } from '../../../../assets/content/GlobalContent'
 
 describe('NotesTypePresenter', () => {
   const caseReference = 'AB1234CD'
