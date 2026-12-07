@@ -58,13 +58,12 @@ test.describe('ICS Feedback - Did session take place (virtual)', () => {
     await SessionDetailsPage.verifyOnPage(page)
   })
 
-  // TODO Update this test when the "no" option is implemented to go to new page - How the ICS take place?
   test('selecting no keeps user on same page (deadlink for now)', async ({ page }) => {
     await page.goto(IcsFeedbackPage.url(icsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
     await icsFeedbackPage.didSessionTakePlaceAsPlannedNoRadio.click()
     await icsFeedbackPage.continueButton.click()
-    await expect(page).toHaveURL(IcsFeedbackPage.url(icsId))
+    await expect(page).toHaveURL(IcsFeedbackPage.howSessionTookPlaceUrl(icsId))
   })
 
   test('shows validation error when no option selected', async ({ page }) => {
