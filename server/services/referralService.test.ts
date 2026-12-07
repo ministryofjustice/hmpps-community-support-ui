@@ -304,7 +304,7 @@ describe('Referral service tests', () => {
         },
       }
 
-      communitySupportApiClient.getOffenceSentencePage.mockImplementation(async(referral, user, sentence) => {
+      communitySupportApiClient.getOffenceSentencePage.mockImplementation(async (referral, user, sentence) => {
         if (referral === referralId && user === 'user1' && sentence === undefined) {
           return response
         }
