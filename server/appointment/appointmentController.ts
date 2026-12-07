@@ -49,8 +49,7 @@ import { IcsFeedbackFormSchema } from '../validation/IcsFeedbackHowSessionTookPl
 import buildScheduleIcsAppointmentFormData, {
   buildCreateAppointmentFormData,
 } from '../validation/ScheduleIcsAppointmentFormData'
-import buildHowSessionTookPlaceFormData from '../validation/HowSessionTookPlaceFormData'
-
+import { HowSessionTookPlaceSchema } from '../validation/HowSessionTookPlaceFormData'
 import { appointmentTypeRules, parseAppointmentType, SessionAppointmentType } from './appointmentTypeRules'
 import NextStepsPresenter from './next-steps/NextStepsPresenter'
 import { NextStepsFormDataSchema } from '../validation/NextStepsFormData'
@@ -540,20 +539,12 @@ class AppointmentController {
   }
 
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
-    logger.info(`recordHowSessionTookPlace Request body: `, req.body)
     const { username } = res.locals.user
     const { caseRefId } = req.params as { caseRefId: string }
-    const appointmentType = this.getRequestedAppointmentType(req)
-    logger.info(`Recording how session took place for caseRefId: ${caseRefId}`)
-    logger.info(`Appointment type: ${appointmentType}`)
-    const { schema } = await this.prepareHowSessionTookPlaceRequest(req, username, caseRefId, appointmentType)
-    // TODO: Will discuss with DEV, uncomment and see the effect of using createAppointmentRequest instead of prepareHowSessionTookPlaceRequest
-    // const { schema } = await this.createAppointmentRequest(req, username, caseRefId, appointmentType)
-
     const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
     const { sessionMethod } = icsAppointment
 
-    return validateRequestBodyAgainstSchema(schema, req, res, () => {
+    return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, () => {
       const { icsFeedbackSubmission } = req.session
 
       icsFeedbackSubmission.record = {
@@ -725,57 +716,6 @@ class AppointmentController {
       schema,
       referralInformation,
       prisons,
-    }
-  }
-
-  private async prepareHowSessionTookPlaceRequest(
-    req: Request,
-    username: string,
-    caseRefId: string,
-    appointmentType?: SessionAppointmentType,
-  ): Promise<{
-    schema: ZodType
-    referralInformation: ReferralInformation
-    // prisons: Prison[]
-  }> {
-    const referralInformation = await this.referralService.getReferralInformation(caseRefId, username)
-    // const referralDate = parseISO(referralInformation.referralDate)
-    // const prisons =
-    //   appointmentType && appointmentTypeRules[appointmentType].prison && req.body.sessionTakePlace === 'InPrison'
-    //     ? await this.referenceDataService.getPrisons()
-    //     : []
-    const schema = buildHowSessionTookPlaceFormData()
-    const informedMethodArr: string[] =
-      typeof req.body.informedMethods === 'string' ? [req.body.informedMethods] : req.body.informedMethods
-
-    req.session.createAppointmentRequest = saveFormToSession({
-      sessionDate: req.body.sessionDate,
-      'sessionTime-hour': req.body['sessionTime-hour'],
-      'sessionTime-minute': req.body['sessionTime-minute'],
-      'sessionTime-meridiem': req.body['sessionTime-meridiem']?.toLowerCase(),
-      sessionTakePlace: req.body.sessionTakePlace,
-      ByPhone: req.body.ByPhone,
-      ByVideo: req.body.ByVideo,
-      probationOffice: req.body.probationOfficeList,
-      prison: typeof req.body.prisonList === 'string' ? req.body.prisonList.trim() : undefined,
-      addressLine1: req.body.addressLine1,
-      addressLine2: req.body.addressLine2,
-      addressTown: req.body.addressTown,
-      addressCounty: req.body.addressCounty,
-      addressPostcode: req.body.addressPostcode,
-      informedMethods:
-        !appointmentType || appointmentTypeRules[appointmentType].informed ? informedMethodArr : undefined,
-      otherMethodOfContact:
-        !appointmentType || appointmentTypeRules[appointmentType].informed ? req.body.otherMethodOfContact : undefined,
-      meetAtTheGate:
-        !appointmentType || appointmentTypeRules[appointmentType].meetAtTheGate ? req.body.meetAtTheGate : undefined,
-      appointmentType,
-    })
-
-    return {
-      schema,
-      referralInformation,
-      //  prisons,
     }
   }
 

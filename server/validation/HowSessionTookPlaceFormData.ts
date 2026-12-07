@@ -69,12 +69,11 @@ const inSomewhereElseSchema = z.object({
     ),
 })
 
-const howSessionTookPlaceSchema = z.discriminatedUnion(
+export const HowSessionTookPlaceSchema = z.discriminatedUnion(
   'sessionTakePlace',
   [byPhoneSchema, byVideoSchema, inProbationOfficeSchema, inSomewhereElseSchema],
   { error: 'Select how the session took place' },
 )
 
-const buildHowSessionTookPlaceFormData = () => howSessionTookPlaceSchema
-
-export default buildHowSessionTookPlaceFormData
+type HowSessionTookPlaceFormData = z.infer<typeof HowSessionTookPlaceSchema>
+export default HowSessionTookPlaceFormData
