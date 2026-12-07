@@ -49,8 +49,6 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
       actionColumnHeader: content.actionColumnHeader,
       viewDetailsLinkText: content.viewDetailsLinkText,
       readFullNoteLinkText: content.readFullNoteLinkText,
-      // Placeholder until the note details page exists
-      viewDetailsHref: `/referral/${this.caseReference}/notes`,
       addNoteButton: {
         text: content.addNoteButtonText,
         href: `/referral/${this.caseReference}/notes/${addNotePath}`,
@@ -58,6 +56,7 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
       },
       addedNotesSubheading: content.addedNotesSubheading,
       notes: notesAndNonContactSessions.content.map(note => ({
+        viewDetailsHref: `/referral/${this.caseReference}/notes/${note.id}`,
         createdAt: note.createdAt,
         createdBy: note.createdBy,
         title: note.title,

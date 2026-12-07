@@ -5,14 +5,14 @@ import NotesListPresenter from './notesListPresenter'
 describe('NotesListPresenter', () => {
   const caseReference = 'AB1234CD'
 
-  const note = (title: string, detailsTruncated = false) =>
-    ({
-      createdAt: '2026-10-09T14:30:00',
-      createdBy: 'Jane Smith',
-      title,
-      details: 'Some details about the referral',
-      detailsTruncated,
-    }) as unknown as ReferralNoteOrNonContactSessionDto
+  const note = (title: string, detailsTruncated = false): ReferralNoteOrNonContactSessionDto => ({
+    id: title === 'First note' ? '11111111-1111-4111-8111-111111111111' : '22222222-2222-4222-8222-222222222222',
+    createdAt: '2026-10-09T14:30:00',
+    createdBy: 'Jane Smith',
+    title,
+    details: 'Some details about the referral',
+    detailsTruncated,
+  })
 
   const notesResponse = (
     overrides: Partial<PagedResponse<ReferralNoteOrNonContactSessionDto>>,
@@ -45,6 +45,7 @@ describe('NotesListPresenter', () => {
         createdAt: '2026-10-09T14:30:00',
         createdBy: 'Jane Smith',
         title: 'First note',
+        viewDetailsHref: `/referral/${caseReference}/notes/11111111-1111-4111-8111-111111111111`,
         details: 'Some details about the referral',
         detailsTruncated: false,
       },
@@ -52,6 +53,7 @@ describe('NotesListPresenter', () => {
         createdAt: '2026-10-09T14:30:00',
         createdBy: 'Jane Smith',
         title: 'Second note',
+        viewDetailsHref: `/referral/${caseReference}/notes/22222222-2222-4222-8222-222222222222`,
         details: 'Some details about the referral',
         detailsTruncated: true,
       },

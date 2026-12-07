@@ -148,6 +148,8 @@ export default function routes({
     notesController.submitCheckYourAnswers(req, res),
   )
 
+  get('/referral/:caseReference/notes/:caseNoteId', (req, res) => notesController.showCaseNote(req, res))
+
   get('/referral/:caseReference/appointment/select-type', (req, res) =>
     referralController.showSelectAppointmentType(req, res),
   )
