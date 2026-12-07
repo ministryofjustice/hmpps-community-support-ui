@@ -1,12 +1,14 @@
 import type { ReferralNotesBffResponseDto } from '@community-support-api'
-import type { MojAlert, MojPagination } from '../../@types/mojFrontend'
+import type { MojAlert, MojPagination } from '@moj-frontend'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
 import type { ReferralNotesViewModel } from './notesListViewModel'
+import { AuthSource } from '../../interfaces/hmppsUser'
 
 export default class NotesListPresenter extends ReferralLayoutPresenter<ReferralNotesViewModel> {
   constructor(
     private readonly notesResponse: ReferralNotesBffResponseDto,
     private readonly caseReference: string,
+    private readonly authSource: AuthSource,
     private readonly alertType?: 'ADD_CASE_NOTE' | 'ADD_NON_CONTACT_SESSION',
   ) {
     super(ReferralNavigationValues.notesTab, caseReference)
@@ -32,6 +34,7 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
     const pagination = this.buildPagination()
     const { from, to, count } = pagination.results
     const { notesAndNonContactSessions } = this.notesResponse
+    const addNotePath = this.authSource === 'delius' ? 'case-note-details' : 'type'
 
     return {
       alert: this.getAlert(),
@@ -46,15 +49,14 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
       actionColumnHeader: content.actionColumnHeader,
       viewDetailsLinkText: content.viewDetailsLinkText,
       readFullNoteLinkText: content.readFullNoteLinkText,
-      // Placeholder until the note details page exists
-      viewDetailsHref: `/referral/${this.caseReference}/notes`,
       addNoteButton: {
         text: content.addNoteButtonText,
-        href: `/referral/${this.caseReference}/notes/type`,
+        href: `/referral/${this.caseReference}/notes/${addNotePath}`,
         attributes: { 'data-testid': 'add-note-button' },
       },
       addedNotesSubheading: content.addedNotesSubheading,
       notes: notesAndNonContactSessions.content.map(note => ({
+        viewDetailsHref: `/referral/${this.caseReference}/notes/${note.id}`,
         createdAt: note.createdAt,
         createdBy: note.createdBy,
         title: note.title,

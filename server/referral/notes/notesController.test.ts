@@ -1,5 +1,9 @@
 import type { Request, Response } from 'express'
-import type { ReferenceDataReferralPathwaysDto, ReferralNotesBffResponseDto } from '@community-support-api'
+import type {
+  CaseNoteBffResponseDto,
+  ReferenceDataReferralPathwaysDto,
+  ReferralNotesBffResponseDto,
+} from '@community-support-api'
 import ReferralService from '../../services/referralService'
 import NotesController from './notesController'
 import NotesListPresenter from './notesListPresenter'
@@ -8,6 +12,7 @@ import NotesPathwaysPresenter from './notesPathwaysPresenter'
 import type { ErrorMiddlewareErrors } from '../../@types/express'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
+import SummaryListPagePresenter from '../../presenter/summaryListPagePresenter'
 
 jest.mock('../../services/referralService')
 jest.mock('./notesListPresenter')
@@ -15,6 +20,7 @@ jest.mock('./notesTypePresenter')
 jest.mock('./notesPathwaysPresenter')
 jest.mock('./notesCaseNoteDetailsPresenter')
 jest.mock('./notesCheckYourAnswersPresenter')
+jest.mock('../../presenter/summaryListPagePresenter')
 
 describe('NotesController', () => {
   const caseReference = 'AB1234CD'
@@ -65,6 +71,47 @@ describe('NotesController', () => {
     } as unknown as Response
   })
 
+  describe('showCaseNote', () => {
+    const caseNoteId = '11111111-1111-4111-8111-111111111111'
+    const note: CaseNoteBffResponseDto = {
+      pageTitle: 'View case note',
+      heading: 'Case note details',
+      backLink: { href: `/referral/${caseReference}/notes`, text: 'Back to notes' },
+      summaryList: { rows: [{ key: { text: 'Details' }, value: { text: 'Full note details' } }] },
+    }
+
+    it('fetches the selected note and renders the BFF response using the shared summary list presenter', async () => {
+      referralService.getCaseNote = jest.fn().mockResolvedValue(note)
+      req.params.caseNoteId = caseNoteId
+
+      await controller.showCaseNote(req, res)
+
+      expect(referralService.getCaseNote).toHaveBeenCalledWith(caseReference, caseNoteId, 'testuser')
+      const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
+      expect(getContent()).toBe(note)
+      expect(SummaryListPagePresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+      expect(req.session).toEqual({})
+    })
+
+    it('passes missing notes to the standard error handler as a 404', async () => {
+      referralService.getCaseNote = jest.fn().mockRejectedValue({ responseStatus: 404 })
+      req.params.caseNoteId = caseNoteId
+
+      await expect(controller.showCaseNote(req, res)).rejects.toMatchObject({ status: 404 })
+      expect(SummaryListPagePresenter).not.toHaveBeenCalled()
+    })
+
+    it('propagates fetch failures without rendering a summary page', async () => {
+      const error = new Error('Note not found')
+      referralService.getCaseNote = jest.fn().mockRejectedValue(error)
+      req.params.caseNoteId = caseNoteId
+
+      await expect(controller.showCaseNote(req, res)).rejects.toBe(error)
+      expect(SummaryListPagePresenter).not.toHaveBeenCalled()
+      expect(SummaryListPagePresenter.prototype.renderPage).not.toHaveBeenCalled()
+    })
+  })
+
   describe('showReferralNotes', () => {
     it('fetches the first page by default and renders the notes page', async () => {
       await controller.showReferralNotes(buildRequest(), res)
@@ -73,7 +120,7 @@ describe('NotesController', () => {
         page: 0,
         size: 25,
       })
-      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined)
+      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined, undefined)
       expect(NotesListPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
 
@@ -83,7 +130,7 @@ describe('NotesController', () => {
 
       await controller.showReferralNotes(request, res)
 
-      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, 'ADD_CASE_NOTE')
+      expect(NotesListPresenter).toHaveBeenCalledWith(notesResponse, caseReference, undefined, 'ADD_CASE_NOTE')
       expect(request.session.noteAlertType).toBeUndefined()
     })
 
@@ -286,6 +333,7 @@ describe('NotesController', () => {
         caseReference,
         { noteType: 'CASE_NOTE', pathways: ['id_2', 'id_2'] },
         undefined,
+        undefined,
       )
       expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
@@ -305,10 +353,24 @@ describe('NotesController', () => {
       expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
         caseReference,
         { noteType: 'CASE_NOTE', title: '', details: 'New details', shouldNotify: false },
+        undefined,
         {
           list: ['titleInput'],
           messages: { titleInput: { text: 'Enter a title for the case note' } },
         },
+      )
+      expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it('renders the case note details page as a probation practitioner', async () => {
+      res.locals.user.authSource = 'delius'
+      await controller.showCaseNoteDetails(req, res)
+
+      expect(NotesCaseNoteDetailsPresenter).toHaveBeenCalledWith(
+        caseReference,
+        { noteType: 'CASE_NOTE', pathways: [] },
+        'delius',
+        undefined,
       )
       expect(NotesCaseNoteDetailsPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
@@ -426,7 +488,12 @@ describe('NotesController', () => {
       await controller.showCheckYourAnswers(req, res)
 
       expect(referralService.getPathways).toHaveBeenCalledWith(caseReference, 'user1')
-      expect(NotesCheckYourAnswersPresenter).toHaveBeenCalledWith(caseReference, completeCaseNote, { pathways: [] })
+      expect(NotesCheckYourAnswersPresenter).toHaveBeenCalledWith(
+        caseReference,
+        completeCaseNote,
+        { pathways: [] },
+        undefined,
+      )
     })
 
     it('submits the case note to the API, clears the session and redirects to the notes list', async () => {

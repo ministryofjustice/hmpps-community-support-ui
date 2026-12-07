@@ -1,6 +1,7 @@
 import type { SuperAgentRequest } from 'superagent'
 import {
   AdditionalSupportNeedsDto,
+  CaseNoteBffResponseDto,
   AppointmentIcsResponse,
   ConfirmPersonDetailsBffDto,
   CommunitySupportRiskDto,
@@ -763,6 +764,23 @@ export default {
         jsonBody: notes,
       },
     }),
+  stubGetCaseNote: (
+    note: CaseNoteBffResponseDto,
+    caseReference: string,
+    caseNoteId: string,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/case-note/${caseNoteId}`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: note,
+      },
+    }),
   stubGetReferralPathways: (pathways: object, caseReference: string, httpStatus = 200): SuperAgentRequest =>
     stubFor({
       request: {
@@ -786,6 +804,19 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: { success: true, message: 'Case note submitted' },
+      },
+    }),
+  stubSubmitNonContactSession: (caseReference: string, expectedBody?: object, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'POST',
+        urlPathPattern: `/community-support/referral/${caseReference}/non-contact-session`,
+        ...(expectedBody ? { bodyPatterns: [{ equalToJson: JSON.stringify(expectedBody) }] } : {}),
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: { success: true, message: 'Non-contact session submitted' },
       },
     }),
   stubIcsFeedbackSubmission: (

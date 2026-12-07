@@ -28,6 +28,7 @@ import type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  CaseNoteBffResponseDto,
 } from '@community-support-api'
 import { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { AgentConfig, ApiConfig } from '@ministryofjustice/hmpps-rest-client'
@@ -59,6 +60,38 @@ describe('CommunitySupportApiClient tests', () => {
 
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(mockAuthClient, mockApiConfig)
+  })
+
+  describe('getCaseNote', () => {
+    const caseReference = 'AB1234CD'
+    const caseNoteId = '11111111-1111-4111-8111-111111111111'
+
+    it('fetches the note summary for the referral using system authentication', async () => {
+      const note: CaseNoteBffResponseDto = {
+        pageTitle: 'View case note',
+        heading: 'Case note details',
+        backLink: { href: `/referral/${caseReference}/notes`, text: 'Back' },
+        summaryList: { rows: [{ key: { text: 'Details' }, value: { text: 'Full note' } }] },
+      }
+      const scope = nock('http://localhost:8080', {
+        reqheaders: { authorization: 'Bearer dummy-token' },
+      })
+        .get(`/bff/referral/${caseReference}/case-note/${caseNoteId}`)
+        .reply(200, note)
+
+      await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).resolves.toEqual(note)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates a missing note response', async () => {
+      nock('http://localhost:8080')
+        .get(`/bff/referral/${caseReference}/case-note/${caseNoteId}`)
+        .reply(404, { message: 'Note not found' })
+
+      await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).rejects.toMatchObject({
+        responseStatus: 404,
+      })
+    })
   })
 
   describe('getReferralById tests', () => {

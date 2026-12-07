@@ -18,6 +18,7 @@ import type {
   ReferralProgress,
   ReferralAppointmentsBffResponseDto,
   ReferralNotesBffResponseDto,
+  CaseNoteBffResponseDto,
   IcsFeedbackSubmission,
   IcsFeedbackSubmissionResponse,
   ChangeAppointmentDetails,
@@ -256,6 +257,10 @@ export default class CommunitySupportApiClient extends RestClient {
       { path: `/bff/referral/${caseReference}/notes?page=${page.page}&size=${page.size}` },
       asSystem(username),
     )
+  }
+
+  getCaseNote(caseReference: string, caseNoteId: string, username: string): Promise<CaseNoteBffResponseDto> {
+    return this.get({ path: `/bff/referral/${caseReference}/case-note/${caseNoteId}` }, asSystem(username))
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {
