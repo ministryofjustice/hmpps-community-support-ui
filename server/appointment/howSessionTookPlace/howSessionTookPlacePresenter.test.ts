@@ -126,7 +126,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays radio options for community supervision (CRN)', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         // Should have In Person section and Remote section
         expect(radios.items.length).toBeGreaterThan(0)
@@ -142,7 +147,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays probation office option with conditional select dropdown', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '<select id="probationOfficeList">test</select>',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption).toBeDefined()
@@ -152,7 +162,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays another address option with conditional address inputs', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressLine1"><input id="addressTown"><input id="addressPostcode">',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption).toBeDefined()
@@ -175,7 +190,12 @@ describe('HowSessionTookPlacePresenter', () => {
           formData,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '<input id="ByPhone" value="Not available to meet in person">',
+          videoReasonInput: '',
+        })
 
         expect(radios.value).toBe('ByPhone')
 
@@ -195,7 +215,12 @@ describe('HowSessionTookPlacePresenter', () => {
           formData,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '<input id="ByVideo" value="Preferred contact method">',
+        })
 
         expect(radios.value).toBe('ByVideo')
 
@@ -215,7 +240,12 @@ describe('HowSessionTookPlacePresenter', () => {
           formData,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '<select id="probationOfficeList"><option selected>Derby: Derwent Centre</option></select>',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         expect(radios.value).toBe('InProbationOffice')
 
@@ -239,7 +269,12 @@ describe('HowSessionTookPlacePresenter', () => {
           formData,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressLine1" value="123 High Street"><input id="addressLine2" value="Apartment 2"><input id="addressTown" value="Derby"><input id="addressCounty" value="Derbyshire"><input id="addressPostcode" value="DE1 2EQ">',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         expect(radios.value).toBe('InSomewhereElse')
 
@@ -276,7 +311,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         expect(radios.errorMessage?.text).toBe('Select how the ICS took place')
       })
@@ -306,7 +346,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '<select id="probationOfficeList"><span>Select a probation office</span></select>',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption?.conditional?.html).toContain('Select a probation office')
@@ -340,7 +385,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressLine1"><span>Enter an address line 1</span>',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter an address line 1')
@@ -374,7 +424,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressTown"><span>Enter a town or city</span>',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a town or city')
@@ -408,7 +463,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressPostcode"><span>Enter a postcode</span>',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a postcode')
@@ -442,7 +502,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressPostcode" value="INVALID"><span>Enter a valid postcode</span>',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('Enter a valid postcode')
@@ -474,7 +539,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '<input id="ByPhone"><span>Enter why the session is not in person</span>',
+          videoReasonInput: '',
+        })
 
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         expect(phoneOption?.conditional?.html).toContain('Enter why the session is not in person')
@@ -506,7 +576,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '<input id="ByVideo"><span>Enter why the session is not in person</span>',
+        })
 
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
         expect(videoOption?.conditional?.html).toContain('Enter why the session is not in person')
@@ -539,7 +614,12 @@ describe('HowSessionTookPlacePresenter', () => {
           errors,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressLine1"><span>Enter an address line 1</span><input id="addressTown"><span>Enter a town or city</span><input id="addressPostcode"><span>Enter a postcode</span>',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         const html = addressOption?.conditional?.html || ''
@@ -580,7 +660,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('shows all options when no appointment type specified', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         // Should have phone, video, probation office, and somewhere else options
         expect(radios.items.length).toBeGreaterThanOrEqual(4)
@@ -589,7 +674,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays probation office option', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption).toBeDefined()
@@ -598,7 +688,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays another address option', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption).toBeDefined()
@@ -609,7 +704,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('populates probation office dropdown with available offices', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '<select><option>Derby: Derwent Centre</option><option>Derbyshire: Buxton Probation Office</option></select>',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         const html = probationOption?.conditional?.html || ''
@@ -630,7 +730,12 @@ describe('HowSessionTookPlacePresenter', () => {
           formData,
         )
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '<select><option>Derby: Derwent Centre</option><option selected>Derbyshire: Buxton Probation Office</option></select>',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         const html = probationOption?.conditional?.html || ''
@@ -643,7 +748,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays correct labels for address fields', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '<input id="addressLine1" placeholder="Address line 1"><input id="addressLine2" placeholder="Address line 2 (optional)"><input id="addressTown" placeholder="Town or city"><input id="addressCounty" placeholder="County (optional)"><input id="addressPostcode" placeholder="Postcode">',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         const html = addressOption?.conditional?.html || ''
@@ -658,7 +768,12 @@ describe('HowSessionTookPlacePresenter', () => {
       test('displays correct labels for remote session reason fields', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
-        const radios = viewModel.howSessionTookPlaceInput
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '<input id="ByPhone" placeholder="Reason session is not in person">',
+          videoReasonInput: '<input id="ByVideo" placeholder="Reason session is not in person">',
+        })
 
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
@@ -683,7 +798,12 @@ describe('HowSessionTookPlacePresenter', () => {
         'ICS',
       )
       const viewModel = presenter.buildViewModel()
-      const radios = viewModel.howSessionTookPlaceInput
+      const radios = viewModel.howSessionTookPlaceRadio({
+        probationOfficeSelect: '<select id="probationOfficeList"><option>Derby: Derwent Centre</option></select>',
+        addressInputs: '<input id="addressLine1">',
+        phoneReasonInput: '',
+        videoReasonInput: '',
+      })
 
       const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
       const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
@@ -704,7 +824,12 @@ describe('HowSessionTookPlacePresenter', () => {
         'ICS',
       )
       const viewModel = presenter.buildViewModel()
-      const radios = viewModel.howSessionTookPlaceInput
+      const radios = viewModel.howSessionTookPlaceRadio({
+        probationOfficeSelect: '',
+        addressInputs: '',
+        phoneReasonInput: '<input id="ByPhone">',
+        videoReasonInput: '<input id="ByVideo">',
+      })
 
       const phoneOption = radios.items.find(item => item.value === 'ByPhone')
       const videoOption = radios.items.find(item => item.value === 'ByVideo')
@@ -725,7 +850,12 @@ describe('HowSessionTookPlacePresenter', () => {
         'ICS',
       )
       const viewModel = presenter.buildViewModel()
-      const radios = viewModel.howSessionTookPlaceInput
+      const radios = viewModel.howSessionTookPlaceRadio({
+        probationOfficeSelect: '<select id="probationOfficeList"><option>Derby: Derwent Centre</option><option>Select probation office</option></select>',
+        addressInputs: '',
+        phoneReasonInput: '',
+        videoReasonInput: '',
+      })
 
       const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
 
@@ -743,7 +873,12 @@ describe('HowSessionTookPlacePresenter', () => {
         'ICS',
       )
       const viewModel = presenter.buildViewModel()
-      const radios = viewModel.howSessionTookPlaceInput
+      const radios = viewModel.howSessionTookPlaceRadio({
+        probationOfficeSelect: '',
+        addressInputs: '<input id="addressLine1"><label for="addressLine1">Address line 1</label><input id="addressPostcode"><label for="addressPostcode">Postcode</label>',
+        phoneReasonInput: '',
+        videoReasonInput: '',
+      })
 
       const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
       const html = addressOption?.conditional?.html || ''

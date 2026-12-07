@@ -5,6 +5,7 @@ import {
   HowSessionTookPlaceContent,
   HowSessionTookPlaceFormData,
   HowSessionTookPlaceViewModel,
+  ConditionalHowSessionTookPlaceHtml,
 } from './howSessionTookPlaceViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
@@ -114,6 +115,36 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     ]
   }
 
+  private buildPhoneReasonInput(): GovukFrontendInput {
+    return {
+      id: 'ByPhone',
+      name: 'ByPhone',
+      type: 'text',
+      value: this.formData?.ByPhone,
+      errorMessage: this.validationErrors?.messages?.ByPhone,
+      spellcheck: false,
+      classes: 'govuk-!-width-full',
+      label: {
+        text: this.globalContent().icsFeedback.id.howSessionTookPlace.radioItems.phone.label,
+      },
+    }
+  }
+
+  private buildVideoReasonInput(): GovukFrontendInput {
+    return {
+      id: 'ByVideo',
+      name: 'ByVideo',
+      type: 'text',
+      value: this.formData?.ByVideo,
+      errorMessage: this.validationErrors?.messages?.ByVideo,
+      spellcheck: false,
+      classes: 'govuk-!-width-full',
+      label: {
+        text: this.globalContent().icsFeedback.id.howSessionTookPlace.radioItems.video.label,
+      },
+    }
+  }
+
   private buildProbationOfficeSelect(content: HowSessionTookPlaceContent): GovukFrontendSelect {
     return {
       id: 'probationOfficeList',
@@ -125,20 +156,23 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-  private buildInCommunityRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
+  private buildInCommunityRadioItems(
+    content: HowSessionTookPlaceContent,
+    conditionalHtml: ConditionalHowSessionTookPlaceHtml,
+  ): WithConditional<GovukFrontendRadiosItem>[] {
     const items = [
       {
         value: 'InProbationOffice',
         text: content.radioItems.probation.text,
         conditional: {
-          html: JSON.stringify(this.buildProbationOfficeSelect(content)),
+          html: conditionalHtml.probationOfficeSelect,
         },
       },
       {
         value: 'InSomewhereElse',
         text: content.radioItems.somewhereElse.text,
         conditional: {
-          html: JSON.stringify(this.buildAddressInputs(content)),
+          html: conditionalHtml.addressInputs,
         },
       },
     ]
@@ -152,46 +186,27 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return [{ value: 'InPerson', text: 'inPerson' in radioItems ? radioItems.inPerson.text : undefined }]
   }
 
-  private buildRemoteRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
+  private buildRemoteRadioItems(
+    content: HowSessionTookPlaceContent,
+    conditionalHtml: ConditionalHowSessionTookPlaceHtml,
+  ): WithConditional<GovukFrontendRadiosItem>[] {
     const remoteItemsWithReasons: WithConditional<GovukFrontendRadiosItem>[] = [
       {
         value: 'ByPhone',
         text: content.radioItems.phone.text,
         conditional: {
-          html: JSON.stringify({
-            id: 'ByPhone',
-            name: 'ByPhone',
-            type: 'text',
-            value: this.formData?.ByPhone,
-            errorMessage: this.validationErrors?.messages?.ByPhone,
-            spellcheck: false,
-            classes: 'govuk-!-width-full',
-            label: {
-              text: content.radioItems.phone.label,
-            },
-          } as GovukFrontendInput),
+          html: conditionalHtml.phoneReasonInput,
         },
       },
       {
         value: 'ByVideo',
         text: content.radioItems.video.text,
         conditional: {
-          html: JSON.stringify({
-            id: 'ByVideo',
-            name: 'ByVideo',
-            type: 'text',
-            value: this.formData?.ByVideo,
-            errorMessage: this.validationErrors?.messages?.ByVideo,
-            spellcheck: false,
-            classes: 'govuk-!-width-full',
-            label: {
-              text: content.radioItems.video.label,
-            },
-          } as GovukFrontendInput),
+          html: conditionalHtml.videoReasonInput,
         },
       },
     ]
-    const locationItems = this.buildInCommunityRadioItems(content)
+    const locationItems = this.buildInCommunityRadioItems(content, conditionalHtml)
     const inPersonItems = locationItems.concat(this.rules?.inPerson ? this.buildInPersonRadioItems(content) : [])
 
     const groupHeadings = 'groupHeadings' in content ? content.groupHeadings : undefined
@@ -209,8 +224,10 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     ]
   }
 
-  private buildHowSessionTookPlaceRadios(content: HowSessionTookPlaceContent): GovukFrontendRadiosWithConditional {
-    const { hint } = content
+  private buildHowSessionTookPlaceRadios(
+    content: HowSessionTookPlaceContent,
+    conditionalHtml: ConditionalHowSessionTookPlaceHtml,
+  ): GovukFrontendRadiosWithConditional {
     const grouped = 'groupHeadings' in content && !this.rules?.inPerson
     return {
       name: 'sessionTakePlace',
@@ -224,8 +241,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       },
       value: this.formData?.sessionTakePlace || '',
       errorMessage: this.validationErrors?.messages?.sessionTakePlace,
-      hint: hint ? { text: hint } : undefined,
-      items: this.buildRemoteRadioItems(content),
+      items: this.buildRemoteRadioItems(content, conditionalHtml),
       attributes: { 'data-testid': 'sessionTakePlace-radios' },
     }
   }
@@ -253,7 +269,12 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       submitButton: this.buildSubmit(content),
       submitHref,
       backLink: { href: backLinkHref },
-      howSessionTookPlaceInput: this.buildHowSessionTookPlaceRadios(content),
+      probationOfficeSelectArgs: this.buildProbationOfficeSelect(content),
+      addressInputsArgs: this.buildAddressInputs(content),
+      phoneReasonInputArgs: this.buildPhoneReasonInput(),
+      videoReasonInputArgs: this.buildVideoReasonInput(),
+      howSessionTookPlaceRadio: (conditionalHtml: ConditionalHowSessionTookPlaceHtml) =>
+        this.buildHowSessionTookPlaceRadios(content, conditionalHtml),
     }
   }
 

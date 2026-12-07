@@ -1,4 +1,4 @@
-import { GovukFrontendBackLink, GovukFrontendButton } from '@govuk-frontend'
+import { GovukFrontendBackLink, GovukFrontendButton, GovukFrontendSelect, GovukFrontendInput } from '@govuk-frontend'
 import { GlobalContent } from '../../../assets/content/GlobalContent'
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 
@@ -20,12 +20,23 @@ export interface HowSessionTookPlaceFormData {
   addressPostcode?: string
 }
 
+export type ConditionalHowSessionTookPlaceHtml = {
+  probationOfficeSelect: string
+  addressInputs: string
+  phoneReasonInput: string
+  videoReasonInput: string
+}
+
 export interface HowSessionTookPlaceViewModel {
   pageHeader: string
   submitButton: GovukFrontendButton
   submitHref: string
   backLink: GovukFrontendBackLink
-  howSessionTookPlaceInput: GovukFrontendRadiosWithConditional
+  probationOfficeSelectArgs: GovukFrontendSelect
+  addressInputsArgs: GovukFrontendInput[]
+  phoneReasonInputArgs: GovukFrontendInput
+  videoReasonInputArgs: GovukFrontendInput
+  howSessionTookPlaceRadio: (conditionalHtml: ConditionalHowSessionTookPlaceHtml) => GovukFrontendRadiosWithConditional
 }
 
 export type HowSessionTookPlaceContent = GlobalContent['icsFeedback']['id']['howSessionTookPlace']

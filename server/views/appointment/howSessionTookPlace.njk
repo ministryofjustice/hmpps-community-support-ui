@@ -2,6 +2,8 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% set pageTitle = content.pageHeader + " - Community Support" %}
 {% set mainClasses = "govuk-body" %}
@@ -16,7 +18,30 @@
   <form method="post" action="{{ content.submitHref }}">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">
 
-    {{ govukRadios(content.howSessionTookPlaceInput) }}
+    {% set probationOfficeSelectHtml %}
+      {{ govukSelect(content.probationOfficeSelectArgs) }}
+    {% endset %}
+
+    {% set addressInputsHtml %}
+      {% for addressInput in content.addressInputsArgs %}
+        {{ govukInput(addressInput) }}
+      {% endfor %}
+    {% endset %}
+
+    {% set phoneReasonInputHtml %}
+      {{ govukInput(content.phoneReasonInputArgs) }}
+    {% endset %}
+
+    {% set videoReasonInputHtml %}
+      {{ govukInput(content.videoReasonInputArgs) }}
+    {% endset %}
+
+    {{ govukRadios(content.howSessionTookPlaceRadio({
+      probationOfficeSelect: probationOfficeSelectHtml,
+      addressInputs: addressInputsHtml,
+      phoneReasonInput: phoneReasonInputHtml,
+      videoReasonInput: videoReasonInputHtml
+    })) }}
 
     {{ govukButton(content.submitButton) }}
   </form>
