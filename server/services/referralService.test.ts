@@ -12,6 +12,7 @@ import {
   WithdrawalReasonsGroupedBffResponseDto,
   OffenceSentenceInfoBffResponseDto,
   OffenceSentenceRequest,
+  CaseNoteBffResponseDto,
 } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 import ReferralService from './referralService'
@@ -29,6 +30,28 @@ describe('Referral service tests', () => {
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(null) as jest.Mocked<CommunitySupportApiClient>
     referralService = new ReferralService(communitySupportApiClient)
+  })
+
+  describe('getCaseNote', () => {
+    it('returns the note page from the API client unchanged', async () => {
+      const note: CaseNoteBffResponseDto = {
+        pageTitle: 'View case note',
+        heading: 'Case note details',
+        backLink: { href: '/referral/AB1234CD/notes', text: 'Back' },
+        summaryList: { rows: [] },
+      }
+      communitySupportApiClient.getCaseNote.mockResolvedValue(note)
+
+      await expect(referralService.getCaseNote('AB1234CD', 'note-id', 'user1')).resolves.toBe(note)
+      expect(communitySupportApiClient.getCaseNote).toHaveBeenCalledWith('AB1234CD', 'note-id', 'user1')
+    })
+
+    it('propagates API errors', async () => {
+      const error = new Error('API unavailable')
+      communitySupportApiClient.getCaseNote.mockRejectedValue(error)
+
+      await expect(referralService.getCaseNote('AB1234CD', 'note-id', 'user1')).rejects.toBe(error)
+    })
   })
 
   describe('getReferralById', () => {

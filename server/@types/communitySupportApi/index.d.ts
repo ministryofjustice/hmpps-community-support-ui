@@ -29,6 +29,7 @@ type SubmitNonContactSessionRequest = components['schemas']['SubmitNonContactSes
 type SuccessMessageResponse = components['schemas']['SuccessMessageResponse']
 type ReferralNoteOrNonContactSessionDto = components['schemas']['ReferralNoteOrNonContactSessionDto']
 type ReferralNotesBffResponseDto = components['schemas']['ReferralNotesBffResponseDto']
+type CaseNoteBffResponseDto = components['schemas']['CaseNoteBffResponseDto']
 type ReferralAppointmentHistory = components['schemas']['ReferralAppointmentHistoryDto']
 type ProbationOffice = components['schemas']['ProbationOffice']
 type IcsFeedbackSubmission = components['schemas']['CreateIcsFeedbackRequest']
@@ -134,6 +135,7 @@ export type {
   ReferralAppointmentsBffResponseDto,
   ReferralNoteOrNonContactSessionDto,
   ReferralNotesBffResponseDto,
+  CaseNoteBffResponseDto,
   ReferralAppointmentHistory,
   ProbationOffice,
   IcsFeedbackSubmission,
