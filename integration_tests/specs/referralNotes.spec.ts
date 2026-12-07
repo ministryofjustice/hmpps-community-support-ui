@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { CaseNoteBffResponseDto } from '@community-support-api'
 import { login, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import ReferralNotesPage from '../pages/referralNotesPage'
@@ -17,6 +18,127 @@ test.describe('Referral Notes Page', () => {
     await page.goto('/')
     await login(page)
   })
+
+  const caseNoteId = '11111111-1111-4111-8111-111111111111'
+  const activityNoteId = '22222222-2222-4222-8222-222222222222'
+  const caseNote: CaseNoteBffResponseDto = {
+    pageTitle: 'View case note',
+    heading: 'Case note details',
+    backLink: { href: ReferralNotesPage.url(caseReference), text: 'Back to notes' },
+    summaryList: {
+      rows: [
+        { key: { text: 'Note type' }, value: { text: 'Case note' } },
+        { key: { text: 'Case note title' }, value: { text: 'Housing update' } },
+        { key: { text: 'Case note details' }, value: { text: 'Full housing update, including the complete note.' } },
+        { key: { text: 'Pathway' }, value: { html: 'Accommodation<br>Finances' } },
+      ],
+    },
+  }
+  const activityNote: CaseNoteBffResponseDto = {
+    pageTitle: 'View non-contact activity note',
+    heading: 'Non-contact activity details',
+    backLink: caseNote.backLink,
+    summaryList: {
+      rows: [
+        { key: { text: 'Note type' }, value: { text: 'Non-contact activity note' } },
+        { key: { text: 'Activity title' }, value: { text: 'Contacted housing provider' } },
+        { key: { text: 'Activity details' }, value: { text: 'Discussed <housing> & next steps.' } },
+        { key: { text: 'How long it took' }, value: { text: '1 hour 30 minutes' } },
+      ],
+    },
+  }
+
+  test('opens the selected case note and non-contact activity from their own details links', async ({ page }) => {
+    await communitySupport.stubGetReferralNotes(
+      {
+        fullName: 'John Smith',
+        notesAndNonContactSessions: {
+          content: [
+            {
+              id: caseNoteId,
+              createdAt: '4 December 2026',
+              createdBy: 'Jane Smith',
+              title: 'Housing update',
+              details: 'Full housing update...',
+              detailsTruncated: true,
+            },
+            {
+              id: activityNoteId,
+              createdAt: '3 December 2026',
+              createdBy: 'Jane Smith',
+              title: 'Contacted housing provider',
+              details: 'Discussed housing and next steps.',
+              detailsTruncated: false,
+            },
+          ],
+          page: 0,
+          size: 25,
+          totalElements: 2,
+          totalPages: 1,
+        },
+      },
+      caseReference,
+    )
+    await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId)
+    await communitySupport.stubGetCaseNote(activityNote, caseReference, activityNoteId)
+    await page.goto(ReferralNotesPage.url(caseReference))
+
+    const notesPage = new ReferralNotesPage(page)
+    const rows = notesPage.notesTable.locator('tbody tr')
+    await expect(rows.nth(0).getByRole('link', { name: 'View details' })).toHaveAttribute(
+      'href',
+      `${ReferralNotesPage.url(caseReference)}/${caseNoteId}`,
+    )
+    await rows.nth(0).getByRole('link', { name: 'View details' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseNote.heading)
+    await expect(page).toHaveTitle(/View case note/)
+    await expect(page.locator('.govuk-summary-list__value')).toHaveText([
+      'Case note',
+      'Housing update',
+      'Full housing update, including the complete note.',
+      'AccommodationFinances',
+    ])
+    await expect(page.getByRole('link', { name: 'Back to notes' })).toHaveAttribute('href', caseNote.backLink.href)
+    await page.getByRole('link', { name: 'Back to notes' }).click()
+
+    await rows.nth(0).getByText('Housing update', { exact: true }).click()
+    await rows.nth(0).getByRole('link', { name: 'Read full note' }).click()
+    await expect(page).toHaveURL(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+    await expect(page.locator('.govuk-summary-list')).toContainText('including the complete note.')
+    await page.getByRole('link', { name: 'Back to notes' }).click()
+
+    await expect(rows.nth(1).getByRole('link', { name: 'Read full note' })).toHaveCount(0)
+    await rows.nth(1).getByRole('link', { name: 'View details' }).click()
+    await expect(page).toHaveURL(`${ReferralNotesPage.url(caseReference)}/${activityNoteId}`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(activityNote.heading)
+    await expect(page.locator('.govuk-summary-list__value')).toHaveText([
+      'Non-contact activity note',
+      'Contacted housing provider',
+      'Discussed <housing> & next steps.',
+      '1 hour 30 minutes',
+    ])
+  })
+
+  test('opens a note directly without starting the note-creation journey', async ({ page }) => {
+    await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId)
+
+    const response = await page.goto(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseNote.heading)
+    await expect(page.getByRole('link', { name: 'Back to notes' })).toBeVisible()
+  })
+
+  for (const httpStatus of [404, 500]) {
+    test(`uses standard error handling when the note endpoint returns ${httpStatus}`, async ({ page }) => {
+      await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId, httpStatus)
+
+      const response = await page.goto(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+
+      expect(response?.status()).toBe(httpStatus)
+      await expect(page.locator('.govuk-summary-list')).toHaveCount(0)
+    })
+  }
 
   test('creates a case note through the notes, note type, pathway and details pages', async ({ page }) => {
     await communitySupport.stubGetReferralNotes(

@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express'
+import createError from 'http-errors'
 import ReferralService from '../../services/referralService'
 import NotesListPresenter from './notesListPresenter'
+import SummaryListPagePresenter from '../../presenter/summaryListPagePresenter'
 import NotesTypePresenter from './notesTypePresenter'
 import { NoteData } from '../../@types/express'
 import { validateRequestBodyAgainstSchema } from '../../validation/validationUtils'
@@ -34,6 +36,18 @@ export default class NotesController {
     delete req.session.noteAlertType
     const presenter = new NotesListPresenter(notesResponse, caseReference, alertType)
     return presenter.renderPage(res)
+  }
+
+  async showCaseNote(req: Request, res: Response) {
+    const { caseReference, caseNoteId } = req.params as { caseReference: string; caseNoteId: string }
+    const { username } = res.locals.user
+    const note = await this.referralService.getCaseNote(caseReference, caseNoteId, username).catch(error => {
+      if (error.responseStatus === 404) {
+        throw createError(404, 'Note not found')
+      }
+      throw error
+    })
+    return new SummaryListPagePresenter(() => note).renderPage(res)
   }
 
   async showNotesType(req: Request, res: Response) {
