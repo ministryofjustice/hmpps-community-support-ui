@@ -1,5 +1,5 @@
 import { ProbationOffice, ReferralInformation } from '@community-support-api'
-import { GovukFrontendButton, GovukFrontendRadiosItem, GovukFrontendSelectItem } from '@govuk-frontend'
+import { GovukFrontendButton, GovukFrontendRadiosItem, GovukFrontendSelectItem, GovukFrontendInput, GovukFrontendSelect } from '@govuk-frontend'
 import PresenterBase from '../../presenter/presenterBase'
 import {
   HowSessionTookPlaceContent,
@@ -8,7 +8,6 @@ import {
 } from './howSessionTookPlaceViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
-import { buildInput, buildSelect } from '../../utils/utils'
 import isIdentifierACrn from '../../utils/isIdentifierACrn'
 import { appointmentTypeRules, AppointmentTypeRules, SessionAppointmentType } from '../appointmentTypeRules'
 
@@ -58,9 +57,9 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     this.inCustody = !isIdentifierACrn(this.referralInformation.personIdentifier)
   }
 
-  private buildAddressInput(content: HowSessionTookPlaceContent) {
-    return (
-      buildInput({
+  private buildAddressInputs(content: HowSessionTookPlaceContent): GovukFrontendInput[] {
+    return [
+      {
         label: {
           text: content.radioItems.somewhereElse.addressLabels.address1,
         },
@@ -69,8 +68,8 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         value: this.formData?.addressLine1,
         errorMessage: this.validationErrors?.messages?.addressLine1,
         autocomplete: 'address-line1',
-      }) +
-      buildInput({
+      },
+      {
         label: {
           text: content.radioItems.somewhereElse.addressLabels.address2,
         },
@@ -79,8 +78,8 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         value: this.formData?.addressLine2,
         errorMessage: this.validationErrors?.messages?.addressLine2,
         autocomplete: 'address-line2',
-      }) +
-      buildInput({
+      },
+      {
         label: {
           text: content.radioItems.somewhereElse.addressLabels.townOrCity,
         },
@@ -90,8 +89,8 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         value: this.formData?.addressTown,
         errorMessage: this.validationErrors?.messages?.addressTown,
         autocomplete: 'address-level2',
-      }) +
-      buildInput({
+      },
+      {
         label: {
           text: content.radioItems.somewhereElse.addressLabels.county,
         },
@@ -100,8 +99,8 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         name: 'addressCounty',
         value: this.formData?.addressCounty,
         errorMessage: this.validationErrors?.messages?.addressCounty,
-      }) +
-      buildInput({
+      },
+      {
         label: {
           text: content.radioItems.somewhereElse.addressLabels.postcode,
         },
@@ -111,8 +110,19 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         value: this.formData?.addressPostcode,
         errorMessage: this.validationErrors?.messages?.addressPostcode,
         autocomplete: 'postal-code',
-      })
-    )
+      },
+    ]
+  }
+
+  private buildProbationOfficeSelect(content: HowSessionTookPlaceContent): GovukFrontendSelect {
+    return {
+      id: 'probationOfficeList',
+      name: 'probationOfficeList',
+      label: { text: content.radioItems.probation.label },
+      items: buildProbationOfficesSelectItems(this.probationOffices, this.formData, content),
+      value: this.formData?.probationOffice,
+      errorMessage: this.validationErrors?.messages?.probationOfficeList,
+    }
   }
 
   private buildInCommunityRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
@@ -121,20 +131,15 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         value: 'InProbationOffice',
         text: content.radioItems.probation.text,
         conditional: {
-          html: buildSelect({
-            id: 'probationOfficeList',
-            name: 'probationOfficeList',
-            label: { text: content.radioItems.probation.label },
-            items: buildProbationOfficesSelectItems(this.probationOffices, this.formData, content),
-            value: this.formData?.probationOffice,
-            errorMessage: this.validationErrors?.messages?.probationOfficeList,
-          }),
+          html: JSON.stringify(this.buildProbationOfficeSelect(content)),
         },
       },
       {
         value: 'InSomewhereElse',
         text: content.radioItems.somewhereElse.text,
-        conditional: { html: this.buildAddressInput(content) },
+        conditional: {
+          html: JSON.stringify(this.buildAddressInputs(content)),
+        },
       },
     ]
     return items.filter(item =>
@@ -147,13 +152,13 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return [{ value: 'InPerson', text: 'inPerson' in radioItems ? radioItems.inPerson.text : undefined }]
   }
 
-  private buildRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
+  private buildRemoteRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
     const remoteItemsWithReasons: WithConditional<GovukFrontendRadiosItem>[] = [
       {
         value: 'ByPhone',
         text: content.radioItems.phone.text,
         conditional: {
-          html: buildInput({
+          html: JSON.stringify({
             id: 'ByPhone',
             name: 'ByPhone',
             type: 'text',
@@ -164,14 +169,14 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
             label: {
               text: content.radioItems.phone.label,
             },
-          }),
+          } as GovukFrontendInput),
         },
       },
       {
         value: 'ByVideo',
         text: content.radioItems.video.text,
         conditional: {
-          html: buildInput({
+          html: JSON.stringify({
             id: 'ByVideo',
             name: 'ByVideo',
             type: 'text',
@@ -182,7 +187,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
             label: {
               text: content.radioItems.video.label,
             },
-          }),
+          } as GovukFrontendInput),
         },
       },
     ]
@@ -212,7 +217,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       classes: grouped ? 'grouped-radio' : undefined,
       fieldset: {
         legend: {
-          // text: content.label,
           isPageHeading: false,
           classes: 'govuk-fieldset__legend govuk-fieldset__legend--m',
         },
@@ -221,7 +225,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       value: this.formData?.sessionTakePlace || '',
       errorMessage: this.validationErrors?.messages?.sessionTakePlace,
       hint: hint ? { text: hint } : undefined,
-      items: this.buildRadioItems(content),
+      items: this.buildRemoteRadioItems(content),
       attributes: { 'data-testid': 'sessionTakePlace-radios' },
     }
   }
@@ -239,7 +243,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
   }
 
   buildViewModel(): HowSessionTookPlaceViewModel {
-    // const referralContent = this.globalContent().referral.id
     const content = this.globalContent().icsFeedback.id.howSessionTookPlace
     const submitHref =
       content.submitHref.replace('{{ caseRef }}', this.caseReference) +
@@ -258,3 +261,4 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return 'appointment/howSessionTookPlace'
   }
 }
+
