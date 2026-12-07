@@ -304,14 +304,16 @@ describe('Referral service tests', () => {
         },
       }
 
-      communitySupportApiClient.getOffenceSentencePage.mockResolvedValue(response)
+      communitySupportApiClient.getOffenceSentencePage.mockImplementation(async(referral, user, sentence) => {
+        if (referral === referralId && user === 'user1' && sentence === undefined) {
+          return response
+        }
+        throw new Error(`Expected referralId and username not matched`)
+      })
 
       const result = await referralService.getOffenceSentencePage(referralId, 'user1')
 
       expect(result).toStrictEqual(response)
-      expect(result.crn).toBe('X123456')
-      expect(result.dateOfBirth).toBe('20 April 1984 (42 years old)')
-      expect(communitySupportApiClient.getOffenceSentencePage).toHaveBeenCalledWith(referralId, 'user1')
     })
   })
 
