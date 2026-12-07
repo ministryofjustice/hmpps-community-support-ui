@@ -514,6 +514,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{referralReference}/non-contact-session/{sessionId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get a non-contact activity detail page */
+    get: operations['getNonContactSession']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{referralReference}/case-note/{caseNoteId}': {
     parameters: {
       query?: never
@@ -2113,12 +2130,6 @@ export interface components {
     ReferenceDataReferralPathwaysDto: {
       pathways: components['schemas']['ReferenceDataReferralPathwayDto'][]
     }
-    CaseNoteBffResponseDto: {
-      pageTitle: string
-      heading: string
-      backLink: components['schemas']['GovukFrontendBackLink']
-      summaryList: components['schemas']['GovukFrontendSummaryList']
-    }
     GovukFrontendBackLink: {
       href: string
       text: string
@@ -2133,6 +2144,18 @@ export interface components {
     GovukFrontendSummaryListRow: {
       key: components['schemas']['GovukFrontendSummaryListContent']
       value: components['schemas']['GovukFrontendSummaryListContent']
+    }
+    NonContactSessionBffResponseDto: {
+      pageTitle: string
+      heading: string
+      backLink: components['schemas']['GovukFrontendBackLink']
+      summaryList: components['schemas']['GovukFrontendSummaryList']
+    }
+    CaseNoteBffResponseDto: {
+      pageTitle: string
+      heading: string
+      backLink: components['schemas']['GovukFrontendBackLink']
+      summaryList: components['schemas']['GovukFrontendSummaryList']
     }
     AppointmentDetailsDto: {
       /** @enum {string|null} */
@@ -3808,6 +3831,65 @@ export interface operations {
         }
       }
       /** @description Referral pathways not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getNonContactSession: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralReference: string
+        sessionId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Non-contact activity details retrieved successfully */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NonContactSessionBffResponseDto']
+        }
+      }
+      /** @description Invalid referral or session identifier */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Required role missing */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Referral, session or author not found */
       404: {
         headers: {
           [name: string]: unknown
