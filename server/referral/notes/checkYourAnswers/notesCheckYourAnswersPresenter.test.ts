@@ -1,8 +1,8 @@
 import type { ReferenceDataReferralPathwaysDto } from '@community-support-api'
-import { globalContent } from '../../../assets/content/GlobalContent'
+import { globalContent } from '../../../../assets/content/GlobalContent'
 import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
-import { NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
-import { NoteData } from '../../@types/express'
+import { NO_PATHWAY_VALUE } from '../../../validation/NotesPathwaysFormData'
+import { NoteData } from '../../../@types/express'
 
 describe('NotesCheckYourAnswersPresenter', () => {
   const caseReference = 'AB1234CD'

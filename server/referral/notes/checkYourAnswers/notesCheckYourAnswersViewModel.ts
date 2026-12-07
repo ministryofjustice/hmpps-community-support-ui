@@ -1,5 +1,5 @@
 import type { GovukFrontendSummaryList, GovukFrontendButton, GovukFrontendBackLink } from '@govuk-frontend'
-import { GlobalContent } from '../../../assets/content/GlobalContent'
+import { GlobalContent } from '../../../../assets/content/GlobalContent'
 
 export type NotesCheckYourAnswersViewModel = {
   pageTitle: string

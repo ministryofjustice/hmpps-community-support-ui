@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import AbstractPage from './abstractPage'
 
-export default class ReferralNoteTypePage extends AbstractPage {
+export default class NotesTypePage extends AbstractPage {
   readonly header: Locator
 
   readonly caseNoteRadio: Locator

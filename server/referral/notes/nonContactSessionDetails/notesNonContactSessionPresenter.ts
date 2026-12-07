@@ -1,9 +1,9 @@
-import { ErrorMiddlewareErrors } from '../../@types/express'
-import PresenterBase from '../../presenter/presenterBase'
-import { NonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
-import { NonContactSessionModel } from './nonContactSessionModel'
+import { ErrorMiddlewareErrors } from '../../../@types/express'
+import PresenterBase from '../../../presenter/presenterBase'
+import { NonContactSessionDetailsRawFormData } from '../noteDetailsRawFormData'
+import { NotesNonContactSessionModel } from './notesNonContactSessionModel'
 
-export default class NonContactSessionPresenter extends PresenterBase<NonContactSessionModel> {
+export default class NotesNonContactSessionPresenter extends PresenterBase<NotesNonContactSessionModel> {
   constructor(
     private readonly caseReference: string,
     private readonly formData: Partial<NonContactSessionDetailsRawFormData>,
@@ -13,10 +13,10 @@ export default class NonContactSessionPresenter extends PresenterBase<NonContact
   }
 
   protected getTemplatePath(): string {
-    return 'notes/nonContactSession.njk'
+    return 'referral/notesNonContactSession.njk'
   }
 
-  buildViewModel(): NonContactSessionModel {
+  buildViewModel(): NotesNonContactSessionModel {
     const content = this.globalContent().referral.id.notes['non-contact-session-details']
     const messages = this.validationErrors?.messages ?? {}
     return {

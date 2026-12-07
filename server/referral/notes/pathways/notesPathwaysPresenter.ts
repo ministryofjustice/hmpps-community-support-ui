@@ -1,9 +1,9 @@
 import type { ReferenceDataReferralPathwaysDto } from '@community-support-api'
 import type { GovukFrontendCheckboxesItem } from '@govuk-frontend'
-import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
+import ReferralLayoutPresenter, { ReferralNavigationValues } from '../../referralLayout/referralLayoutPresenter'
 import { NotesPathwaysContent, NotesPathwaysModel } from './notesPathwaysModel'
-import { ErrorMiddlewareErrors } from '../../@types/express'
-import { NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
+import { ErrorMiddlewareErrors } from '../../../@types/express'
+import { NO_PATHWAY_VALUE } from '../../../validation/NotesPathwaysFormData'
 
 export default class NotesPathwaysPresenter extends ReferralLayoutPresenter<NotesPathwaysModel> {
   constructor(
@@ -17,7 +17,7 @@ export default class NotesPathwaysPresenter extends ReferralLayoutPresenter<Note
   }
 
   protected getTemplatePath(): string {
-    return 'notes/pathways'
+    return 'referral/notesPathways'
   }
 
   buildViewModel(): NotesPathwaysModel {
