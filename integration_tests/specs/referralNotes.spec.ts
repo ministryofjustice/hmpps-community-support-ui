@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { CaseNoteBffResponseDto } from '@community-support-api'
 import { login, loginDeliusUser, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import ReferralNotesPage from '../pages/referralNotesPage'
@@ -55,6 +56,7 @@ test.describe('Referral Notes Journey', () => {
           content: [
             {
               id: caseNoteId,
+              noteType: 'CASE_NOTE',
               createdAt: '4 December 2026',
               createdBy: 'Jane Smith',
               title: 'Housing update',
@@ -63,6 +65,7 @@ test.describe('Referral Notes Journey', () => {
             },
             {
               id: activityNoteId,
+              noteType: 'NON_CONTACT_SESSION',
               createdAt: '3 December 2026',
               createdBy: 'Jane Smith',
               title: 'Contacted housing provider',
