@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page, expect } from '@playwright/test'
 import AbstractPage from './abstractPage'
 
 export interface ActivityFormData {
@@ -38,6 +38,15 @@ export default class DetailsOfNonContactActivityPage extends AbstractPage {
 
     this.backLink = page.getByRole('link', { name: 'Back', exact: true })
     this.continue = page.getByRole('button', { name: 'Continue' })
+  }
+
+  async verifyOnPage(): Promise<void> {
+    await expect(this.dateInput).toBeVisible()
+    await expect(this.hourInput).toBeVisible()
+    await expect(this.minuteInput).toBeVisible()
+    await expect(this.titleInput).toBeVisible()
+    await expect(this.detailsInput).toBeVisible()
+    await expect(this.continue).toBeVisible()
   }
 
   enterDate(date: string): Promise<void> {

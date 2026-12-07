@@ -1,5 +1,10 @@
 import { z } from 'zod'
 
+export const DeliusNoteSubmissionSchema = z.object({
+  title: z.string(),
+  details: z.string(),
+})
+
 export const CaseNoteSubmissionSchema = z.object({
   pathways: z.array(z.string()).min(1),
   title: z.string(),
