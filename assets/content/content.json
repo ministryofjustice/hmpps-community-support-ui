@@ -1463,7 +1463,6 @@
         "submitButtonText": "Continue",
           "submitHref": "/ics-feedback/{{ caseRef }}/how-session-took-place",
           "backLink": "/ics-feedback/{{ caseRef }}/did-session-take-place",
-            "hint": "",
             "groupHeadings": {
               "inPerson": "In person",
               "remote": "Remote"
