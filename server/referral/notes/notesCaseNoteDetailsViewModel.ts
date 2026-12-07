@@ -12,7 +12,7 @@ export type NotesCaseNoteDetailsViewModel = {
   backLink: GovukFrontendBackLink
   titleInput: GovukFrontendInput
   detailsCharacterCount: GovukFrontendCharacterCount
-  shouldNotifyRadio: GovukFrontendRadios
+  shouldNotifyRadio?: GovukFrontendRadios
   continueButton: GovukFrontendButton
   continueButtonLink: string
 }

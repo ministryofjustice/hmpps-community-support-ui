@@ -195,6 +195,31 @@ describe('NonContactSessionDetailsSchema', () => {
       const [issue] = result.error.issues
       expect(issue.message).toBe('Enter how long it took')
     })
+
+    test('gives one duration error when both fields are empty', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        'time-Hour': '',
+        'time-Minute': '',
+      })
+
+      expect(result.success).toBeFalsy()
+      expect(result.error.issues).toHaveLength(1)
+      expect(result.error.issues[0].path).toEqual(['time-Hour'])
+      expect(result.error.issues[0].message).toBe('Enter how long it took')
+    })
+
+    test('reports the duration error before title and activity errors', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        'time-Hour': '',
+        'time-Minute': '',
+        title: '',
+        activity: '',
+      })
+
+      expect(result.error.issues.map(issue => issue.path[0])).toEqual(['time-Hour', 'title', 'activity'])
+    })
   })
 
   describe('title validation', () => {
@@ -265,11 +290,19 @@ describe('NonContactSessionDetailsSchema', () => {
       })
 
       expect(result.success).toBeFalsy()
-      expect(result.success).toBeFalsy()
       expect(result.error).toBeDefined()
       expect(result.error.issues).toHaveLength(1)
       const [issue] = result.error.issues
       expect(issue.message).toBe('Enter the details of the activity')
+    })
+
+    test('counts each line break as one character, as the browser does', () => {
+      const result = NonContactSessionDetailsSchema.safeParse({
+        ...validData,
+        activity: `${'a'.repeat(11995)}${'\r\n'.repeat(5)}`,
+      })
+
+      expect(result.success).toBeTruthy()
     })
 
     test('fails when activity details exceed 12000 characters', () => {
