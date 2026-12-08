@@ -88,7 +88,7 @@ describe('NonContactSessionDetailsSchema', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
         'time-Hour': '3',
-        'time-Minute': '0',
+        'time-Minute': '',
       })
 
       expect(result.success).toBeTruthy()
@@ -97,7 +97,7 @@ describe('NonContactSessionDetailsSchema', () => {
     test('accepts minutes only', () => {
       const result = NonContactSessionDetailsSchema.safeParse({
         ...validData,
-        'time-Hour': '0',
+        'time-Hour': '',
         'time-Minute': '45',
       })
 
@@ -168,32 +168,6 @@ describe('NonContactSessionDetailsSchema', () => {
       expect(result.error.issues).toHaveLength(1)
       const [issue] = result.error.issues
       expect(issue.message).toBe('Minutes must be 59 or less')
-    })
-
-    test('fails when hours is empty', () => {
-      const result = NonContactSessionDetailsSchema.safeParse({
-        ...validData,
-        'time-Hour': '',
-      })
-
-      expect(result.success).toBeFalsy()
-      expect(result.error).toBeDefined()
-      expect(result.error.issues).toHaveLength(1)
-      const [issue] = result.error.issues
-      expect(issue.message).toBe('Enter how long it took')
-    })
-
-    test('fails when minutes is empty', () => {
-      const result = NonContactSessionDetailsSchema.safeParse({
-        ...validData,
-        'time-Minute': '',
-      })
-
-      expect(result.success).toBeFalsy()
-      expect(result.error).toBeDefined()
-      expect(result.error.issues).toHaveLength(1)
-      const [issue] = result.error.issues
-      expect(issue.message).toBe('Enter how long it took')
     })
 
     test('gives one duration error when both fields are empty', () => {
