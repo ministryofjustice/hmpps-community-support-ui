@@ -96,13 +96,13 @@ const didAttendRedirectUrl = (data: DidAttendFormData, caseRefId: string): strin
   return `/ics-feedback/${caseRefId}/how-they-tried-to-contact-the-person`
 }
 
-const restartFeedback = (req: Request, res: Response): boolean => {
+const restartFeedback = (req: Request, res: Response, requireAppointment = false): boolean => {
   const caseRefId = req.params.caseRefId as string | undefined
   if (!caseRefId) {
     return false
   }
   const icsFeedback = req.session.icsFeedbackSubmission
-  if (!icsFeedback || icsFeedback.caseReferenceId !== caseRefId) {
+  if (!icsFeedback || icsFeedback.caseReferenceId !== caseRefId || (requireAppointment && !icsFeedback.appointmentId)) {
     delete req.session.icsFeedbackSubmission
     res.redirect(`/progress/${caseRefId}`)
     return true
@@ -755,10 +755,16 @@ class AppointmentController {
   }
 
   async didSessionTakePlace(req: Request, res: Response): Promise<void> {
+    if (restartFeedback(req, res, true)) return
+
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
-    const { sessionMethod, appointmentType } = icsAppointment
+    const { appointmentId } = req.session.icsFeedbackSubmission
+    const { sessionMethod, appointmentType } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+      caseRefId,
+      appointmentId,
+      username,
+    )
     const formData = getPendingFormData(req)
     const validationErrors = res.locals.errors
     const presenter = new IcsFeedbackHowSessionTookPlacePresenter(
@@ -767,9 +773,9 @@ class AppointmentController {
       appointmentType,
       formData,
       validationErrors,
-      req.session.icsFeedbackSubmission?.appointmentId,
+      appointmentId,
     )
-    return presenter.renderPage(res)
+    presenter.renderPage(res)
   }
 
   async showHowSessionTookPlace(req: Request, res: Response): Promise<void> {
@@ -813,42 +819,61 @@ class AppointmentController {
   }
 
   async recordDidSessionTakePlace(req: Request, res: Response): Promise<void> {
+    if (restartFeedback(req, res, true)) return
+
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
-    const { sessionMethod } = icsAppointment
+    let { icsFeedbackSubmission } = req.session
+    const { sessionMethod } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+      caseRefId,
+      icsFeedbackSubmission.appointmentId,
+      username,
+    )
 
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      let { icsFeedbackSubmission } = req.session
+      //let { icsFeedbackSubmission } = req.session
       if (!icsFeedbackSubmission?.record) {
         icsFeedbackSubmission = {
           ...icsFeedbackSubmission,
           record: { didSessionHappen: false, howSessionTookPlace: undefined },
         }
       }
-
-      return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+      res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+      return
     }
 
+    // if (req.body.didSessionTakePlaceAsPlanned === 'no') {
+    //  // let { icsFeedbackSubmission } = req.session
+    //  //  if (!icsFeedbackSubmission?.record) {
+    //  //    icsFeedbackSubmission = {
+    //  //      ...icsFeedbackSubmission,
+    //  //      record: { didSessionHappen: false, howSessionTookPlace: undefined },
+    //  //    }
+    // //  }
+    //
+    //   return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+    // }
+
+
     req.body.sessionMethodType = sessionMethod.type
-    return validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
-      let { icsFeedbackSubmission } = req.session
+    await validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
+      //let { icsFeedbackSubmission } = req.session
       if (!icsFeedbackSubmission?.record) {
         icsFeedbackSubmission = {
           ...icsFeedbackSubmission,
           record: { didSessionHappen: true },
         }
       }
+
       // icsFeedbackSubmission.record = {
       //   ...icsFeedbackSubmission.record,
-      //   howSessionTookPlace: buildHowSessionTookPlace(
-      //     req.body as IcsFeedbackHowSessionTookPlaceFormData,
-      //     sessionMethod,
-      //   ) as SessionMethodRequest,
+      //   // howSessionTookPlace: buildHowSessionTookPlace(
+      //   //   req.body as IcsFeedbackHowSessionTookPlaceFormData,
+      //   //   sessionMethod,
+      //   // ) as SessionMethodRequest,
       // }
-      req.session.icsFeedbackSubmission = icsFeedbackSubmission // Debug log to check the updated session data
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
   }
@@ -911,10 +936,9 @@ class AppointmentController {
     const caseRefId = req.params.caseRefId as string
     const { username } = res.locals.user
     const { icsFeedbackSubmission } = req.session
+    const appointmentIcsId = icsFeedbackSubmission?.appointmentId
 
-    const { appointmentIcsId } = await this.appointmentService.getIcsFeedbackCheckAnswers(caseRefId, username)
-
-    if (icsFeedbackSubmission && appointmentIcsId) {
+    if (icsFeedbackSubmission?.caseReferenceId === caseRefId && appointmentIcsId) {
       await this.appointmentService.submitIcsFeedback(caseRefId, appointmentIcsId, icsFeedbackSubmission, username)
       delete req.session.icsFeedbackSubmission
       const { retrospectiveBooking } = req.session
@@ -936,6 +960,8 @@ class AppointmentController {
       }
       req.session.appointmentFeedbackMessage = { caseReference: caseRefId }
       res.redirect(`/referral/${caseRefId}/appointments`)
+    } else {
+      res.redirect(`/progress/${caseRefId}`)
     }
   }
 
@@ -1353,11 +1379,16 @@ class AppointmentController {
   }
 
   async sessionDetails(req: Request, res: Response): Promise<void> {
+    if (restartFeedback(req, res, true)) return
+
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const { icsFeedbackSubmission } = req.session
-    const sessionDetails = icsFeedbackSubmission ? icsFeedbackSubmission.sessionDetails : null
-    const appointmentData = await this.appointmentService.getIcsFeedbackSessionDetails(caseRefId.toString(), username)
+    const { sessionDetails, appointmentId } = req.session.icsFeedbackSubmission
+    const appointmentData = await this.appointmentService.getIcsFeedbackSessionDetails(
+      caseRefId,
+      appointmentId,
+      username,
+    )
 
     const validationErrors = formatDynamicErrorMessages(
       res.locals.errors,
@@ -1376,7 +1407,7 @@ class AppointmentController {
       sessionDetails,
       validationErrors,
     )
-    return presenter.renderPage(res)
+    presenter.renderPage(res)
   }
 
   recordSessionDetails(req: Request, res: Response): Promise<void> {

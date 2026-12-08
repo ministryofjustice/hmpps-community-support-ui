@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { AppointmentIcsResponse } from '@community-support-api'
-import { login, resetStubs } from '../testUtils'
+import { login, resetStubs, seedSessionFeedbackSession } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import prisonApi from '../mockApis/prisonApi'
 import IcsFeedbackPage from '../pages/icsFeedbackHowSessionTookPlacePage'
@@ -27,6 +27,20 @@ const buildAppointment = (
   ...(overrides ?? {}),
 })
 
+const selectAppointmentForFeedback = async (
+  page: Page,
+  caseReferenceId: string,
+  appointment: AppointmentIcsResponse,
+) => {
+  await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(caseReferenceId, appointment)
+  await communitySupport.stubGetIcsFeedbackSessionDetails(caseReferenceId, appointment)
+  await seedSessionFeedbackSession(page, {
+    caseReferenceId,
+    appointmentId: appointment.appointmentIcsId,
+    record: { didSessionHappen: true },
+  })
+}
+
 test.describe('ICS Feedback - Did session take place (virtual)', () => {
   const icsId = randomUUID()
   const appointment = buildAppointment({ appointmentIcsId: icsId }, { type: 'PHONE', appointmentCategory: 'VIRTUAL' })
@@ -37,8 +51,7 @@ test.describe('ICS Feedback - Did session take place (virtual)', () => {
     await login(page)
     await prisonApi.stubGetPrisons()
     await communitySupport.stubGetProbationOffices(probationOfficesData)
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(icsId, appointment)
-    await communitySupport.stubGetIcsFeedbackSessionDetails(icsId, appointment)
+    await selectAppointmentForFeedback(page, icsId, appointment)
   })
 
   test('shows only yes/no and no nested options', async ({ page }) => {
@@ -83,7 +96,7 @@ test.describe('ICS Feedback - Did session take place (virtual)', () => {
       { appointmentIcsId: videoIcsId },
       { type: 'VIDEO', appointmentCategory: 'VIRTUAL' },
     )
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(videoIcsId, videoAppointment)
+    await selectAppointmentForFeedback(page, videoIcsId, videoAppointment)
 
     await page.goto(IcsFeedbackPage.url(videoIcsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
@@ -122,7 +135,7 @@ test.describe('ICS Feedback - Did session take place (In person)', () => {
         probationOfficeName: 'Manchester Probation Office',
       },
     )
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(inPersonIcsId, appointment)
+    await selectAppointmentForFeedback(page, inPersonIcsId, appointment)
 
     await page.goto(IcsFeedbackPage.url(inPersonIcsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
@@ -154,7 +167,7 @@ test.describe('ICS Feedback - Did session take place (In person)', () => {
         postcode: 'PE19 1JG',
       },
     )
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(inPersonIcsId, appointment)
+    await selectAppointmentForFeedback(page, inPersonIcsId, appointment)
 
     await page.goto(IcsFeedbackPage.url(inPersonIcsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
@@ -184,7 +197,7 @@ test.describe('ICS Feedback - Did session take place (In person)', () => {
         prisonName: 'HMP Lewes',
       },
     )
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(inPersonIcsId, appointment)
+    await selectAppointmentForFeedback(page, inPersonIcsId, appointment)
 
     await page.goto(IcsFeedbackPage.url(inPersonIcsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
@@ -211,7 +224,7 @@ test.describe('ICS Feedback - Did session take place (In person)', () => {
         probationOfficeName: 'Manchester Probation Office',
       },
     )
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(inPersonIcsId, appointment)
+    await selectAppointmentForFeedback(page, inPersonIcsId, appointment)
 
     await page.goto(IcsFeedbackPage.url(inPersonIcsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
