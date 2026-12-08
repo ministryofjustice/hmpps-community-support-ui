@@ -4,12 +4,12 @@ import {
   SessionFeedbackAppointmentDetails,
 } from '@community-support-api'
 import { GovukFrontendSummaryList } from '@govuk-frontend'
-import PresenterBase from '../../presenter/presenterBase'
 import { ViewSessionFeedbackContent, ViewSessionFeedbackViewModel } from './ViewSessionFeedbackViewModel'
 import { isoToFormattedDate } from '../../utils/dateFormat'
 import { isoToFormattedTime } from '../../utils/timeFormat'
 import { createMailtoLink } from '../../utils/viewUtils'
 import { getInformedByLabel } from '../informedByLabels'
+import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
 
 type AppointmentDeliveryDetails = SessionFeedbackAppointmentDetails['appointmentDeliveryDetails']
 
@@ -76,12 +76,12 @@ export interface DidNotAttendSessionFeedbackRowInput {
 
 const REMOTE_SESSION_METHODS = new Set(['Phone call', 'Video call'])
 
-export default class ViewSessionFeedbackPresenter extends PresenterBase<ViewSessionFeedbackViewModel> {
+export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPresenter<ViewSessionFeedbackViewModel> {
   constructor(
     private readonly icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
     private readonly caseRefId: string,
   ) {
-    super()
+    super(ViewSessionNavigationValues.sessionDetails, caseRefId, icsFeedbackSubmissionResponse.id)
   }
 
   buildViewModel(): ViewSessionFeedbackViewModel {
@@ -99,6 +99,7 @@ export default class ViewSessionFeedbackPresenter extends PresenterBase<ViewSess
       issuesAndConcernsSummary: didSessionHappen ? this.buildIssuesAndConcernsSummary(content) : undefined,
       additionalSupportNeedsSummary: didSessionHappen ? this.buildAdditionalSupportNeedsSummary(content) : undefined,
       nextStepsSummary: didSessionHappen ? this.buildNextStepsSummary(content) : undefined,
+      subNavigationArgs: this.getSubNavArgs(this.globalContent().icsFeedback.id.session.layout),
     }
   }
 
