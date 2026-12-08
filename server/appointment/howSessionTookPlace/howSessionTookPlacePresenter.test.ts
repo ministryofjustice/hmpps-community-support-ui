@@ -241,7 +241,8 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
-          probationOfficeSelect: '<select id="probationOfficeList"><option selected>Derby: Derwent Centre</option></select>',
+          probationOfficeSelect:
+            '<select id="probationOfficeList"><option selected>Derby: Derwent Centre</option></select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
@@ -271,7 +272,8 @@ describe('HowSessionTookPlacePresenter', () => {
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
-          addressInputs: '<input id="addressLine1" value="123 High Street"><input id="addressLine2" value="Apartment 2"><input id="addressTown" value="Derby"><input id="addressCounty" value="Derbyshire"><input id="addressPostcode" value="DE1 2EQ">',
+          addressInputs:
+            '<input id="addressLine1" value="123 High Street"><input id="addressLine2" value="Apartment 2"><input id="addressTown" value="Derby"><input id="addressCounty" value="Derbyshire"><input id="addressPostcode" value="DE1 2EQ">',
           phoneReasonInput: '',
           videoReasonInput: '',
         })
@@ -616,7 +618,8 @@ describe('HowSessionTookPlacePresenter', () => {
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
-          addressInputs: '<input id="addressLine1"><span>Enter an address line 1</span><input id="addressTown"><span>Enter a town or city</span><input id="addressPostcode"><span>Enter a postcode</span>',
+          addressInputs:
+            '<input id="addressLine1"><span>Enter an address line 1</span><input id="addressTown"><span>Enter a town or city</span><input id="addressPostcode"><span>Enter a postcode</span>',
           phoneReasonInput: '',
           videoReasonInput: '',
         })
@@ -705,7 +708,8 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
-          probationOfficeSelect: '<select><option>Derby: Derwent Centre</option><option>Derbyshire: Buxton Probation Office</option></select>',
+          probationOfficeSelect:
+            '<select><option>Derby: Derwent Centre</option><option>Derbyshire: Buxton Probation Office</option></select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
@@ -731,7 +735,8 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
-          probationOfficeSelect: '<select><option>Derby: Derwent Centre</option><option selected>Derbyshire: Buxton Probation Office</option></select>',
+          probationOfficeSelect:
+            '<select><option>Derby: Derwent Centre</option><option selected>Derbyshire: Buxton Probation Office</option></select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
@@ -750,7 +755,8 @@ describe('HowSessionTookPlacePresenter', () => {
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
-          addressInputs: '<input id="addressLine1" placeholder="Address line 1"><input id="addressLine2" placeholder="Address line 2 (optional)"><input id="addressTown" placeholder="Town or city"><input id="addressCounty" placeholder="County (optional)"><input id="addressPostcode" placeholder="Postcode">',
+          addressInputs:
+            '<input id="addressLine1" placeholder="Address line 1"><input id="addressLine2" placeholder="Address line 2 (optional)"><input id="addressTown" placeholder="Town or city"><input id="addressCounty" placeholder="County (optional)"><input id="addressPostcode" placeholder="Postcode">',
           phoneReasonInput: '',
           videoReasonInput: '',
         })
@@ -851,7 +857,8 @@ describe('HowSessionTookPlacePresenter', () => {
       )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
-        probationOfficeSelect: '<select id="probationOfficeList"><option>Derby: Derwent Centre</option><option>Select probation office</option></select>',
+        probationOfficeSelect:
+          '<select id="probationOfficeList"><option>Derby: Derwent Centre</option><option>Select probation office</option></select>',
         addressInputs: '',
         phoneReasonInput: '',
         videoReasonInput: '',
@@ -875,7 +882,8 @@ describe('HowSessionTookPlacePresenter', () => {
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect: '',
-        addressInputs: '<input id="addressLine1"><label for="addressLine1">Address line 1</label><input id="addressPostcode"><label for="addressPostcode">Postcode</label>',
+        addressInputs:
+          '<input id="addressLine1"><label for="addressLine1">Address line 1</label><input id="addressPostcode"><label for="addressPostcode">Postcode</label>',
         phoneReasonInput: '',
         videoReasonInput: '',
       })

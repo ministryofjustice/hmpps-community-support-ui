@@ -1,5 +1,11 @@
 import { ProbationOffice, ReferralInformation } from '@community-support-api'
-import { GovukFrontendButton, GovukFrontendRadiosItem, GovukFrontendSelectItem, GovukFrontendInput, GovukFrontendSelect } from '@govuk-frontend'
+import {
+  GovukFrontendButton,
+  GovukFrontendRadiosItem,
+  GovukFrontendSelectItem,
+  GovukFrontendInput,
+  GovukFrontendSelect,
+} from '@govuk-frontend'
 import PresenterBase from '../../presenter/presenterBase'
 import {
   HowSessionTookPlaceContent,
@@ -282,4 +288,3 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     return 'appointment/howSessionTookPlace'
   }
 }
-
