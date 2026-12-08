@@ -10,7 +10,6 @@ import {
 import { format, formatDate, isBefore, parse, parseISO } from 'date-fns'
 import { Prison } from '@prison-api'
 import { ZodType } from 'zod'
-import { log } from 'console'
 import timeFormat, { formatTime12Hr, parseTime12Hr } from '../utils/timeFormat'
 import { ErrorMiddlewareErrors, HowSessionTookPlace, IcsFeedbackHowSessionTookPlaceSession } from '../@types/express'
 import ConfirmIcsPresenter, { type AdditionalInformation } from './confirm-ics/confirmIcsPresenter'
@@ -516,25 +515,6 @@ class AppointmentController {
     })
   }
 
-  async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
-    const { username } = res.locals.user
-    const { caseRefId } = req.params as { caseRefId: string }
-    const { appointmentId } = req.session.icsFeedbackSubmission
-    await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, appointmentId, username)
-
-    return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, formData => {
-      const { icsFeedbackSubmission } = req.session
-
-      icsFeedbackSubmission.record = {
-        ...icsFeedbackSubmission.record,
-        howSessionTookPlace: buildHowSessionTookPlace(formData),
-      }
-      logger.info('ICS feedback submission updated', JSON.stringify({ icsFeedbackSubmission }))
-      req.session.icsFeedbackSubmission = icsFeedbackSubmission
-      return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
-    })
-  }
-
   private getRequestedAppointmentType(req: Request): SessionAppointmentType | undefined {
     return (
       parseAppointmentType(req.query.session) ??
@@ -817,33 +797,42 @@ class AppointmentController {
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      log('Recording didSessionTakePlace as no')
-
-      if (!icsFeedbackSubmission?.record) {
-        logger.info('Initializing ICS feedback submission record')
-        icsFeedbackSubmission.record = {
-          ...icsFeedbackSubmission.record,
-          didSessionHappen: false,
-          howSessionTookPlace: undefined,
-        }
-        logger.info('ICS feedback submission record initialized', { icsFeedbackSubmission })
+      icsFeedbackSubmission.record = {
+        ...icsFeedbackSubmission.record,
+        didSessionHappen: false,
+        howSessionTookPlace: undefined,
       }
-      logger.info('ICS feedback submission updated', { icsFeedbackSubmission })
       req.session.icsFeedbackSubmission = icsFeedbackSubmission
-
       return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
     }
 
     req.body.sessionMethodType = sessionMethod.type
     return validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
-      if (!icsFeedbackSubmission?.record) {
-        icsFeedbackSubmission.record = {
-          ...icsFeedbackSubmission.record,
-          didSessionHappen: true,
-        }
+      icsFeedbackSubmission.record = {
+        ...icsFeedbackSubmission.record,
+        didSessionHappen: true,
       }
 
       req.session.icsFeedbackSubmission = icsFeedbackSubmission // Debug log to check the updated session data
+      return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
+    })
+  }
+
+  async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
+    const { username } = res.locals.user
+    const { caseRefId } = req.params as { caseRefId: string }
+    const { appointmentId } = req.session.icsFeedbackSubmission
+    await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, appointmentId, username)
+
+    return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, formData => {
+      const { icsFeedbackSubmission } = req.session
+
+      icsFeedbackSubmission.record = {
+        ...icsFeedbackSubmission.record,
+        howSessionTookPlace: buildHowSessionTookPlace(formData),
+      }
+
+      req.session.icsFeedbackSubmission = icsFeedbackSubmission
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
   }
