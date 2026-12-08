@@ -1,12 +1,12 @@
 import type { ReferenceDataReferralPathwaysDto } from '@community-support-api'
 import type { GovukFrontendSummaryListRow } from '@govuk-frontend'
 import { formatDuration } from 'date-fns'
-import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
-import { NoteData } from '../../@types/express'
-import { NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
-import { escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
+import ReferralLayoutPresenter, { ReferralNavigationValues } from '../../referralLayout/referralLayoutPresenter'
+import { NoteData } from '../../../@types/express'
+import { NO_PATHWAY_VALUE } from '../../../validation/NotesPathwaysFormData'
+import { escapeSpecialHtmlCharacters } from '../../../utils/viewUtils'
 import { NotesCheckYourAnswersContent, NotesCheckYourAnswersViewModel } from './notesCheckYourAnswersViewModel'
-import { AuthSource } from '../../interfaces/hmppsUser'
+import { AuthSource } from '../../../interfaces/hmppsUser'
 
 export default class NotesCheckYourAnswersPresenter extends ReferralLayoutPresenter<NotesCheckYourAnswersViewModel> {
   constructor(

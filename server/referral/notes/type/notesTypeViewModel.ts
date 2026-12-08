@@ -1,5 +1,5 @@
 import { GovukFrontendBackLink, GovukFrontendButton, GovukFrontendDetails, GovukFrontendRadios } from '@govuk-frontend'
-import { GlobalContent } from '../../../assets/content/GlobalContent'
+import { GlobalContent } from '../../../../assets/content/GlobalContent'
 
 export type NotesTypeViewModel = {
   pageHeader: string

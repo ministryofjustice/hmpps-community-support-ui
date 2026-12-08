@@ -19,12 +19,12 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
   }
 
   private getAlert(): MojAlert | undefined {
-    const { notes } = this.globalContent().referral.id
+    const content = this.globalContent().referral.id.notes.page
     if (this.alertType === 'ADD_CASE_NOTE') {
-      return { variant: 'success', title: notes.page.caseNoteSubmittedBannerText, dismissible: true }
+      return { variant: 'success', title: content.caseNoteSubmittedBannerText, dismissible: true }
     }
     if (this.alertType === 'ADD_NON_CONTACT_SESSION') {
-      return { variant: 'success', title: notes.page.nonContactSubmittedBannerText, dismissible: true }
+      return { variant: 'success', title: content.nonContactSubmittedBannerText, dismissible: true }
     }
     return undefined
   }

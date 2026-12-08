@@ -54,7 +54,6 @@
     "date-fns": "^4.4.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "fast-glob": "^3.3.3",
     "fishery": "^2.4.0",
     "govuk-frontend": "^6.6.0",
     "helmet": "^8.3.0",
@@ -74,23 +73,17 @@
     "@opentelemetry/instrumentation-http": "^0.222.0",
     "cross-spawn": "^7.0.7",
     "tar": "^8.0.0",
+    "glob": "^14.0.7",
     "jest": {
-      "glob": "^14.0.7",
       "minimatch": "^11.0.10"
     },
     "jest-html-reporter": {
-      "glob": "^14.0.7",
       "minimatch": "^11.0.10"
     },
     "@jest/reporters": {
-      "glob": "^14.0.7",
       "minimatch": "^11.0.10"
     },
-    "@npmcli/package-json": {
-      "glob": "^14.0.7"
-    },
     "mocha": {
-      "glob": "^14.0.7",
       "minimatch": "^11.0.10"
     }
   },

@@ -1,8 +1,8 @@
 import { GovukFrontendCharacterCount, GovukFrontendInput, GovukFrontendRadios } from '@govuk-frontend'
-import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
+import ReferralLayoutPresenter, { ReferralNavigationValues } from '../../referralLayout/referralLayoutPresenter'
 import { NotesCaseNoteDetailsContent, NotesCaseNoteDetailsViewModel } from './notesCaseNoteDetailsViewModel'
-import { ErrorMiddlewareErrors, NoteData } from '../../@types/express'
-import { AuthSource } from '../../interfaces/hmppsUser'
+import { ErrorMiddlewareErrors, NoteData } from '../../../@types/express'
+import { AuthSource } from '../../../interfaces/hmppsUser'
 
 export default class NotesCaseNoteDetailsPresenter extends ReferralLayoutPresenter<NotesCaseNoteDetailsViewModel> {
   constructor(
