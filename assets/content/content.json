@@ -432,6 +432,11 @@
             "href": "/referral/{{ id }}/notes"
           },
           {
+            "id": "reports",
+            "text": "Reports",
+            "href": "/referral/{{ id }}/reports"
+          },
+          {
             "id": "changeLog",
             "text": "Change log",
             "href": "#"
@@ -910,6 +915,20 @@
         "checkAnswers": {
           "pageHeader": "Check the details before scheduling the ICS",
           "submitButtonText": "Submit"
+        }
+      },
+      "report": {
+        "page": {
+          "pageTitle": "Reports - Community Support",
+          "title": "Reports",
+          "noReportsMessage": "There are no reports or surveys",
+          "typeColumnHeader": "Report type",
+          "dateColumnHeader": "Date added",
+          "actionColumnHeader": "Action",
+          "viewLinkText": "View report",
+          "readFullNoteLinkText": "Read full note",
+          "addNoteButtonText": "Add report",
+          "subheading": "Added reports"
         }
       }
     },

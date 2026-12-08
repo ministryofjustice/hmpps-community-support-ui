@@ -24,6 +24,7 @@ describe('ReferralDetailsPresenter', () => {
         { text: 'Action Plan', href: `/referral/${inputDto.referenceNumber}/action-plan`, active: false },
         { text: 'Appointments', href: `/referral/${inputDto.referenceNumber}/appointments`, active: false },
         { text: 'Notes', href: `/referral/${inputDto.referenceNumber}/notes`, active: false },
+        { text: 'Reports', href: `/referral/${inputDto.referenceNumber}/reports`, active: false },
         { text: 'Change log', href: '#', active: false },
       ],
     },

@@ -13,6 +13,7 @@ import LandingController from '../landing/landingController'
 import ReferralController from '../referral/referralController'
 import NotesController from '../referral/notes/notesController'
 import WithdrawalController from '../referral/withdrawal/withdrawalController'
+import ReportController from '../reports/reportController'
 
 export default function routes({
   auditService,
@@ -23,6 +24,7 @@ export default function routes({
   referenceDataService,
   communityServiceProviderService,
   withdrawalService,
+  reportService,
 }: Services): Router {
   const router = Router()
   const get = (path: string | string[], handler: RequestHandler) => router.get(path, asyncMiddleware(handler))
@@ -42,6 +44,7 @@ export default function routes({
   const landingController = new LandingController()
   const actionPlanController = new ActionPlanController(referralService)
   const withdrawalController = new WithdrawalController(referralService, withdrawalService)
+  const reportController = new ReportController(reportService)
 
   router.get('/', async (req, res, next) => {
     await auditService.logPageView(Page.INDEX_PAGE, { who: res.locals.user.username, correlationId: req.id })
@@ -475,6 +478,8 @@ export default function routes({
   getOrPost('/referral/new/confirm-contact-details', (req, res) =>
     referralController.confirmAddContactDetails(req, res),
   )
+
+  get('/referral/:caseReference/reports', (req, res) => reportController.showLanding(req, res))
 
   get('/referral/:id', (req, res, next) => referralController.showReferralPage(req, res, next))
 
