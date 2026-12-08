@@ -1,0 +1,17 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
+
+{% block content%}
+<body>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter">
+      {{ mojSideNavigation(content.subNavigationArgs) }}
+    </div>
+    <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
+      <h1 class="govuk-heading-xl">{{ content.pageHeader }}</h1>
+      {{ govukSummaryList(content.appointmentDetailsSummary) }}
+    </div>
+  </div>
+</body>
+{% endblock %}

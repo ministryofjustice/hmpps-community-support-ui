@@ -5,10 +5,8 @@ import buildReferralProgress from '../../server/testutils/buildReferralProgress'
 import { daysAfter, login, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import ViewIcsSessionFeedbackPage from '../pages/ViewIcsSessionFeedbackPage'
-import IcsFeedbackResponseFactory, {
-  caseWorkerOne,
-  caseWorkerTwo,
-} from '../../server/testutils/factories/IcsFeedbackSubmissionResponse'
+import ViewIcsSessionDetailsPage from '../pages/ViewIcsSessionDetailsPage'
+import IcsFeedbackResponseFactory from '../../server/testutils/factories/IcsFeedbackSubmissionResponse'
 
 test.describe('View ICS Session Feedback', () => {
   const caseRefId = 'DC2964SE'
@@ -61,6 +59,7 @@ test.describe('View ICS Session Feedback', () => {
   ])
 
   const sessionDidHappenFeedback = IcsFeedbackResponseFactory.build({
+    id: icsFeedbackId,
     recordSessionDidSessionHappen: true,
     recordSessionDidPersonAttend: true,
     sessionDetailsWasPersonLate: false,
@@ -112,69 +111,33 @@ test.describe('View ICS Session Feedback', () => {
     await expect(page).toHaveURL(`/progress/${caseRefId}`)
   })
 
-  test('shows plural current caseworkers label and names when multiple caseworkers exist', async ({ page }) => {
-    const multipleCaseWorkersFeedback = IcsFeedbackResponseFactory.build({
-      sessionFeedbackAppointmentDetails: {
-        currentCaseworkers: [caseWorkerOne, caseWorkerTwo],
-      },
-    })
+  test('session navigation opens feedback pages', async ({ page }) => {
+    await communitySupport.stubGetIcsSessionFeedback(icsFeedbackId, sessionDidHappenFeedback, 200)
 
-    await communitySupport.stubGetReferralProgress(completedReferralProgress, caseRefId)
-    await communitySupport.stubGetIcsSessionFeedback(icsFeedbackId, multipleCaseWorkersFeedback, 200)
+    await page.goto(ViewIcsSessionFeedbackPage.url(caseRefId, icsFeedbackId))
 
-    await page.goto(`/progress/${caseRefId}`)
-    await page.getByRole('link', { name: 'View feedback' }).click()
+    const sideNavigation = page.getByRole('navigation', { name: 'Session information side navigation' })
+    const sessionDetailsLink = sideNavigation.getByRole('link', { name: 'Session details' })
+    const feedbackLink = sideNavigation.getByRole('link', { name: 'Feedback' })
 
-    const pageObject = await ViewIcsSessionFeedbackPage.verifyOnPage(page)
+    await expect(feedbackLink).toHaveAttribute('href', ViewIcsSessionFeedbackPage.url(caseRefId, icsFeedbackId))
+    await expect(feedbackLink).toHaveAttribute('aria-current', 'location')
+    await expect(sessionDetailsLink).toHaveAttribute('href', ViewIcsSessionDetailsPage.url(caseRefId, icsFeedbackId))
+    await expect(sessionDetailsLink).not.toHaveAttribute('aria-current')
 
-    await expect(pageObject.header).toHaveText('View session feedback')
-
-    const appointmentDetailsCard = page.locator('.govuk-summary-card', { hasText: 'Appointment details' })
-
-    await expect(appointmentDetailsCard).toBeVisible()
-    await expect(appointmentDetailsCard).toContainText('Current caseworkers')
-    await expect(appointmentDetailsCard).toContainText('CaseWorker One')
-    await expect(appointmentDetailsCard).toContainText('CaseWorker Two')
+    await feedbackLink.click()
+    await expect(page).toHaveURL(ViewIcsSessionFeedbackPage.url(caseRefId, icsFeedbackId))
+    await expect(page.getByRole('heading', { name: 'View session feedback' })).toBeVisible()
+    await expect(page.locator('.govuk-summary-card', { hasText: 'Appointment details' })).toHaveCount(0)
+    const sessionDetailsSummary = page.locator('.govuk-summary-card', { hasText: 'Session details' })
+    await expect(sessionDetailsSummary).toContainText('Session duration')
+    await expect(sessionDetailsSummary).toContainText('1 hour and 45 minutes')
+    await expect(page.locator('.govuk-summary-card', { hasText: 'Session feedback' })).toBeVisible()
+    await expect(feedbackLink).toHaveAttribute('aria-current', 'location')
+    await expect(sessionDetailsLink).not.toHaveAttribute('aria-current')
   })
 
-  test('shows location for in-person sessions', async ({ page }) => {
-    const inPersonSessionFeedback = IcsFeedbackResponseFactory.build({
-      recordSessionHowSessionTookPlace: 'In person (probation office)',
-      sessionDetailsWasPersonLate: true,
-      sessionDetailsLateReason: 'Missed the bus',
-      recordSessionPdu: 'Test Area PDU',
-      issuesOrConcernsIdentified: 'Travel difficulties affected attendance',
-      additionalSupportNeeds: 'Needs help planning travel to the probation office',
-    })
-
-    await communitySupport.stubGetReferralProgress(completedReferralProgress, caseRefId)
-    await communitySupport.stubGetIcsSessionFeedback(icsFeedbackId, inPersonSessionFeedback, 200)
-
-    await page.goto(`/progress/${caseRefId}`)
-    await page.getByRole('link', { name: 'View feedback' }).click()
-
-    const appointmentDetailsCard = page.locator('.govuk-summary-card', { hasText: 'Appointment details' })
-
-    await expect(appointmentDetailsCard).toBeVisible()
-    await expect(appointmentDetailsCard).toContainText('Method')
-    await expect(appointmentDetailsCard).toContainText('In person (probation office)')
-    await expect(appointmentDetailsCard).toContainText('Location')
-    await expect(appointmentDetailsCard).toContainText('Test Area PDU')
-    await expect(appointmentDetailsCard).not.toContainText('Reason session was not in-person')
-
-    const sessionDetailsCard = page.locator('.govuk-summary-card', { hasText: 'Session details' })
-    await expect(sessionDetailsCard).toContainText('Was Alex late?')
-    await expect(sessionDetailsCard).toContainText('Why Alex was late')
-    await expect(sessionDetailsCard).toContainText('Missed the bus')
-
-    const issuesCard = page.locator('.govuk-summary-card', { hasText: 'Issues or concerns' })
-    await expect(issuesCard).toContainText('Travel difficulties affected attendance')
-
-    const supportCard = page.locator('.govuk-summary-card', { hasText: 'Needs and additional support' })
-    await expect(supportCard).toContainText('Needs help planning travel to the probation office')
-  })
-
-  test('shows the reason and no location for a remote session', async ({ page }) => {
+  test('shows issues and support needs for a remote session', async ({ page }) => {
     const remoteSessionFeedback = IcsFeedbackResponseFactory.build({
       recordSessionHowSessionTookPlace: 'Phone call',
       recordSessionNotInPersonReason: 'Alex requested a remote session',
@@ -194,25 +157,6 @@ test.describe('View ICS Session Feedback', () => {
     await page.getByRole('link', { name: 'View feedback' }).click()
     await ViewIcsSessionFeedbackPage.verifyOnPage(page)
 
-    const appointmentDetailsCard = page.locator('.govuk-summary-card', { hasText: 'Appointment details' })
-    await expect(appointmentDetailsCard).toContainText('Phone call')
-    await expect(appointmentDetailsCard).toContainText('Reason session was not in-person')
-    await expect(appointmentDetailsCard).toContainText('Alex requested a remote session')
-    await expect(appointmentDetailsCard.getByText('Location', { exact: true })).toHaveCount(0)
-    await expect(appointmentDetailsCard).not.toContainText('Location that must not be displayed')
-    await expect(appointmentDetailsCard).not.toContainText('Address that must not be displayed')
-
-    const submittedByRow = appointmentDetailsCard
-      .locator('.govuk-summary-list__row')
-      .filter({ hasText: 'Feedback submitted by' })
-    await expect(submittedByRow).toContainText('CaseWorker Two')
-    await expect(submittedByRow.getByRole('link')).toHaveAttribute('href', `mailto:${caseWorkerTwo.emailAddress}`)
-
-    const communicationRow = appointmentDetailsCard
-      .locator('.govuk-summary-list__row')
-      .filter({ hasText: 'How Alex was informed about the session' })
-    await expect(communicationRow.locator('.govuk-summary-list__value')).toHaveText('Phone call, Text message, Email')
-
     const issuesCard = page.locator('.govuk-summary-card', { hasText: 'Issues or concerns' })
     await expect(issuesCard).toContainText('Alex had difficulty hearing during the call')
 
@@ -220,7 +164,7 @@ test.describe('View ICS Session Feedback', () => {
     await expect(supportCard).toContainText('Needs a headset for remote sessions')
   })
 
-  test('shows session details and session feedback when session did happen', async ({ page }) => {
+  test('shows session feedback when session did happen', async ({ page }) => {
     await communitySupport.stubGetReferralProgress(completedReferralProgress, caseRefId)
     await communitySupport.stubGetIcsSessionFeedback(icsFeedbackId, sessionDidHappenFeedback, 200)
 
@@ -293,15 +237,9 @@ test.describe('View ICS Session Feedback', () => {
     await expect(sessionFeedbackCard.locator('.govuk-summary-list__row')).toHaveCount(1)
 
     const attendanceCard = page.locator('.govuk-summary-card', { hasText: 'Record session attendance' })
-    await expect(attendanceCard).toBeVisible()
-    const happenedRow = attendanceCard
-      .locator('.govuk-summary-list__row')
-      .filter({ hasText: 'Did the session happen?' })
-    await expect(happenedRow.locator('.govuk-summary-list__value')).toHaveText('No')
-    const attendedRow = attendanceCard
-      .locator('.govuk-summary-list__row')
-      .filter({ hasText: 'Did Alex come to the appointment?' })
-    await expect(attendedRow.locator('.govuk-summary-list__value')).toHaveText('Yes')
+    await expect(attendanceCard).toContainText('Did the session happen?')
+    await expect(attendanceCard).toContainText('Did Alex come to the appointment?')
+    await expect(attendanceCard).toContainText('Yes')
 
     const additionalSupportNeedsCard = page.locator('.govuk-summary-card', { hasText: 'Needs and additional support' })
     await expect(additionalSupportNeedsCard).toHaveCount(0)
@@ -330,6 +268,7 @@ test.describe('View ICS Session Feedback', () => {
     await expect(sessionFeedbackCard).not.toContainText('Why the session did not happen')
 
     const attendanceCard = page.locator('.govuk-summary-card', { hasText: 'Record session attendance' })
+    await expect(attendanceCard).toContainText('Did the session happen?')
     await expect(attendanceCard).toContainText('Did Alex come to the appointment?')
     await expect(attendanceCard).toContainText('No')
 

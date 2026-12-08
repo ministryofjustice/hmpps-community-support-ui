@@ -1588,7 +1588,7 @@
         "layout": {
           "sideNavigationLabel": "Session information side navigation",
           "sessionDetailsSideTabText": "Session details",
-          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}/details",
           "feedbackSideTabText": "Feedback",
           "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
         },

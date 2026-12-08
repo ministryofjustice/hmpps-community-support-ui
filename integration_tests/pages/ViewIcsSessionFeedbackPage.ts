@@ -6,12 +6,6 @@ export default class ViewIcsSessionFeedbackPage extends AbstractPage {
 
   readonly backLink: Locator
 
-  readonly appointmentDetailsSummary: Locator
-
-  readonly sessionDetailsSummary: Locator
-
-  readonly recordSessionAttendanceSummary: Locator
-
   readonly sessionFeedbackSummary: Locator
 
   static url(caseRefId: string, icsFeedbackId: string): string {
@@ -23,11 +17,6 @@ export default class ViewIcsSessionFeedbackPage extends AbstractPage {
 
     this.header = page.locator('h1', { hasText: 'View session feedback' })
     this.backLink = page.getByRole('link', { name: 'Back', exact: true })
-    this.appointmentDetailsSummary = page.getByRole('heading', { name: 'Appointment details' })
-    this.sessionDetailsSummary = page.locator('.govuk-summary-card', {
-      has: page.getByRole('heading', { name: 'Session details' }),
-    })
-    this.recordSessionAttendanceSummary = page.getByRole('heading', { name: 'Record session attendance' })
     this.sessionFeedbackSummary = page.getByRole('heading', { name: 'Session feedback' })
   }
 
