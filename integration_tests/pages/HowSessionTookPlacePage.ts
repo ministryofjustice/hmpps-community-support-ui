@@ -55,7 +55,7 @@ export default class HowSessionTookPlacePage extends AbstractPage {
     this.videoCallRadio = page.locator('input[type="radio"][name="sessionTakePlace"][value="ByVideo"]')
     this.videoCallReasonInput = page.locator('input[type="text"][name="ByVideo"]')
     this.probationOfficeRadio = page.locator('input[type="radio"][name="sessionTakePlace"][value="InProbationOffice"]')
-    this.probationOfficeSelect = page.locator('select[name="probationOfficeList"]')
+    this.probationOfficeSelect = page.locator('select[name="probationOffice"]')
     this.anotherAddressRadio = page.locator('input[type="radio"][name="sessionTakePlace"][value="InSomewhereElse"]')
     this.addressLine1Input = page.locator('input[name="addressLine1"]')
     this.addressLine2Input = page.locator('input[name="addressLine2"]')
@@ -128,12 +128,12 @@ export default class HowSessionTookPlacePage extends AbstractPage {
     await this.addressTownInput.fill(town)
   }
 
-  async enterCounty(county: string) {
-    await this.addressCountyInput.fill(county)
+  async enterCounty(addressCounty: string) {
+    await this.addressCountyInput.fill(addressCounty)
   }
 
-  async enterPostcode(postcode: string) {
-    await this.addressPostcodeInput.fill(postcode)
+  async enterPostcode(addressPostcode: string) {
+    await this.addressPostcodeInput.fill(addressPostcode)
   }
 
   async fillPhoneCallDetails(reason: string) {
@@ -154,9 +154,9 @@ export default class HowSessionTookPlacePage extends AbstractPage {
   async fillAnotherAddressDetails(
     addressLine1: string,
     town: string,
-    postcode: string,
+    addressPostcode: string,
     addressLine2?: string,
-    county?: string,
+    addressCounty?: string,
   ) {
     await this.selectAnotherAddress()
     await this.enterAddressLine1(addressLine1)
@@ -164,10 +164,10 @@ export default class HowSessionTookPlacePage extends AbstractPage {
       await this.enterAddressLine2(addressLine2)
     }
     await this.enterTownOrCity(town)
-    if (county) {
-      await this.enterCounty(county)
+    if (addressCounty) {
+      await this.enterCounty(addressCounty)
     }
-    await this.enterPostcode(postcode)
+    await this.enterPostcode(addressPostcode)
   }
 
   async clickContinue() {

@@ -28,7 +28,7 @@ const byVideoSchema = z.object({
 
 const inProbationOfficeSchema = z.object({
   sessionTakePlace: z.literal('InProbationOffice'),
-  probationOfficeList: z.string().nonempty({ error: 'Select a probation office' }),
+  probationOffice: z.string().nonempty({ error: 'Select a probation office' }),
 })
 
 const inSomewhereElseSchema = z.object({
@@ -59,12 +59,12 @@ const inSomewhereElseSchema = z.object({
     .max(POSTCODE_MAX_LENGTH, { error: 'Postcode must be 100 characters or less' })
     .regex(postcodeRegex, { error: 'Postcode must only include letters a to z, numbers 0 to 9 or spaces' })
     .refine(
-      postcode =>
+      addressPostcode =>
         // only check the format once the checks above have passed, so the user sees a single error
-        postcode.length === 0 ||
-        postcode.length > POSTCODE_MAX_LENGTH ||
-        !postcodeRegex.test(postcode) ||
-        ukPostcodeRegex.test(postcode.trim()),
+        addressPostcode.length === 0 ||
+        addressPostcode.length > POSTCODE_MAX_LENGTH ||
+        !postcodeRegex.test(addressPostcode) ||
+        ukPostcodeRegex.test(addressPostcode.trim()),
       { error: 'Enter a real postcode' },
     ),
 })

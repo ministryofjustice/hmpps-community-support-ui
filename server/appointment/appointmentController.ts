@@ -5,12 +5,12 @@ import {
   AppointmentTimeResponse,
   IcsFeedbackSubmission,
   ReferralInformation,
-  SessionMethod,
   SessionMethodRequest,
 } from '@community-support-api'
 import { format, formatDate, isBefore, parse, parseISO } from 'date-fns'
 import { Prison } from '@prison-api'
 import { ZodType } from 'zod'
+import { log } from 'console'
 import timeFormat, { formatTime12Hr, parseTime12Hr } from '../utils/timeFormat'
 import { ErrorMiddlewareErrors, HowSessionTookPlace, IcsFeedbackHowSessionTookPlaceSession } from '../@types/express'
 import ConfirmIcsPresenter, { type AdditionalInformation } from './confirm-ics/confirmIcsPresenter'
@@ -49,7 +49,7 @@ import { IcsFeedbackFormSchema } from '../validation/IcsFeedbackHowSessionTookPl
 import buildScheduleIcsAppointmentFormData, {
   buildCreateAppointmentFormData,
 } from '../validation/ScheduleIcsAppointmentFormData'
-import { HowSessionTookPlaceSchema } from '../validation/HowSessionTookPlaceFormData'
+import HowSessionTookPlaceFormData, { HowSessionTookPlaceSchema } from '../validation/HowSessionTookPlaceFormData'
 import { appointmentTypeRules, parseAppointmentType, SessionAppointmentType } from './appointmentTypeRules'
 import NextStepsPresenter from './next-steps/NextStepsPresenter'
 import { NextStepsFormDataSchema } from '../validation/NextStepsFormData'
@@ -80,7 +80,6 @@ import DidAttendPresenter from './did-attend/DidAttendPresenter'
 import DidAttendFormData, { DidAttendFormDataSchema } from '../validation/DidAttendFormData'
 import { globalContent } from '../../assets/content/GlobalContent'
 import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPlacePresenter'
-import { HowSessionTookPlaceFormData } from './howSessionTookPlace/howSessionTookPlaceViewModel'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -119,55 +118,34 @@ const getInitialContactSessionDetailsContent = (historical: boolean): (() => Ini
   })
 }
 
-const buildHowSessionTookPlace = (
-  formData: IcsFeedbackHowSessionTookPlaceFormData,
-  plannedSessionMethod: SessionMethod,
-): Partial<HowSessionTookPlace> => {
-  if (formData.didSessionTakePlaceAsPlanned === 'yes') {
-    if (plannedSessionMethod.type === 'IN_PERSON_PROBATION_OFFICE') {
-      return { type: plannedSessionMethod.type, pdu: plannedSessionMethod.probationOfficeName }
-    }
-
-    if (plannedSessionMethod.type === 'IN_PERSON_OTHER_LOCATION') {
-      return {
-        type: plannedSessionMethod,
-        addressLine1: plannedSessionMethod.addressLine1 || '',
-        addressLine2: plannedSessionMethod.addressLine2 || '',
-        townOrCity: plannedSessionMethod.townOrCity || '',
-        county: plannedSessionMethod.county || '',
-        postcode: plannedSessionMethod.postcode || '',
-      }
-    }
-    return { type: plannedSessionMethod.type }
-  }
-
-  switch (formData.howSessionTookPlace) {
-    case 'PHONE':
+const buildHowSessionTookPlace = (formData: HowSessionTookPlaceFormData): SessionMethodRequest => {
+  switch (formData.sessionTakePlace) {
+    case 'ByPhone':
       return {
         type: 'PHONE',
-        additionalDetails: formData.phoneCallReason,
+        additionalDetails: formData.ByPhone,
       }
-    case 'VIDEO':
+    case 'ByVideo':
       return {
         type: 'VIDEO',
-        additionalDetails: formData.videoCallReason,
+        additionalDetails: formData.ByVideo,
       }
-    case 'IN_PERSON_PROBATION_OFFICE':
+    case 'InProbationOffice':
       return {
         type: 'IN_PERSON_PROBATION_OFFICE',
-        pdu: formData.probationDeliveryUnit,
+        pdu: formData.probationOffice,
       }
-    case 'IN_PERSON_OTHER_LOCATION':
+    case 'InSomewhereElse':
       return {
         type: 'IN_PERSON_OTHER_LOCATION',
         addressLine1: formData.addressLine1,
         addressLine2: formData.addressLine2,
-        townOrCity: formData.townOrCity,
-        county: formData.county,
-        postcode: formData.postcode,
+        townOrCity: formData.addressTown,
+        county: formData.addressCounty,
+        postcode: formData.addressPostcode,
       }
     default:
-      return {}
+      throw new Error('Unsupported session method')
   }
 }
 
@@ -541,19 +519,17 @@ class AppointmentController {
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
     const { caseRefId } = req.params as { caseRefId: string }
-    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
-    const { sessionMethod } = icsAppointment
+    const { appointmentId } = req.session.icsFeedbackSubmission
+    await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, appointmentId, username)
 
-    return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, () => {
+    return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, formData => {
       const { icsFeedbackSubmission } = req.session
 
       icsFeedbackSubmission.record = {
         ...icsFeedbackSubmission.record,
-        howSessionTookPlace: buildHowSessionTookPlace(
-          req.body as HowSessionTookPlaceFormData,
-          sessionMethod,
-        ) as SessionMethodRequest,
+        howSessionTookPlace: buildHowSessionTookPlace(formData),
       }
+      logger.info('ICS feedback submission updated', JSON.stringify({ icsFeedbackSubmission }))
       req.session.icsFeedbackSubmission = icsFeedbackSubmission
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
@@ -790,14 +766,23 @@ class AppointmentController {
       this.referralService.getReferralInformation(caseRefId, username),
     ])
     const submitted = getFlashedFormValues(req)
-    const formData = withSubmittedDateAndTime(
-      req.session.createAppointmentRequest?.appointmentType === appointmentType
-        ? this.resolver.resolveFromSession(req)
-        : undefined,
-      submitted,
-    )
-    if (submitted && formData) {
-      formData.sessionTakePlace = submitted.sessionTakePlace ?? ''
+    const savedMethod = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
+    const savedMethodValues: Partial<Record<SessionMethodRequest['type'], string>> = {
+      PHONE: 'ByPhone',
+      VIDEO: 'ByVideo',
+      IN_PERSON_PROBATION_OFFICE: 'InProbationOffice',
+      IN_PERSON_OTHER_LOCATION: 'InSomewhereElse',
+    }
+    const formData = submitted ?? {
+      sessionTakePlace: savedMethod ? savedMethodValues[savedMethod.type] : undefined,
+      ByPhone: savedMethod?.type === 'PHONE' ? (savedMethod.additionalDetails ?? undefined) : undefined,
+      ByVideo: savedMethod?.type === 'VIDEO' ? (savedMethod.additionalDetails ?? undefined) : undefined,
+      probationOffice: savedMethod?.pdu ?? undefined,
+      addressLine1: savedMethod?.addressLine1 ?? undefined,
+      addressLine2: savedMethod?.addressLine2 ?? undefined,
+      addressTown: savedMethod?.townOrCity ?? undefined,
+      addressCounty: savedMethod?.county ?? undefined,
+      addressPostcode: savedMethod?.postcode ?? undefined,
     }
 
     const validationErrors: ErrorMiddlewareErrors = formatDynamicErrorMessages(
@@ -819,61 +804,46 @@ class AppointmentController {
   }
 
   async recordDidSessionTakePlace(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res, true)) return
-
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    let { icsFeedbackSubmission } = req.session
-    const { sessionMethod } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+    const { icsFeedbackSubmission } = req.session
+    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
       caseRefId,
       icsFeedbackSubmission.appointmentId,
       username,
     )
+    const { sessionMethod } = icsAppointment
 
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      //let { icsFeedbackSubmission } = req.session
+      log('Recording didSessionTakePlace as no')
+
       if (!icsFeedbackSubmission?.record) {
-        icsFeedbackSubmission = {
-          ...icsFeedbackSubmission,
-          record: { didSessionHappen: false, howSessionTookPlace: undefined },
+        logger.info('Initializing ICS feedback submission record')
+        icsFeedbackSubmission.record = {
+          ...icsFeedbackSubmission.record,
+          didSessionHappen: false,
+          howSessionTookPlace: undefined,
         }
+        logger.info('ICS feedback submission record initialized', { icsFeedbackSubmission })
       }
-      res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
-      return
+      logger.info('ICS feedback submission updated', { icsFeedbackSubmission })
+      req.session.icsFeedbackSubmission = icsFeedbackSubmission
+
+      return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
     }
 
-    // if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-    //  // let { icsFeedbackSubmission } = req.session
-    //  //  if (!icsFeedbackSubmission?.record) {
-    //  //    icsFeedbackSubmission = {
-    //  //      ...icsFeedbackSubmission,
-    //  //      record: { didSessionHappen: false, howSessionTookPlace: undefined },
-    //  //    }
-    // //  }
-    //
-    //   return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
-    // }
-
-
     req.body.sessionMethodType = sessionMethod.type
-    await validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
-      //let { icsFeedbackSubmission } = req.session
+    return validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
       if (!icsFeedbackSubmission?.record) {
-        icsFeedbackSubmission = {
-          ...icsFeedbackSubmission,
-          record: { didSessionHappen: true },
+        icsFeedbackSubmission.record = {
+          ...icsFeedbackSubmission.record,
+          didSessionHappen: true,
         }
       }
 
-      // icsFeedbackSubmission.record = {
-      //   ...icsFeedbackSubmission.record,
-      //   // howSessionTookPlace: buildHowSessionTookPlace(
-      //   //   req.body as IcsFeedbackHowSessionTookPlaceFormData,
-      //   //   sessionMethod,
-      //   // ) as SessionMethodRequest,
-      // }
+      req.session.icsFeedbackSubmission = icsFeedbackSubmission // Debug log to check the updated session data
       return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
     })
   }

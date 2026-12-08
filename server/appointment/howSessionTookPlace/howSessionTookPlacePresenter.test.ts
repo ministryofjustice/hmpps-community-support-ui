@@ -148,7 +148,7 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
-          probationOfficeSelect: '<select id="probationOfficeList">test</select>',
+          probationOfficeSelect: '<select id="probationOffice">test</select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
@@ -156,7 +156,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption).toBeDefined()
-        expect(probationOption?.conditional?.html).toContain('probationOfficeList')
+        expect(probationOption?.conditional?.html).toContain('probationOffice')
       })
 
       test('displays another address option with conditional address inputs', () => {
@@ -198,6 +198,10 @@ describe('HowSessionTookPlacePresenter', () => {
         })
 
         expect(radios.value).toBe('ByPhone')
+        expect(radios.name).toBe('sessionTakePlace')
+        expect(viewModel.phoneReasonInputArgs).toEqual(
+          expect.objectContaining({ id: 'ByPhone', name: 'ByPhone', value: formData.ByPhone }),
+        )
 
         const phoneOption = radios.items.find(item => item.value === 'ByPhone')
         expect(phoneOption?.conditional?.html).toContain('Not available to meet in person')
@@ -223,6 +227,9 @@ describe('HowSessionTookPlacePresenter', () => {
         })
 
         expect(radios.value).toBe('ByVideo')
+        expect(viewModel.videoReasonInputArgs).toEqual(
+          expect.objectContaining({ id: 'ByVideo', name: 'ByVideo', value: formData.ByVideo }),
+        )
 
         const videoOption = radios.items.find(item => item.value === 'ByVideo')
         expect(videoOption?.conditional?.html).toContain('Preferred contact method')
@@ -242,13 +249,20 @@ describe('HowSessionTookPlacePresenter', () => {
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect:
-            '<select id="probationOfficeList"><option selected>Derby: Derwent Centre</option></select>',
+            '<select id="probationOffice"><option selected>Derby: Derwent Centre</option></select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
         })
 
         expect(radios.value).toBe('InProbationOffice')
+        expect(viewModel.probationOfficeSelectArgs).toEqual(
+          expect.objectContaining({
+            id: 'probationOffice',
+            name: 'probationOffice',
+            value: formData.probationOffice,
+          }),
+        )
 
         const probationOption = radios.items.find(item => item.value === 'InProbationOffice')
         expect(probationOption?.conditional?.html).toContain('Derby: Derwent Centre')
@@ -279,6 +293,13 @@ describe('HowSessionTookPlacePresenter', () => {
         })
 
         expect(radios.value).toBe('InSomewhereElse')
+        expect(viewModel.addressInputsArgs.map(({ id, name, value }) => ({ id, name, value }))).toEqual([
+          { id: 'addressLine1', name: 'addressLine1', value: formData.addressLine1 },
+          { id: 'addressLine2', name: 'addressLine2', value: formData.addressLine2 },
+          { id: 'addressTown', name: 'addressTown', value: formData.addressTown },
+          { id: 'addressCounty', name: 'addressCounty', value: formData.addressCounty },
+          { id: 'addressPostcode', name: 'addressPostcode', value: formData.addressPostcode },
+        ])
 
         const addressOption = radios.items.find(item => item.value === 'InSomewhereElse')
         expect(addressOption?.conditional?.html).toContain('123 High Street')
@@ -330,12 +351,12 @@ describe('HowSessionTookPlacePresenter', () => {
         const errors = {
           list: [
             {
-              href: '#probationOfficeList',
+              href: '#probationOffice',
               text: 'Select a probation office',
             },
           ],
           messages: {
-            probationOfficeList: {
+            probationOffice: {
               text: 'Select a probation office',
             },
           },
@@ -349,7 +370,7 @@ describe('HowSessionTookPlacePresenter', () => {
         )
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
-          probationOfficeSelect: '<select id="probationOfficeList"><span>Select a probation office</span></select>',
+          probationOfficeSelect: '<select id="probationOffice"><span>Select a probation office</span></select>',
           addressInputs: '',
           phoneReasonInput: '',
           videoReasonInput: '',
@@ -805,7 +826,7 @@ describe('HowSessionTookPlacePresenter', () => {
       )
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
-        probationOfficeSelect: '<select id="probationOfficeList"><option>Derby: Derwent Centre</option></select>',
+        probationOfficeSelect: '<select id="probationOffice"><option>Derby: Derwent Centre</option></select>',
         addressInputs: '<input id="addressLine1">',
         phoneReasonInput: '',
         videoReasonInput: '',
@@ -858,7 +879,7 @@ describe('HowSessionTookPlacePresenter', () => {
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect:
-          '<select id="probationOfficeList"><option>Derby: Derwent Centre</option><option>Select probation office</option></select>',
+          '<select id="probationOffice"><option>Derby: Derwent Centre</option><option>Select probation office</option></select>',
         addressInputs: '',
         phoneReasonInput: '',
         videoReasonInput: '',

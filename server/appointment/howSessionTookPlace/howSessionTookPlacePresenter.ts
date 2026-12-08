@@ -153,12 +153,12 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
 
   private buildProbationOfficeSelect(content: HowSessionTookPlaceContent): GovukFrontendSelect {
     return {
-      id: 'probationOfficeList',
-      name: 'probationOfficeList',
+      id: 'probationOffice',
+      name: 'probationOffice',
       label: { text: content.radioItems.probation.label },
       items: buildProbationOfficesSelectItems(this.probationOffices, this.formData, content),
       value: this.formData?.probationOffice,
-      errorMessage: this.validationErrors?.messages?.probationOfficeList,
+      errorMessage: this.validationErrors?.messages?.probationOffice,
     }
   }
 
