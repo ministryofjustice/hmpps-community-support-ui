@@ -1619,6 +1619,13 @@
         "backLinkHref": "/ics-feedback/{{ id }}/identified-additional-needs"
       },
       "session": {
+        "layout": {
+          "sideNavigationLabel": "Session information side navigation",
+          "sessionDetailsSideTabText": "Session details",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
+          "feedbackSideTabText": "Feedback",
+          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
+        },
         "id": {
           "pageTitle": "View session feedback",
           "pageHeader": "View session feedback",
