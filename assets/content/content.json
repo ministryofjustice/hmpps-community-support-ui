@@ -1577,7 +1577,7 @@
           "sessionDetailsSideTabText": "Session details",
           "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
           "feedbackSideTabText": "Feedback",
-          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/feedback/{{ sessionId }}"
+          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
         },
         "id": {
           "pageTitle": "View session feedback",

@@ -29,6 +29,30 @@ describe('ViewSessionFeedbackPresenter', () => {
     } as unknown as Response
   })
 
+  describe('sub navigation', () => {
+    it('builds tab links with the case and session ids substituted, session details active', () => {
+      const viewModel = renderViewModel()
+
+      expect(viewModel.subNavigationArgs).toEqual({
+        label: globalContent.icsFeedback.id.session.layout.sideNavigationLabel,
+        items: [
+          {
+            href: `/ics-feedback/${caseRefId}/session/${icsFeedbackSubmissionResponse.id}`,
+            text: 'Session details',
+            active: true,
+          },
+          {
+            href: globalContent.icsFeedback.id.session.layout.feedbackSideTabHref
+              .replace('{{ caseId }}', caseRefId)
+              .replace('{{ sessionId }}', icsFeedbackSubmissionResponse.id),
+            text: 'Feedback',
+            active: false,
+          },
+        ],
+      })
+    })
+  })
+
   describe('renderPage', () => {
     it('should render the view session feedback template', () => {
       const presenter = new ViewSessionFeedbackPresenter(icsFeedbackSubmissionResponse, caseRefId)
