@@ -33,17 +33,19 @@ test.describe('Session Details Page', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
     await communitySupport.stubGetICS(pastMeeting.caseRefId, pastMeeting.data)
+    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(pastMeeting.caseRefId, pastMeeting.data)
     await communitySupport.stubGetIcsFeedbackSessionDetails(pastMeeting.caseRefId, pastMeeting.data)
     await communitySupport.stubGetIcsFeedbackPage(pastMeeting.caseRefId, 'session-feedback', {
       referralFirstName: pastMeeting.data.referralFirstName,
     })
-    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(pastMeeting.caseRefId, pastMeeting.data)
     await communitySupport.stubGetProbationOffices(probationOfficesData)
 
     await page.goto('/')
     await login(page)
 
     await seedSessionFeedbackSession(page, {
+      caseReferenceId: pastMeeting.caseRefId,
+      appointmentId: pastMeeting.data.appointmentIcsId,
       record: {
         didSessionHappen: true,
       },
