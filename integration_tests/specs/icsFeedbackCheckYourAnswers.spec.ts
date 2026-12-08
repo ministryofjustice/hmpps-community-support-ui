@@ -169,10 +169,7 @@ test.describe('Ics Feedback CYA Page', () => {
       referralFirstName: mockAppointmentIcsResponse.referralFirstName,
       appointmentIcsId: mockAppointmentIcsResponse.appointmentIcsId,
     })
-    await communitySupport.stubGetIcsFeedbackPage(caseRefId, 'did-session-take-place', {
-      appointmentType: mockAppointmentIcsResponse.appointmentType,
-      sessionMethod: mockAppointmentIcsResponse.sessionMethod,
-    })
+    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(caseRefId, mockAppointmentIcsResponse)
     await page.goto('/')
     await login(page)
   })
