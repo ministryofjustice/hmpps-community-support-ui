@@ -1545,10 +1545,21 @@ describe('AppointmentController', () => {
         sessionMethod: mockIcsAppointment.sessionMethod,
         appointmentType: mockIcsAppointment.appointmentType,
       })
+      ;(appointmentService.getIcsFeedbackSessionDetails as jest.Mock).mockResolvedValue({
+        date: mockIcsAppointment.appointmentDate,
+        time: mockIcsAppointment.appointmentTime,
+        referralFirstName: mockIcsAppointment.referralFirstName,
+      })
 
       icsFeedbackReq = {
         params: { caseRefId: 'ics-123' },
-        session: {},
+        session: {
+          icsFeedbackSubmission: {
+            caseReferenceId: 'ics-123',
+            appointmentId: 'ics-1',
+            record: { didSessionHappen: true },
+          },
+        },
         method: 'GET',
         body: {},
         flash: jest.fn(),
@@ -1561,18 +1572,35 @@ describe('AppointmentController', () => {
       } as unknown as Response
     })
 
-    it('renders the ics-feedback page on GET with empty form data when no session data', async () => {
+    it('loads the selected appointment method with no saved method answer', async () => {
       await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
+      expect(appointmentService.getIcsFeedbackDidSessionTakePlace).toHaveBeenCalledWith('ics-123', 'ics-1', 'user1')
       expect(IcsFeedbackHowSessionTookPlacePresenter).toHaveBeenCalledWith(
         'ics-123',
         mockIcsAppointment.sessionMethod,
         mockIcsAppointment.appointmentType,
         {},
         undefined,
-        undefined,
+        'ics-1',
       )
       expect(IcsFeedbackHowSessionTookPlacePresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackRes)
+    })
+
+    it('loads session details for the same selected appointment', async () => {
+      icsFeedbackRes.locals.errors = { list: [], messages: {} }
+      await appointmentController.sessionDetails(icsFeedbackReq, icsFeedbackRes)
+
+      expect(appointmentService.getIcsFeedbackSessionDetails).toHaveBeenCalledWith('ics-123', 'ics-1', 'user1')
+    })
+
+    it('returns to progress without requesting context when no appointment is selected', async () => {
+      delete icsFeedbackReq.session.icsFeedbackSubmission
+
+      await appointmentController.didSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
+
+      expect(appointmentService.getIcsFeedbackDidSessionTakePlace).not.toHaveBeenCalled()
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/progress/ics-123')
     })
 
     it('renders the ics-feedback page on GET with form data loaded from session (PHONE)', async () => {
@@ -1719,7 +1747,7 @@ describe('AppointmentController', () => {
 
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/did-session-take-place')
       expect(icsFeedbackReq.session.pending).toEqual(expect.objectContaining({ didSessionTakePlaceAsPlanned: 'no' }))
-      expect(icsFeedbackReq.session.icsFeedbackSubmission).toBeUndefined()
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
     })
 
     it('restores form data from session on GET after failed POST', async () => {
@@ -1737,12 +1765,12 @@ describe('AppointmentController', () => {
         mockIcsAppointment.appointmentType,
         { didSessionTakePlaceAsPlanned: 'no', howSessionTookPlace: 'PHONE', phoneCallReason: '' },
         undefined,
-        undefined,
+        'ics-1',
       )
       expect(icsFeedbackReq.session.pending).toBeUndefined()
     })
 
-    it('saves howSessionTookPlace to session and redirects on valid POST with phoneCall yes (no prior session)', async () => {
+    it('saves the selected appointment method on valid POST with no prior method answer', async () => {
       icsFeedbackReq.method = 'POST'
       icsFeedbackReq.body = { didSessionTakePlaceAsPlanned: 'yes' }
       icsFeedbackReq.session.icsFeedbackSubmission = {
@@ -1756,6 +1784,7 @@ describe('AppointmentController', () => {
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
+      expect(appointmentService.getIcsFeedbackDidSessionTakePlace).toHaveBeenCalledWith('ics-123', 'ics-1', 'user1')
       expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({
         type: 'PHONE' as const,
       })
@@ -2121,12 +2150,8 @@ describe('AppointmentController', () => {
       expect(IcsFeedbackCheckYourAnswersPresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackCheckRes)
     })
 
-    it('redirects to appointments with a feedback confirmation after submitting feedback', async () => {
+    it('submits feedback for the selected ICS appointment and redirects to appointments', async () => {
       jest.spyOn(appointmentService, 'submitIcsFeedback').mockResolvedValue(undefined)
-      jest.spyOn(appointmentService, 'getIcsFeedbackCheckAnswers').mockResolvedValue({
-        referralFirstName: mockAppointmentIcsResponse.referralFirstName,
-        appointmentIcsId: mockAppointmentIcsResponse.appointmentIcsId,
-      })
       const username = 'user1'
       const mockSubmission = {
         record: {
@@ -2144,7 +2169,7 @@ describe('AppointmentController', () => {
 
       expect(appointmentService.submitIcsFeedback).toHaveBeenCalledWith(
         caseRefId,
-        mockAppointmentIcsResponse.appointmentIcsId,
+        mockSubmission.appointmentId,
         mockSubmission,
         username,
       )
@@ -2162,13 +2187,9 @@ describe('AppointmentController', () => {
     ])(
       'returns to appointments only for the matching retrospective booking (%s, %s)',
       async (caseReference, appointmentIcsId, matchesBooking) => {
-        jest.spyOn(appointmentService, 'getIcsFeedbackCheckAnswers').mockResolvedValue({
-          referralFirstName: 'John',
-          appointmentIcsId: mockIcsId,
-        })
         icsFeedbackCheckReq.session.icsFeedbackSubmission = {
           caseReferenceId: caseRefId,
-          appointmentId: 'ics-1',
+          appointmentId: mockIcsId,
           record: { didSessionHappen: true },
         }
         icsFeedbackCheckReq.session.retrospectiveBooking = { caseReference, appointmentIcsId }
@@ -2201,10 +2222,6 @@ describe('AppointmentController', () => {
 
     it('retains the retrospective booking and feedback for retry when submission fails', async () => {
       const feedbackError = new Error('Feedback submission failed')
-      jest.spyOn(appointmentService, 'getIcsFeedbackCheckAnswers').mockResolvedValue({
-        referralFirstName: 'John',
-        appointmentIcsId: mockIcsId,
-      })
       jest.spyOn(appointmentService, 'submitIcsFeedback').mockRejectedValue(feedbackError)
       const booking = { caseReference: caseRefId, appointmentIcsId: mockIcsId }
       const feedback = { caseReferenceId: caseRefId, appointmentId: 'ics-1', record: { didSessionHappen: true } }
@@ -2220,6 +2237,14 @@ describe('AppointmentController', () => {
       expect(icsFeedbackCheckReq.session.createdAppointmentMessage).toBeUndefined()
       expect(icsFeedbackCheckRes.redirect).not.toHaveBeenCalled()
       expect(appointmentService.submitAppointment).not.toHaveBeenCalled()
+    })
+
+    it('returns to progress without submitting when the session has no selected appointment', async () => {
+      await appointmentController.submitFeedback(icsFeedbackCheckReq, icsFeedbackCheckRes)
+
+      expect(appointmentService.getIcsFeedbackCheckAnswers).not.toHaveBeenCalled()
+      expect(appointmentService.submitIcsFeedback).not.toHaveBeenCalled()
+      expect(icsFeedbackCheckRes.redirect).toHaveBeenCalledWith(`/progress/${caseRefId}`)
     })
   })
 })

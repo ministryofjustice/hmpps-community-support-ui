@@ -1,6 +1,6 @@
-import { globalContent } from '../../../assets/content/GlobalContent'
+import { globalContent } from '../../../../assets/content/GlobalContent'
 import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
-import { ErrorMiddlewareErrors } from '../../@types/express'
+import { ErrorMiddlewareErrors } from '../../../@types/express'
 
 describe('NotesCaseNoteDetailsPresenter', () => {
   const caseReference = 'AB1234CD'

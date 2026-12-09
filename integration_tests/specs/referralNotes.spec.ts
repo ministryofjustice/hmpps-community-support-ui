@@ -1,18 +1,45 @@
-import { expect, test } from '@playwright/test'
-import type { CaseNoteBffResponseDto } from '@community-support-api'
+import { expect, Page, test } from '@playwright/test'
+import { CaseNoteBffResponseDto } from '@community-support-api'
 import { login, loginDeliusUser, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
-import ReferralNotesPage from '../pages/referralNotesPage'
-import ReferralNoteTypePage from '../pages/referralNoteTypePage'
-import ReferralPathwaysPage from '../pages/referralPathwaysPage'
+import NotesListPage from '../pages/NotesListPage'
+import NotesTypePage from '../pages/NotesTypePage'
+import NotesPathwaysPage from '../pages/NotesPathwaysPage'
 import { referralInformationInCommunity } from '../mockData/referralInformationData'
-import ReferralCaseNoteDetailsPage from '../pages/referralCaseNoteDetailsPage'
-import ReferralCheckYourAnswersPage from '../pages/referralCheckYourAnswersPage'
-import DetailsOfNonContactActivityPage from '../pages/DetailsOfNonContactActivityPage'
+import NotesCaseNoteDetailsPage from '../pages/NotesCaseNoteDetailsPage'
+import NotesCheckYourAnswersPage from '../pages/NotesCheckYourAnswersPage'
+import NotesNonContactActivityDetailsPage from '../pages/NotesNonContactActivityDetailsPage'
+
+const caseReference = 'AB1234CD'
+
+const setupAddNote = async (page: Page): Promise<void> => {
+  await communitySupport.stubGetReferralNotes(
+    {
+      fullName: 'John Smith',
+      notesAndNonContactSessions: { content: [], page: 0, size: 25, totalElements: 0, totalPages: 0 },
+    },
+    caseReference,
+  )
+  await communitySupport.stubGetReferralInformation(200, caseReference, referralInformationInCommunity)
+  await communitySupport.stubGetReferralPathways(
+    {
+      pathways: [
+        { id: '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11', title: 'Accommodation' },
+        { id: '2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22', title: 'Employment' },
+      ],
+    },
+    caseReference,
+  )
+  await page.goto(NotesListPage.url(caseReference))
+
+  await test.step('Start creating Note', async () => {
+    const notesPage = new NotesListPage(page)
+    await notesPage.verifyOnPage()
+    await notesPage.addNoteButton.click()
+  })
+}
 
 test.describe('Referral Notes Journey', () => {
-  const caseReference = 'AB1234CD'
-
   test.beforeEach(async ({ page }) => {
     await resetStubs()
     await page.goto('/')
@@ -24,7 +51,7 @@ test.describe('Referral Notes Journey', () => {
   const caseNote: CaseNoteBffResponseDto = {
     pageTitle: 'View case note',
     heading: 'Case note details',
-    backLink: { href: ReferralNotesPage.url(caseReference), text: 'Back to notes' },
+    backLink: { href: NotesListPage.url(caseReference), text: 'Back to notes' },
     summaryList: {
       rows: [
         { key: { text: 'Note type' }, value: { text: 'Case note' } },
@@ -83,13 +110,13 @@ test.describe('Referral Notes Journey', () => {
     )
     await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId)
     await communitySupport.stubGetCaseNote(activityNote, caseReference, activityNoteId)
-    await page.goto(ReferralNotesPage.url(caseReference))
+    await page.goto(NotesListPage.url(caseReference))
 
-    const notesPage = new ReferralNotesPage(page)
+    const notesPage = new NotesListPage(page)
     const rows = notesPage.notesTable.locator('tbody tr')
     await expect(rows.nth(0).getByRole('link', { name: 'View details' })).toHaveAttribute(
       'href',
-      `${ReferralNotesPage.url(caseReference)}/${caseNoteId}`,
+      `${NotesListPage.url(caseReference)}/${caseNoteId}`,
     )
     await rows.nth(0).getByRole('link', { name: 'View details' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseNote.heading)
@@ -105,13 +132,13 @@ test.describe('Referral Notes Journey', () => {
 
     await rows.nth(0).getByText('Housing update', { exact: true }).click()
     await rows.nth(0).getByRole('link', { name: 'Read full note' }).click()
-    await expect(page).toHaveURL(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+    await expect(page).toHaveURL(`${NotesListPage.url(caseReference)}/${caseNoteId}`)
     await expect(page.locator('.govuk-summary-list')).toContainText('including the complete note.')
     await page.getByRole('link', { name: 'Back to notes' }).click()
 
     await expect(rows.nth(1).getByRole('link', { name: 'Read full note' })).toHaveCount(0)
     await rows.nth(1).getByRole('link', { name: 'View details' }).click()
-    await expect(page).toHaveURL(`${ReferralNotesPage.url(caseReference)}/${activityNoteId}`)
+    await expect(page).toHaveURL(`${NotesListPage.url(caseReference)}/${activityNoteId}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(activityNote.heading)
     await expect(page.locator('.govuk-summary-list__value')).toHaveText([
       'Non-contact activity note',
@@ -124,7 +151,7 @@ test.describe('Referral Notes Journey', () => {
   test('opens a note directly without starting the note-creation journey', async ({ page }) => {
     await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId)
 
-    const response = await page.goto(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+    const response = await page.goto(`${NotesListPage.url(caseReference)}/${caseNoteId}`)
 
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseNote.heading)
@@ -135,48 +162,27 @@ test.describe('Referral Notes Journey', () => {
     test(`uses standard error handling when the note endpoint returns ${httpStatus}`, async ({ page }) => {
       await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId, httpStatus)
 
-      const response = await page.goto(`${ReferralNotesPage.url(caseReference)}/${caseNoteId}`)
+      const response = await page.goto(`${NotesListPage.url(caseReference)}/${caseNoteId}`)
 
       expect(response?.status()).toBe(httpStatus)
       await expect(page.locator('.govuk-summary-list')).toHaveCount(0)
     })
   }
 
-  test('creates a case note through the notes, note type, pathway and details pages', async ({ page }) => {
-    await communitySupport.stubGetReferralNotes(
-      {
-        fullName: 'John Smith',
-        notesAndNonContactSessions: { content: [], page: 0, size: 25, totalElements: 0, totalPages: 0 },
-      },
-      caseReference,
-    )
-    await communitySupport.stubGetReferralInformation(200, caseReference, referralInformationInCommunity)
-    await communitySupport.stubGetReferralPathways(
-      {
-        pathways: [
-          { id: '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11', title: 'Accommodation' },
-          { id: '2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22', title: 'Employment' },
-        ],
-      },
-      caseReference,
-    )
-    await page.goto(ReferralNotesPage.url(caseReference))
-
-    await test.step('Start creating Note', async () => {
-      const notesPage = new ReferralNotesPage(page)
-      await notesPage.verifyOnPage()
-      await notesPage.addNoteButton.click()
-    })
+  test('creates a case note through the notes, note type, pathway, details and check your answers pages', async ({
+    page,
+  }) => {
+    await setupAddNote(page)
 
     await test.step('Select Case Note', async () => {
-      const noteTypePage = new ReferralNoteTypePage(page)
+      const noteTypePage = new NotesTypePage(page)
       await noteTypePage.verifyOnPage()
       await noteTypePage.selectCaseNote()
       await noteTypePage.continue()
     })
 
     await test.step('Select pathway', async () => {
-      const pathwaysPage = new ReferralPathwaysPage(page)
+      const pathwaysPage = new NotesPathwaysPage(page)
       await pathwaysPage.verifyCaseNoteOnPage()
       await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
       await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
@@ -185,9 +191,9 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Add details', async () => {
-      const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
+      const caseNoteDetailsPage = new NotesCaseNoteDetailsPage(page)
       await caseNoteDetailsPage.verifyOnPage()
-      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', ReferralPathwaysPage.url(caseReference))
+      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', NotesPathwaysPage.url(caseReference))
       await caseNoteDetailsPage.titleInput.fill('Case note title')
       await caseNoteDetailsPage.detailsInput.fill('Case note details')
       await caseNoteDetailsPage.shouldNotify()
@@ -195,14 +201,11 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Check your answers', async () => {
-      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      const checkYourAnswersPage = new NotesCheckYourAnswersPage(page)
       await checkYourAnswersPage.verifyOnPage()
       await expect(checkYourAnswersPage.summaryValue('Pathway')).toHaveText('Accommodation')
       await expect(checkYourAnswersPage.summaryValue('Send an email')).toHaveText('Yes')
-      await expect(checkYourAnswersPage.backLink).toHaveAttribute(
-        'href',
-        ReferralCaseNoteDetailsPage.url(caseReference),
-      )
+      await expect(checkYourAnswersPage.backLink).toHaveAttribute('href', NotesCaseNoteDetailsPage.url(caseReference))
 
       await communitySupport.stubSubmitCaseNote(caseReference, {
         title: 'Case note title',
@@ -214,8 +217,8 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Notes page shows success banner', async () => {
-      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
-      const notesPage = new ReferralNotesPage(page)
+      await expect(page).toHaveURL(NotesListPage.url(caseReference))
+      const notesPage = new NotesListPage(page)
       await expect(notesPage.caseNoteSubmittedBanner).toBeVisible()
     })
   })
@@ -223,40 +226,17 @@ test.describe('Referral Notes Journey', () => {
   test('creates a non-contact activity note through the notes, note type, pathway, details and check your answers pages', async ({
     page,
   }) => {
-    await communitySupport.stubGetReferralNotes(
-      {
-        fullName: 'John Smith',
-        notesAndNonContactSessions: { content: [], page: 0, size: 25, totalElements: 0, totalPages: 0 },
-      },
-      caseReference,
-    )
-    await communitySupport.stubGetReferralInformation(200, caseReference, referralInformationInCommunity)
-    await communitySupport.stubGetReferralPathways(
-      {
-        pathways: [
-          { id: '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11', title: 'Accommodation' },
-          { id: '2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22', title: 'Employment' },
-        ],
-      },
-      caseReference,
-    )
-    await page.goto(ReferralNotesPage.url(caseReference))
-
-    await test.step('Start creating Note', async () => {
-      const notesPage = new ReferralNotesPage(page)
-      await notesPage.verifyOnPage()
-      await notesPage.addNoteButton.click()
-    })
+    await setupAddNote(page)
 
     await test.step('Select non-contact activity', async () => {
-      const noteTypePage = new ReferralNoteTypePage(page)
+      const noteTypePage = new NotesTypePage(page)
       await noteTypePage.verifyOnPage()
       await noteTypePage.selectNonContactActivity()
       await noteTypePage.continue()
     })
 
     await test.step('Select pathway', async () => {
-      const pathwaysPage = new ReferralPathwaysPage(page)
+      const pathwaysPage = new NotesPathwaysPage(page)
       await pathwaysPage.verifyNonContactSessionOnPage()
       await expect(pathwaysPage.pathwayCheckbox('Accommodation')).toBeVisible()
       await expect(pathwaysPage.pathwayCheckbox('Employment')).toBeVisible()
@@ -265,7 +245,7 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Complete activity details', async () => {
-      const pom = new DetailsOfNonContactActivityPage(page)
+      const pom = new NotesNonContactActivityDetailsPage(page)
       await pom.verifyOnPage()
       await pom.clickContinue()
       await expect(pom.getErrorBanner()).toBeVisible()
@@ -284,7 +264,7 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Check your answers', async () => {
-      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      const checkYourAnswersPage = new NotesCheckYourAnswersPage(page)
       await checkYourAnswersPage.verifyOnPage()
       await expect(checkYourAnswersPage.summaryValue('Note type')).toHaveText('Non-contact activity note')
       await expect(checkYourAnswersPage.summaryValue('Pathway')).toHaveText('Employment')
@@ -296,7 +276,7 @@ test.describe('Referral Notes Journey', () => {
       )
       await expect(checkYourAnswersPage.backLink).toHaveAttribute(
         'href',
-        DetailsOfNonContactActivityPage.url(caseReference),
+        NotesNonContactActivityDetailsPage.url(caseReference),
       )
 
       await communitySupport.stubSubmitNonContactSession(caseReference, {
@@ -311,16 +291,14 @@ test.describe('Referral Notes Journey', () => {
     })
 
     await test.step('Notes page shows non-contact success banner', async () => {
-      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
-      const notesPage = new ReferralNotesPage(page)
+      await expect(page).toHaveURL(NotesListPage.url(caseReference))
+      const notesPage = new NotesListPage(page)
       await expect(notesPage.caseNoteSubmittedBanner).toContainText('You added a non-contact activity note')
     })
   })
 })
 
-test.describe('Referral Notes Page as Probation Practitioner', () => {
-  const caseReference = 'AB1234CD'
-
+test.describe('Referral Notes Pages as Probation Practitioner', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
     await page.goto('/')
@@ -328,35 +306,12 @@ test.describe('Referral Notes Page as Probation Practitioner', () => {
   })
 
   test('creates a case note as a probation practitioner through the notes and details pages', async ({ page }) => {
-    await communitySupport.stubGetReferralNotes(
-      {
-        fullName: 'John Smith',
-        notesAndNonContactSessions: { content: [], page: 0, size: 25, totalElements: 0, totalPages: 0 },
-      },
-      caseReference,
-    )
-    await communitySupport.stubGetReferralInformation(200, caseReference, referralInformationInCommunity)
-    await communitySupport.stubGetReferralPathways(
-      {
-        pathways: [
-          { id: '8f0d6a2e-1b7c-4c4e-9a53-3c1f2b9e0a11', title: 'Accommodation' },
-          { id: '2c9e4b7a-5d3f-4e8a-8b21-7a6f0c1d2e22', title: 'Employment' },
-        ],
-      },
-      caseReference,
-    )
-    await page.goto(ReferralNotesPage.url(caseReference))
-
-    await test.step('Start creating Note', async () => {
-      const notesPage = new ReferralNotesPage(page)
-      await notesPage.verifyOnPage()
-      await notesPage.addNoteButton.click()
-    })
+    await setupAddNote(page)
 
     await test.step('Add details', async () => {
-      const caseNoteDetailsPage = new ReferralCaseNoteDetailsPage(page)
+      const caseNoteDetailsPage = new NotesCaseNoteDetailsPage(page)
       await caseNoteDetailsPage.verifyOnPage(true)
-      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', ReferralNotesPage.url(caseReference))
+      await expect(caseNoteDetailsPage.backLink).toHaveAttribute('href', NotesListPage.url(caseReference))
 
       await caseNoteDetailsPage.titleInput.fill('Case note title')
       await caseNoteDetailsPage.detailsInput.fill('Case note details')
@@ -364,12 +319,9 @@ test.describe('Referral Notes Page as Probation Practitioner', () => {
     })
 
     await test.step('Check your answers', async () => {
-      const checkYourAnswersPage = new ReferralCheckYourAnswersPage(page)
+      const checkYourAnswersPage = new NotesCheckYourAnswersPage(page)
       await checkYourAnswersPage.verifyOnPage()
-      await expect(checkYourAnswersPage.backLink).toHaveAttribute(
-        'href',
-        ReferralCaseNoteDetailsPage.url(caseReference),
-      )
+      await expect(checkYourAnswersPage.backLink).toHaveAttribute('href', NotesCaseNoteDetailsPage.url(caseReference))
 
       await communitySupport.stubSubmitCaseNote(caseReference, {
         title: 'Case note title',
@@ -381,8 +333,8 @@ test.describe('Referral Notes Page as Probation Practitioner', () => {
     })
 
     await test.step('Notes page shows success banner', async () => {
-      await expect(page).toHaveURL(ReferralNotesPage.url(caseReference))
-      const notesPage = new ReferralNotesPage(page)
+      await expect(page).toHaveURL(NotesListPage.url(caseReference))
+      const notesPage = new NotesListPage(page)
       await expect(notesPage.caseNoteSubmittedBanner).toBeVisible()
     })
   })

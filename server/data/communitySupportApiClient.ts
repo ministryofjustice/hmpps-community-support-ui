@@ -182,9 +182,21 @@ export default class CommunitySupportApiClient extends RestClient {
 
   getIcsFeedbackDidSessionTakePlace(
     caseRefId: string,
+    icsId: string,
     username: string,
   ): Promise<IcsFeedbackDidSessionTakePlaceBffDto> {
-    return this.get({ path: `/bff/ics-feedback/${caseRefId}/did-session-take-place` }, asSystem(username))
+    return this.post(
+      { path: `/bff/ics-feedback/${caseRefId}/did-session-take-place`, data: { icsId } },
+      asSystem(username),
+    )
+  }
+
+  getIcsFeedbackSessionDetails(
+    caseRefId: string,
+    icsId: string,
+    username: string,
+  ): Promise<IcsFeedbackSessionDetailsBffDto> {
+    return this.post({ path: `/bff/ics-feedback/${caseRefId}/session-details`, data: { icsId } }, asSystem(username))
   }
 
   getIcsFeedbackCheckAnswers(caseRefId: string, username: string): Promise<IcsFeedbackCheckAnswersBffDto> {
@@ -196,10 +208,6 @@ export default class CommunitySupportApiClient extends RestClient {
       { path: `/bff/ics-feedback/${caseRefId}/ics/${encodeURIComponent(icsId)}/attendance` },
       asSystem(username),
     )
-  }
-
-  getIcsFeedbackSessionDetails(caseRefId: string, username: string): Promise<IcsFeedbackSessionDetailsBffDto> {
-    return this.get({ path: `/bff/ics-feedback/${caseRefId}/session-details` }, asSystem(username))
   }
 
   getIcsViewOrChange(caseRefId: string, username: string): Promise<IcsViewOrChangeBffDto> {

@@ -3,17 +3,17 @@ import createError from 'http-errors'
 import ReferralService from '../../services/referralService'
 import NotesListPresenter from './notesListPresenter'
 import SummaryListPagePresenter from '../../presenter/summaryListPagePresenter'
-import NotesTypePresenter from './notesTypePresenter'
+import NotesTypePresenter from './type/notesTypePresenter'
 import { NoteData } from '../../@types/express'
 import { validateRequestBodyAgainstSchema } from '../../validation/validationUtils'
 import { NotesTypeSchema } from '../../validation/NotesTypeFormData'
-import NotesPathwaysPresenter from './notesPathwaysPresenter'
+import NotesPathwaysPresenter from './pathways/notesPathwaysPresenter'
 import { buildNotesPathwaysSchema, NO_PATHWAY_VALUE } from '../../validation/NotesPathwaysFormData'
-import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
+import NotesCaseNoteDetailsPresenter from './caseNoteDetails/notesCaseNoteDetailsPresenter'
 import CaseNoteDetailsFormData, { CaseNoteDetailsSchemaBuilder } from '../../validation/CaseNoteDetailsFormData'
-import NonContactSessionPresenter from './nonContactSessionPresenter'
+import NotesNonContactSessionPresenter from './nonContactSessionDetails/notesNonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
-import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
+import NotesCheckYourAnswersPresenter from './checkYourAnswers/notesCheckYourAnswersPresenter'
 import {
   CaseNoteSubmissionSchema,
   DeliusNoteSubmissionSchema,
@@ -110,8 +110,10 @@ export default class NotesController {
     const validationErrors = res.locals.errors
     if (authSource === 'delius') {
       req.session.note = {
+        ...req.session.note,
         noteType: 'CASE_NOTE',
         pathways: [],
+        shouldNotify: undefined,
       }
     }
     if (!req.session?.note) {
@@ -169,7 +171,7 @@ export default class NotesController {
     if (!note) {
       return res.redirect(`/referral/${caseReference}/notes/type`)
     }
-    const presenter = new NonContactSessionPresenter(
+    const presenter = new NotesNonContactSessionPresenter(
       caseReference,
       nonContactSessionDetailsRawFormData(note, req),
       res.locals.errors,

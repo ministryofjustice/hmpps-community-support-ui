@@ -5,7 +5,7 @@ import {
   GovukFrontendInput,
   GovukFrontendRadios,
 } from '@govuk-frontend'
-import { GlobalContent } from '../../../assets/content/GlobalContent'
+import { GlobalContent } from '../../../../assets/content/GlobalContent'
 
 export type NotesCaseNoteDetailsViewModel = {
   pageHeader: string
