@@ -1354,7 +1354,7 @@ class AppointmentController {
 
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const { sessionDetails, appointmentId } = req.session.icsFeedbackSubmission
+    const { sessionDetails, appointmentId, record } = req.session.icsFeedbackSubmission
     const appointmentData = await this.appointmentService.getIcsFeedbackSessionDetails(
       caseRefId,
       appointmentId,
@@ -1376,6 +1376,7 @@ class AppointmentController {
         appointmentTime: appointmentData.time,
       },
       sessionDetails,
+      record.didSessionHappen,
       validationErrors,
     )
     presenter.renderPage(res)

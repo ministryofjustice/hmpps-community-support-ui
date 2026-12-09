@@ -1873,7 +1873,8 @@
           }
         },
         "submitButtonText": "Continue",
-        "backLinkHref": "/ics-feedback/{{ id }}/did-session-take-place"
+        "backLinkDidSessionTakePlaceHref": "/ics-feedback/{{ id }}/did-session-take-place",
+        "backLinkHowSessionTookPlaceHref": "/ics-feedback/{{ id }}/how-session-took-place"
       },
       "whyDidTheSessionNotHappen": {
         "whyDidSessionNotHappenRadio": {
