@@ -10,7 +10,6 @@ const whyIsThisSessionNotInPersonStringSchema = z
   .string()
   .trim()
   .nonempty({ error: 'Enter the reason the session is not in person' })
-  .max(100, { error: 'Why is this session not in person must be 100 characters or less' })
   .regex(validCharRegex, {
     error:
       'Why is this session not in person must only include letters a to z, numbers 0 to 9, spaces, commas, hyphens or apostrophes',
@@ -33,23 +32,11 @@ const inProbationOfficeSchema = z.object({
 
 const inSomewhereElseSchema = z.object({
   sessionTakePlace: z.literal('InSomewhereElse'),
-  addressLine1: z
-    .string()
-    .nonempty({ error: 'Enter address line 1' })
-    .max(100, { error: 'Address line 1 must be 100 characters or less' })
-    .regex(validCharRegex, {
-      error: 'Address line 1 must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
-    }),
-  addressLine2: z.string().max(100, { error: 'Address line 2 must be 100 characters or less' }).regex(validCharRegex, {
-    error: 'Address line 2 must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
+  addressLine1: z.string().nonempty({ error: 'Enter address line 1' }),
+  addressLine2: z.string(),
+  addressTown: z.string().nonempty({ error: 'Enter a town or city' }).regex(validCharRegex, {
+    error: 'Town or city must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
   }),
-  addressTown: z
-    .string()
-    .nonempty({ error: 'Enter a town or city' })
-    .max(100, { error: 'Town or city must be 100 characters or less' })
-    .regex(validCharRegex, {
-      error: 'Town or city must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
-    }),
   addressCounty: z.string().max(100, { error: 'County must be 100 characters or less' }).regex(validCharRegex, {
     error: 'County must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
   }),
