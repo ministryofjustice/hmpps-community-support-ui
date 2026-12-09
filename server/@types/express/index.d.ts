@@ -31,10 +31,6 @@ export interface IcsFeedbackHowSessionTookPlaceSession {
   howSessionTookPlace?: HowSessionTookPlace
 }
 
-export interface HowSessionTookPlaceSession {
-  howSessionTookPlace?: HowSessionTookPlace
-}
-
 export interface ActionPlanSessionDeliveryData {
   caseReference: string
   sessionDeliveryDetails?: ActionPlanSessionDeliveryDetailsRequest

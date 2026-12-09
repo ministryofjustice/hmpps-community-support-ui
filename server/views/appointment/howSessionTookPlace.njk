@@ -11,9 +11,6 @@
 {% block contentBody %}
 <h1 class="govuk-heading-l" data-testid="page-heading">{{ content.pageHeader }}</h1>
 
-  {% if content.notificationBanner %}
-    {{ govukNotificationBanner(content.notificationBanner) }}
-  {% endif %}
 
   <form method="post" action="{{ content.submitHref }}">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">

@@ -17,11 +17,6 @@ import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
 import { appointmentTypeRules, AppointmentTypeRules, SessionAppointmentType } from '../appointmentTypeRules'
 
-export interface ValidationError {
-  key: string
-  message: string
-}
-
 const buildProbationOfficesSelectItems = (
   probationOffices: ProbationOffice[],
   formData: HowSessionTookPlaceFormData | undefined,
