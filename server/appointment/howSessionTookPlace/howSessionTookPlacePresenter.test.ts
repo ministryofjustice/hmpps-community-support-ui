@@ -4,7 +4,6 @@ import { Response } from 'express'
 import { ProbationOffice } from '@community-support-api'
 import { globalContent } from '../../../assets/content/GlobalContent'
 import type { HowSessionTookPlaceFormData } from './howSessionTookPlaceViewModel'
-import ReferralInformationFactory from '../../testutils/factories/ReferralInformation'
 import HowSessionTookPlacePresenter from './howSessionTookPlacePresenter'
 
 jest.useFakeTimers().setSystemTime(new Date('2026-06-18'))
@@ -39,7 +38,6 @@ describe('HowSessionTookPlacePresenter', () => {
   const content = globalContent.icsFeedback.id.howSessionTookPlace
 
   const caseReference = 'AB1234CD'
-  const referralInformation = ReferralInformationFactory.build({ personIdentifier: 'A123456' })
   let res: Response
 
   beforeEach(() => {
@@ -179,11 +177,7 @@ describe('HowSessionTookPlacePresenter', () => {
           sessionTakePlace: 'ByPhone',
           ByPhone: 'Not available to meet in person',
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -207,11 +201,7 @@ describe('HowSessionTookPlacePresenter', () => {
           sessionTakePlace: 'ByVideo',
           ByVideo: 'Preferred contact method',
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -234,11 +224,7 @@ describe('HowSessionTookPlacePresenter', () => {
           sessionTakePlace: 'InProbationOffice',
           probationOffice: 'Derby: Derwent Centre',
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect:
@@ -270,11 +256,7 @@ describe('HowSessionTookPlacePresenter', () => {
           addressCounty: 'Derbyshire',
           addressPostcode: 'DE1 2EQ',
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -318,12 +300,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -352,12 +329,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '<select id="probationOffice"><span>Select a probation office</span></select>',
@@ -390,12 +362,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -428,12 +395,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -466,12 +428,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -504,12 +461,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -540,12 +492,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -576,12 +523,7 @@ describe('HowSessionTookPlacePresenter', () => {
             },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -613,12 +555,7 @@ describe('HowSessionTookPlacePresenter', () => {
             addressPostcode: { text: 'Enter a postcode' },
           },
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-          errors,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData, errors)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -730,11 +667,7 @@ describe('HowSessionTookPlacePresenter', () => {
           sessionTakePlace: 'InProbationOffice',
           probationOffice: 'Derbyshire: Buxton Probation Office',
         }
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          formData,
-        )
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, formData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect:
