@@ -169,6 +169,7 @@ test.describe('Ics Feedback CYA Page', () => {
       referralFirstName: mockAppointmentIcsResponse.referralFirstName,
       appointmentIcsId: mockAppointmentIcsResponse.appointmentIcsId,
     })
+    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(caseRefId, mockAppointmentIcsResponse)
     await page.goto('/')
     await login(page)
   })
@@ -280,13 +281,11 @@ test.describe('Ics Feedback CYA Page', () => {
     )
   })
 
-  test('when the session happened and person was late, show why they were late label', async ({ page }) => {
+  test('when the session happened and person was late, show reason they were late label', async ({ page }) => {
     await seedSessionWithIcsFeedback(page, icsFeedbackSubmissionWithLateReason)
     await page.goto(`ics-feedback/${caseRefId}/check-answers`)
     await IcsFeedbackCheckYourAnswersPage.verifyOnPage(page)
-    await expect(
-      page.locator('dt', { hasText: `Why ${mockAppointmentIcsResponse.referralFirstName} was late` }),
-    ).toBeVisible()
+    await expect(page.locator('dt', { hasText: 'Reason they were late' })).toBeVisible()
   })
 
   test('when the session did not happen due to a service provider issue, display the correct reason', async ({

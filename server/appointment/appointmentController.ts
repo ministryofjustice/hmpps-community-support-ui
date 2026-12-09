@@ -1260,10 +1260,16 @@ class AppointmentController {
     const appointmentData = await this.appointmentService.getIcsFeedbackCheckAnswers(caseRefId, username)
 
     if (icsFeedbackSubmission && caseRefId === icsFeedbackSubmission.caseReferenceId) {
+      const { appointmentType } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+        caseRefId,
+        icsFeedbackSubmission.appointmentId,
+        username,
+      )
       const presenter = new IcsFeedbackCheckYourAnswersPresenter(
         icsFeedbackSubmission,
         caseRefId,
         appointmentData.referralFirstName,
+        appointmentType,
       )
       presenter.renderPage(res)
     } else {
