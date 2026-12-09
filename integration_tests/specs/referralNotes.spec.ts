@@ -83,6 +83,7 @@ test.describe('Referral Notes Journey', () => {
           content: [
             {
               id: caseNoteId,
+              noteType: 'CASE_NOTE',
               createdAt: '4 December 2026',
               createdBy: 'Jane Smith',
               title: 'Housing update',
@@ -91,6 +92,7 @@ test.describe('Referral Notes Journey', () => {
             },
             {
               id: activityNoteId,
+              noteType: 'NON_CONTACT_SESSION',
               createdAt: '3 December 2026',
               createdBy: 'Jane Smith',
               title: 'Contacted housing provider',

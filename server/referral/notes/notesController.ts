@@ -110,8 +110,10 @@ export default class NotesController {
     const validationErrors = res.locals.errors
     if (authSource === 'delius') {
       req.session.note = {
+        ...req.session.note,
         noteType: 'CASE_NOTE',
         pathways: [],
+        shouldNotify: undefined,
       }
     }
     if (!req.session?.note) {
