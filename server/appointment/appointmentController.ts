@@ -749,7 +749,7 @@ class AppointmentController {
       this.referralService.getReferralInformation(caseRefId, username),
     ])
     const submitted = getFlashedFormValues(req)
-    const savedMethod = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
+    const howSessionTookPlaceSession = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
     const savedMethodValues: Partial<Record<SessionMethodRequest['type'], string>> = {
       PHONE: 'ByPhone',
       VIDEO: 'ByVideo',
@@ -757,15 +757,15 @@ class AppointmentController {
       IN_PERSON_OTHER_LOCATION: 'InSomewhereElse',
     }
     const formData = submitted ?? {
-      sessionTakePlace: savedMethod ? savedMethodValues[savedMethod.type] : undefined,
-      ByPhone: savedMethod?.type === 'PHONE' ? (savedMethod.additionalDetails ?? undefined) : undefined,
-      ByVideo: savedMethod?.type === 'VIDEO' ? (savedMethod.additionalDetails ?? undefined) : undefined,
-      probationOffice: savedMethod?.pdu ?? undefined,
-      addressLine1: savedMethod?.addressLine1 ?? undefined,
-      addressLine2: savedMethod?.addressLine2 ?? undefined,
-      addressTown: savedMethod?.townOrCity ?? undefined,
-      addressCounty: savedMethod?.county ?? undefined,
-      addressPostcode: savedMethod?.postcode ?? undefined,
+      sessionTakePlace: howSessionTookPlaceSession ? savedMethodValues[howSessionTookPlaceSession.type] : undefined,
+      ByPhone: howSessionTookPlaceSession?.type === 'PHONE' ? (howSessionTookPlaceSession.additionalDetails ?? undefined) : undefined,
+      ByVideo: howSessionTookPlaceSession?.type === 'VIDEO' ? (howSessionTookPlaceSession.additionalDetails ?? undefined) : undefined,
+      probationOffice: howSessionTookPlaceSession?.pdu ?? undefined,
+      addressLine1: howSessionTookPlaceSession?.addressLine1 ?? undefined,
+      addressLine2: howSessionTookPlaceSession?.addressLine2 ?? undefined,
+      addressTown: howSessionTookPlaceSession?.townOrCity ?? undefined,
+      addressCounty: howSessionTookPlaceSession?.county ?? undefined,
+      addressPostcode: howSessionTookPlaceSession?.postcode ?? undefined,
     }
 
     const validationErrors: ErrorMiddlewareErrors = formatDynamicErrorMessages(
