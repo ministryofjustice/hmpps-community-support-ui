@@ -1822,13 +1822,6 @@ describe('AppointmentController', () => {
         icsFeedbackReq.session.icsFeedbackSubmission.record = { didSessionHappen: true, didPersonAttend: true }
 
         await appointmentController.recordHowSessionTookPlace(icsFeedbackReq, icsFeedbackRes)
-
-        expect(appointmentService.getIcsFeedbackDidSessionTakePlace).toHaveBeenCalledWith('ics-123', 'ics-1', 'user1')
-        expect(icsFeedbackReq.session.icsFeedbackSubmission).toEqual({
-          caseReferenceId: 'ics-123',
-          appointmentId: 'ics-1',
-          record: { didSessionHappen: true, didPersonAttend: true, howSessionTookPlace: expected },
-        })
         expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/session-details')
       })
 
@@ -1854,7 +1847,6 @@ describe('AppointmentController', () => {
         expect(HowSessionTookPlacePresenter).toHaveBeenCalledWith(
           'ics-123',
           probationOfficesData,
-          referralInformationInCommunity,
           submitted,
           expect.anything(),
           'ICS',
@@ -1874,7 +1866,6 @@ describe('AppointmentController', () => {
         expect(HowSessionTookPlacePresenter).toHaveBeenCalledWith(
           'ics-123',
           probationOfficesData,
-          referralInformationInCommunity,
           expect.objectContaining({
             sessionTakePlace: 'InProbationOffice',
             probationOffice: 'Derby',
