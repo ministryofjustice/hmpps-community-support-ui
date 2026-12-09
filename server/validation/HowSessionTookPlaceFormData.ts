@@ -35,7 +35,7 @@ const inSomewhereElseSchema = z.object({
   sessionTakePlace: z.literal('InSomewhereElse'),
   addressLine1: z
     .string()
-    .nonempty({ error: 'Enter an address line 1' })
+    .nonempty({ error: 'Enter address line 1' })
     .max(100, { error: 'Address line 1 must be 100 characters or less' })
     .regex(validCharRegex, {
       error: 'Address line 1 must only include letters a to z, numbers 0 to 9, spaces, hyphens or apostrophes',
