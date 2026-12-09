@@ -14,7 +14,11 @@ const ISSUES_OR_CONCERNS_URL = `/ics-feedback/${CASE_REFERENCE}/issues-or-concer
 const REFERRAL_ID = randomUUID()
 const ICS_ID = randomUUID()
 
-const mockIcsFeedbackSubmission: IcsFeedbackSubmission = { record: { didSessionHappen: true } }
+const mockIcsFeedbackSubmission: IcsFeedbackSubmission & { caseReferenceId: string; appointmentId: string } = {
+  caseReferenceId: CASE_REFERENCE,
+  appointmentId: ICS_ID,
+  record: { didSessionHappen: true },
+}
 const mockAppointment: AppointmentIcsResponse = {
   appointmentIcsId: ICS_ID,
   appointmentId: randomUUID(),

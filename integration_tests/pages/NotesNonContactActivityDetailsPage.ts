@@ -9,7 +9,7 @@ export interface ActivityFormData {
   details: string
 }
 
-export default class DetailsOfNonContactActivityPage extends AbstractPage {
+export default class NotesNonContactActivityDetailsPage extends AbstractPage {
   static url(caseReference: string): string {
     return `/referral/${caseReference}/notes/non-contact-session-details`
   }

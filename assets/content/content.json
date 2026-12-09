@@ -1572,6 +1572,13 @@
         "backLinkHref": "/ics-feedback/{{ id }}/identified-additional-needs"
       },
       "session": {
+        "layout": {
+          "sideNavigationLabel": "Session information side navigation",
+          "sessionDetailsSideTabText": "Session details",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
+          "feedbackSideTabText": "Feedback",
+          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
+        },
         "id": {
           "pageTitle": "View session feedback",
           "pageHeader": "View session feedback",
@@ -1666,7 +1673,7 @@
                 "changeHref": "/ics-feedback/caseRefId/did-attend"
               },
               {
-                "text": "How the session took place",
+                "text": "Did the session take place?",
                 "hint": "How the session took place",
                 "changeHref": "/ics-feedback/caseRefId/did-session-take-place"
               },
@@ -1691,14 +1698,14 @@
                 "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
               },
               {
-                "text": "Reason they did not attend?",
+                "text": "Reason they did not attend",
                 "hint": "details about why they did not attend",
                 "changeHref": "/ics-feedback/caseRefId/how-they-tried-to-contact-the-person"
               }
             ]
           },
           {
-            "summaryTitle": "Session details",
+            "summaryTitle": "{{session}} details",
             "rows": [
               {
                 "text": "Was {{ firstname }} late?",
@@ -1706,7 +1713,7 @@
                 "changeHref": "/ics-feedback/caseRefId/session-details"
               },
               {
-                "text": "Why {{ firstname }} was late",
+                "text": "Reason they were late",
                 "hint": "Why {{ firstname }} was late",
                 "changeHref": "/ics-feedback/caseRefId/session-details"
               },
@@ -1718,7 +1725,7 @@
             ]
           },
           {
-            "summaryTitle": "Session feedback",
+            "summaryTitle": "{{session}} feedback",
             "rows": [
               {
                 "text": "What happened in the session",
@@ -1726,12 +1733,12 @@
                 "changeHref": "/ics-feedback/caseRefId/session-feedback"
               },
               {
-                "text": "What was {{ firstname }}'s engagement like during the session?",
-                "hint": "What was {{ firstname }}'s engagement like during the session?",
+                "text": "How {{ firstname }} behaved",
+                "hint": "How {{ firstname }} behaved during the session",
                 "changeHref": "/ics-feedback/caseRefId/session-feedback"
               },
               {
-                "text": "What strengths did you identify?",
+                "text": "Strengths identified",
                 "hint": "What strengths did you identify?",
                 "changeHref": "/ics-feedback/caseRefId/session-feedback"
               }
@@ -1741,8 +1748,13 @@
             "summaryTitle": "Issues or concerns",
             "rows": [
               {
-                "text": "What issues or concerns did you identify?",
+                "text": "Issues or concerns identified",
                 "hint": "What issues or concerns did you identify?",
+                "changeHref": "/ics-feedback/caseRefId/issues-or-concerns"
+              },
+              {
+                "text": "Do you want us to send an email to the probation practitioner about the issues or concerns?",
+                "hint": "Whether to send an email to the probation practitioner about the issues or concerns",
                 "changeHref": "/ics-feedback/caseRefId/issues-or-concerns"
               }
             ]
@@ -1751,7 +1763,7 @@
             "summaryTitle": "Additional support needs",
             "rows": [
               {
-                "text": "New support needs identified",
+                "text": "Did you identify anything else they need support with?",
                 "hint": "New support needs identified",
                 "changeHref": "/ics-feedback/caseRefId/identified-additional-needs"
               }
@@ -1761,12 +1773,12 @@
             "summaryTitle": "Next steps",
             "rows": [
               {
-                "text": "What do you have planned for the next session?",
+                "text": "Planned for the next session",
                 "hint": "What do you have planned for the next session?",
                 "changeHref": "/ics-feedback/caseRefId/next-steps"
               },
               {
-                "text": "What actions do you and {{ firstname }} have before the next session takes place?",
+                "text": "Actions before next session",
                 "hint": "What actions do you and {{ firstname }} have before the next session takes place?",
                 "changeHref": "/ics-feedback/caseRefId/next-steps"
               }

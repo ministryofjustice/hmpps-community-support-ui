@@ -1,6 +1,6 @@
 import type { ReferenceDataReferralPathwaysDto } from '@community-support-api'
 import NotesPathwaysPresenter from './notesPathwaysPresenter'
-import { ErrorMiddlewareErrors } from '../../@types/express'
+import { ErrorMiddlewareErrors } from '../../../@types/express'
 
 describe('NotesPathwaysPresenter', () => {
   const caseReference = 'AB1234CD'

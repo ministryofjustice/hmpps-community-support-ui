@@ -7,19 +7,19 @@ import type {
 import ReferralService from '../../services/referralService'
 import NotesController from './notesController'
 import NotesListPresenter from './notesListPresenter'
-import NotesTypePresenter from './notesTypePresenter'
-import NotesPathwaysPresenter from './notesPathwaysPresenter'
+import NotesTypePresenter from './type/notesTypePresenter'
+import NotesPathwaysPresenter from './pathways/notesPathwaysPresenter'
 import type { ErrorMiddlewareErrors } from '../../@types/express'
-import NotesCaseNoteDetailsPresenter from './notesCaseNoteDetailsPresenter'
-import NotesCheckYourAnswersPresenter from './notesCheckYourAnswersPresenter'
+import NotesCaseNoteDetailsPresenter from './caseNoteDetails/notesCaseNoteDetailsPresenter'
+import NotesCheckYourAnswersPresenter from './checkYourAnswers/notesCheckYourAnswersPresenter'
 import SummaryListPagePresenter from '../../presenter/summaryListPagePresenter'
 
 jest.mock('../../services/referralService')
 jest.mock('./notesListPresenter')
-jest.mock('./notesTypePresenter')
-jest.mock('./notesPathwaysPresenter')
-jest.mock('./notesCaseNoteDetailsPresenter')
-jest.mock('./notesCheckYourAnswersPresenter')
+jest.mock('./type/notesTypePresenter')
+jest.mock('./pathways/notesPathwaysPresenter')
+jest.mock('./caseNoteDetails/notesCaseNoteDetailsPresenter')
+jest.mock('./checkYourAnswers/notesCheckYourAnswersPresenter')
 jest.mock('../../presenter/summaryListPagePresenter')
 
 describe('NotesController', () => {

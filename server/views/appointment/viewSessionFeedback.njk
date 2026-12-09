@@ -1,28 +1,34 @@
 {% extends "../partials/layout.njk" %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
-
+{%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
 {% set mainClasses = "govuk-body" %}
 
-{% block contentBody %}
-
-<h1 class="govuk-heading-xl">{{ content.pageHeader }}</h1>
-
-    {{ govukSummaryList(content.appointmentDetailsSummary) }}
-    {% if content.sessionDetailsSummary %}
-        {{ govukSummaryList(content.sessionDetailsSummary) }}
-    {% endif %}
-    {% if content.recordSessionAttendanceSummary %}
-        {{ govukSummaryList(content.recordSessionAttendanceSummary) }}
-    {% endif %}
-    {{ govukSummaryList(content.sessionFeedbackSummary) }}
-    {% if content.issuesAndConcernsSummary %}
-        {{ govukSummaryList(content.issuesAndConcernsSummary) }}
-    {% endif %}
-    {% if content.additionalSupportNeedsSummary %}
-        {{ govukSummaryList(content.additionalSupportNeedsSummary) }}
-    {% endif %}
-    {% if content.nextStepsSummary %}
-        {{ govukSummaryList(content.nextStepsSummary) }}
-    {% endif %}
-
+{% block content%}
+<body>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter">
+      {{ mojSideNavigation(content.subNavigationArgs) }}
+    </div>
+    <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
+      <h1 class="govuk-heading-xl">{{ content.pageHeader }}</h1>
+      {{ govukSummaryList(content.appointmentDetailsSummary) }}
+      {% if content.sessionDetailsSummary %}
+          {{ govukSummaryList(content.sessionDetailsSummary) }}
+      {% endif %}
+      {% if content.recordSessionAttendanceSummary %}
+          {{ govukSummaryList(content.recordSessionAttendanceSummary) }}
+      {% endif %}
+      {{ govukSummaryList(content.sessionFeedbackSummary) }}
+      {% if content.issuesAndConcernsSummary %}
+          {{ govukSummaryList(content.issuesAndConcernsSummary) }}
+      {% endif %}
+      {% if content.additionalSupportNeedsSummary %}
+          {{ govukSummaryList(content.additionalSupportNeedsSummary) }}
+      {% endif %}
+      {% if content.nextStepsSummary %}
+          {{ govukSummaryList(content.nextStepsSummary) }}
+      {% endif %}
+    </div>
+  </div>
+</body>
 {% endblock %}

@@ -651,9 +651,7 @@ describe('CommunitySupportApiClient tests', () => {
         'HowTheyTriedToContactThePerson',
         c => c.getIcsFeedbackHowTheyTriedToContactThePerson(caseRefId, username),
       ],
-      ['did-session-take-place', 'DidSessionTakePlace', c => c.getIcsFeedbackDidSessionTakePlace(caseRefId, username)],
       ['check-answers', 'CheckAnswers', c => c.getIcsFeedbackCheckAnswers(caseRefId, username)],
-      ['session-details', 'SessionDetails', c => c.getIcsFeedbackSessionDetails(caseRefId, username)],
     ]
 
     it.each(bffPages)('calls /bff/ics-feedback/{caseRefId}/%s for %s', async (page, _name, call) => {
@@ -671,6 +669,37 @@ describe('CommunitySupportApiClient tests', () => {
 
       await expect(communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics-1', username)).resolves.toEqual(
         mockResponse,
+      )
+    })
+
+    it('loads the appointment method using the selected ICS ID in the request body', async () => {
+      const icsId = randomUUID()
+      const response = {
+        appointmentType: 'ICS',
+        sessionMethod: { type: 'PHONE', appointmentCategory: 'VIRTUAL' },
+      }
+      nock('http://localhost:8080')
+        .post(`/bff/ics-feedback/${caseRefId}/did-session-take-place`, { icsId })
+        .reply(200, response)
+
+      await expect(
+        communitySupportApiClient.getIcsFeedbackDidSessionTakePlace(caseRefId, icsId, username),
+      ).resolves.toEqual(response)
+    })
+
+    it('loads session details using the selected ICS ID in the request body', async () => {
+      const icsId = randomUUID()
+      const response = {
+        date: '2026-04-09',
+        time: { hour: 10, minute: 0, amPm: 'am' },
+        referralFirstName: 'Alex',
+      }
+      nock('http://localhost:8080')
+        .post(`/bff/ics-feedback/${caseRefId}/session-details`, { icsId })
+        .reply(200, response)
+
+      await expect(communitySupportApiClient.getIcsFeedbackSessionDetails(caseRefId, icsId, username)).resolves.toEqual(
+        response,
       )
     })
 

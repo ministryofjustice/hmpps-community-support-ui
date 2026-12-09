@@ -1,8 +1,8 @@
 import { GovukFrontendDetails, GovukFrontendRadios } from '@govuk-frontend'
-import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
+import ReferralLayoutPresenter, { ReferralNavigationValues } from '../../referralLayout/referralLayoutPresenter'
 import { NotesTypeContent, NotesTypeViewModel } from './notesTypeViewModel'
-import { escapeHtml } from '../../utils/utils'
-import { ErrorMiddlewareErrors, NoteData } from '../../@types/express'
+import { escapeHtml } from '../../../utils/utils'
+import { ErrorMiddlewareErrors, NoteData } from '../../../@types/express'
 
 export default class NotesTypePresenter extends ReferralLayoutPresenter<NotesTypeViewModel> {
   constructor(

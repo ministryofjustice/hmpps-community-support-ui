@@ -68,7 +68,7 @@ const markEmptyDuration = (input: unknown): unknown => {
   if (!durationFieldsSchema.safeParse(body).success) return body
   const hour = body['time-Hour']
   const minute = body['time-Minute']
-  if (isBlankDuration(hour) || isBlankDuration(minute) || (isZeroDuration(hour) && isZeroDuration(minute))) {
+  if ((isBlankDuration(hour) && isBlankDuration(minute)) || (isZeroDuration(hour) && isZeroDuration(minute))) {
     return { ...body, 'time-Hour': EMPTY_DURATION }
   }
   return input

@@ -110,13 +110,23 @@ const stubGetIcsFeedbackPage = (
     },
   })
 
-const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackDidSessionTakePlaceBffDto = {
-    appointmentType: appointment.appointmentType,
-    sessionMethod: appointment.sessionMethod,
-  }
-  return stubGetIcsFeedbackPage(caseRefId, 'did-session-take-place', body)
-}
+const stubPostIcsFeedbackPage = <T>(caseRefId: string, page: string, icsId: string, jsonBody: T) =>
+  stubFor({
+    request: {
+      method: 'POST',
+      urlPath: `/community-support/bff/ics-feedback/${caseRefId}/${page}`,
+      bodyPatterns: [{ equalToJson: JSON.stringify({ icsId }) }],
+    },
+    response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+  })
+
+const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) =>
+  stubPostIcsFeedbackPage<IcsFeedbackDidSessionTakePlaceBffDto>(
+    caseRefId,
+    'did-session-take-place',
+    appointment.appointmentIcsId,
+    { appointmentType: appointment.appointmentType, sessionMethod: appointment.sessionMethod },
+  )
 
 const stubGetIcsFeedbackAttendance = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsFeedbackAttendanceBffDto = {
@@ -133,14 +143,12 @@ const stubGetIcsFeedbackExistingSupportNeeds = (caseRefId: string, referralSuppo
     referralSupportNeeds,
   })
 
-const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackSessionDetailsBffDto = {
+const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) =>
+  stubPostIcsFeedbackPage<IcsFeedbackSessionDetailsBffDto>(caseRefId, 'session-details', appointment.appointmentIcsId, {
     referralFirstName: appointment.referralFirstName,
     date: appointment.appointmentDate,
     time: appointment.appointmentTime,
-  }
-  return stubGetIcsFeedbackPage(caseRefId, 'session-details', body)
-}
+  })
 
 const stubGetIcsViewOrChange = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsViewOrChangeBffDto = {
