@@ -758,8 +758,14 @@ class AppointmentController {
     }
     const formData = submitted ?? {
       sessionTakePlace: howSessionTookPlaceSession ? savedMethodValues[howSessionTookPlaceSession.type] : undefined,
-      ByPhone: howSessionTookPlaceSession?.type === 'PHONE' ? (howSessionTookPlaceSession.additionalDetails ?? undefined) : undefined,
-      ByVideo: howSessionTookPlaceSession?.type === 'VIDEO' ? (howSessionTookPlaceSession.additionalDetails ?? undefined) : undefined,
+      ByPhone:
+        howSessionTookPlaceSession?.type === 'PHONE'
+          ? (howSessionTookPlaceSession.additionalDetails ?? undefined)
+          : undefined,
+      ByVideo:
+        howSessionTookPlaceSession?.type === 'VIDEO'
+          ? (howSessionTookPlaceSession.additionalDetails ?? undefined)
+          : undefined,
       probationOffice: howSessionTookPlaceSession?.pdu ?? undefined,
       addressLine1: howSessionTookPlaceSession?.addressLine1 ?? undefined,
       addressLine2: howSessionTookPlaceSession?.addressLine2 ?? undefined,

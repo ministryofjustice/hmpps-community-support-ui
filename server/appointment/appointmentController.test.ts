@@ -1823,6 +1823,7 @@ describe('AppointmentController', () => {
 
         await appointmentController.recordHowSessionTookPlace(icsFeedbackReq, icsFeedbackRes)
         expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/session-details')
+        expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual(expected)
       })
 
       it('flashes the renamed field and preserves saved data when validation fails', async () => {
