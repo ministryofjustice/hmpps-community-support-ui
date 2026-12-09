@@ -2112,6 +2112,8 @@ export interface components {
     ReferralNoteOrNonContactSessionDto: {
       /** Format: uuid */
       id: string
+      /** @enum {string} */
+      noteType: 'CASE_NOTE' | 'NON_CONTACT_SESSION'
       createdAt: string
       createdBy: string
       title: string
