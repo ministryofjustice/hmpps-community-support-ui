@@ -2232,6 +2232,9 @@ describe('AppointmentController', () => {
         referralFirstName: mockAppointmentIcsResponse.referralFirstName,
         appointmentIcsId: mockAppointmentIcsResponse.appointmentIcsId,
       })
+      ;(appointmentService.getIcsFeedbackDidSessionTakePlace as jest.Mock).mockResolvedValue({
+        appointmentType: 'INITIAL_CONTACT_SESSION',
+      })
       const mockSubmission = {
         record: {
           didSessionHappen: true,
@@ -2249,6 +2252,12 @@ describe('AppointmentController', () => {
         mockSubmission,
         'AB1234CD',
         mockAppointmentIcsResponse.referralFirstName,
+        'INITIAL_CONTACT_SESSION',
+      )
+      expect(appointmentService.getIcsFeedbackDidSessionTakePlace).toHaveBeenCalledWith(
+        'AB1234CD',
+        'ics-1',
+        expect.anything(),
       )
       expect(IcsFeedbackCheckYourAnswersPresenter.prototype.renderPage).toHaveBeenCalledWith(icsFeedbackCheckRes)
     })
