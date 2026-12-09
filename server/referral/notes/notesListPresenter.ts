@@ -56,7 +56,10 @@ export default class NotesListPresenter extends ReferralLayoutPresenter<Referral
       },
       addedNotesSubheading: content.addedNotesSubheading,
       notes: notesAndNonContactSessions.content.map(note => ({
-        viewDetailsHref: `/referral/${this.caseReference}/notes/${note.id}`,
+        viewDetailsHref:
+          note.noteType === 'NON_CONTACT_SESSION'
+            ? `/referral/${this.caseReference}/notes/non-contact-session/${note.id}`
+            : `/referral/${this.caseReference}/notes/${note.id}`,
         createdAt: note.createdAt,
         createdBy: note.createdBy,
         title: note.title,

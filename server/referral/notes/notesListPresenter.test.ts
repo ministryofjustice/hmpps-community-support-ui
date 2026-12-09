@@ -58,7 +58,7 @@ describe('NotesListPresenter', () => {
         createdAt: '2026-10-09T14:30:00',
         createdBy: 'Jane Smith',
         title: 'Second note',
-        viewDetailsHref: `/referral/${caseReference}/notes/22222222-2222-4222-8222-222222222222`,
+        viewDetailsHref: `/referral/${caseReference}/notes/non-contact-session/22222222-2222-4222-8222-222222222222`,
         details: 'Some details about the referral',
         detailsTruncated: true,
       },
