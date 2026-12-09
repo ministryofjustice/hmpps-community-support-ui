@@ -35,6 +35,7 @@ export default class RecordSessionAttendancePresenter extends PresenterBase<Reco
     private readonly appointmentId: string,
     private readonly data: IcsFeedbackAttendanceBffDto,
     private readonly record: RecordSessionAttendanceSessionData,
+    private readonly fromAppointments = false,
   ) {
     super()
   }
@@ -83,7 +84,9 @@ export default class RecordSessionAttendancePresenter extends PresenterBase<Reco
     }
     return {
       backLink: {
-        href: content.backLink.replace('{{ caseId }}', this.caseId).replace('{{ appointmentId }}', this.appointmentId),
+        href: this.fromAppointments
+          ? `/referral/${this.caseId}/appointments`
+          : content.backLink.replace('{{ caseId }}', this.caseId).replace('{{ appointmentId }}', this.appointmentId),
       },
       pageHeader: content.pageHeader,
       description: content.description,

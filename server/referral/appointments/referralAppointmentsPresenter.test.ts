@@ -173,7 +173,7 @@ describe('ReferralAppointmentsPresenter', () => {
       html: actions
         .map(
           action =>
-            `<a href="${status === 'NEEDS_FEEDBACK' ? `/ics-feedback/${caseReference}/appointment-id/attendance` : '#'}">${action}</a>`,
+            `<a href="${status === 'NEEDS_FEEDBACK' ? `/ics-feedback/${caseReference}/appointment-id/attendance/from-appointments` : '#'}">${action}</a>`,
         )
         .join('<br> '),
       attributes: { 'data-sort-value': text },

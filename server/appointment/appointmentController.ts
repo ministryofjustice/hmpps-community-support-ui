@@ -127,7 +127,7 @@ const buildHowSessionTookPlace = (
 
     if (plannedSessionMethod.type === 'IN_PERSON_OTHER_LOCATION') {
       return {
-        type: plannedSessionMethod,
+        type: plannedSessionMethod.type,
         addressLine1: plannedSessionMethod.addressLine1 || '',
         addressLine2: plannedSessionMethod.addressLine2 || '',
         townOrCity: plannedSessionMethod.townOrCity || '',
@@ -849,6 +849,7 @@ class AppointmentController {
     if (icsFeedbackSubmission?.caseReferenceId === caseRefId && appointmentIcsId) {
       await this.appointmentService.submitIcsFeedback(caseRefId, appointmentIcsId, icsFeedbackSubmission, username)
       delete req.session.icsFeedbackSubmission
+      delete req.session.icsAttendanceOrigin
       const { retrospectiveBooking } = req.session
       if (
         retrospectiveBooking?.caseReference === caseRefId &&
@@ -873,6 +874,13 @@ class AppointmentController {
     }
   }
 
+  startIcsAppointmentAttendance(req: Request, res: Response, tab: 'appointments' | 'progress'): void {
+    const caseId = req.params.caseId.toString()
+    const appointmentId = req.params.appointmentId.toString()
+    req.session.icsAttendanceOrigin = { caseId, appointmentId, tab }
+    res.redirect(`/ics-feedback/${encodeURIComponent(caseId)}/${encodeURIComponent(appointmentId)}/attendance`)
+  }
+
   async icsAppointmentAttendance(req: Request, res: Response): Promise<void> {
     const { caseId, appointmentId } = req.params
     const { username } = res.locals.user
@@ -887,12 +895,18 @@ class AppointmentController {
     if (attendedItem) {
       attendedItem.text = attendedItem.text.replace('{{ firstname }}', attendanceResponse.referralFirstName)
     }
+    const { icsAttendanceOrigin, retrospectiveBooking } = req.session
+    const fromAppointments =
+      icsAttendanceOrigin?.caseId === caseId && icsAttendanceOrigin.appointmentId === appointmentId
+        ? icsAttendanceOrigin.tab === 'appointments'
+        : retrospectiveBooking?.caseReference === caseId && retrospectiveBooking.appointmentIcsId === appointmentId
     const record = req.session.icsFeedbackSubmission?.record || {}
     const presenter = new RecordSessionAttendancePresenter(
       caseId.toString(),
       appointmentId.toString(),
       attendanceResponse,
       record,
+      fromAppointments,
     )
     presenter.renderPage(res)
   }

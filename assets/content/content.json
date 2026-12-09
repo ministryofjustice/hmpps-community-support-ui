@@ -481,7 +481,7 @@
             "actions": [
               {
                 "text": "Add feedback",
-                "href": "/ics-feedback/{{ caseId }}/{{ appointmentId }}/attendance"
+                "href": "/ics-feedback/{{ caseId }}/{{ appointmentId }}/attendance/from-appointments"
               }
             ]
           },
