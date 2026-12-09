@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test'
-import { CaseNoteBffResponseDto } from '@community-support-api'
+import { CaseNoteBffResponseDto, NonContactSessionBffResponseDto } from '@community-support-api'
 import { login, loginDeliusUser, resetStubs } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import NotesListPage from '../pages/NotesListPage'
@@ -12,7 +12,7 @@ import NotesNonContactActivityDetailsPage from '../pages/NotesNonContactActivity
 
 const caseReference = 'AB1234CD'
 
-const setupAddNote = async (page: Page): Promise<void> => {
+async function setupAddNote(page: Page) {
   await communitySupport.stubGetReferralNotes(
     {
       fullName: 'John Smith',
@@ -31,7 +31,6 @@ const setupAddNote = async (page: Page): Promise<void> => {
     caseReference,
   )
   await page.goto(NotesListPage.url(caseReference))
-
   await test.step('Start creating Note', async () => {
     const notesPage = new NotesListPage(page)
     await notesPage.verifyOnPage()
@@ -61,7 +60,7 @@ test.describe('Referral Notes Journey', () => {
       ],
     },
   }
-  const activityNote: CaseNoteBffResponseDto = {
+  const activityNote: NonContactSessionBffResponseDto = {
     pageTitle: 'View non-contact activity note',
     heading: 'Non-contact activity details',
     backLink: caseNote.backLink,
@@ -96,8 +95,8 @@ test.describe('Referral Notes Journey', () => {
               createdAt: '3 December 2026',
               createdBy: 'Jane Smith',
               title: 'Contacted housing provider',
-              details: 'Discussed housing and next steps.',
-              detailsTruncated: false,
+              details: 'Discussed housing...',
+              detailsTruncated: true,
             },
           ],
           page: 0,
@@ -109,7 +108,7 @@ test.describe('Referral Notes Journey', () => {
       caseReference,
     )
     await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId)
-    await communitySupport.stubGetCaseNote(activityNote, caseReference, activityNoteId)
+    await communitySupport.stubGetNonContactSession(activityNote, caseReference, activityNoteId)
     await page.goto(NotesListPage.url(caseReference))
 
     const notesPage = new NotesListPage(page)
@@ -136,9 +135,12 @@ test.describe('Referral Notes Journey', () => {
     await expect(page.locator('.govuk-summary-list')).toContainText('including the complete note.')
     await page.getByRole('link', { name: 'Back to notes' }).click()
 
-    await expect(rows.nth(1).getByRole('link', { name: 'Read full note' })).toHaveCount(0)
+    await expect(rows.nth(1).getByRole('link', { name: 'View details' })).toHaveAttribute(
+      'href',
+      `${NotesListPage.url(caseReference)}/non-contact-session/${activityNoteId}`,
+    )
     await rows.nth(1).getByRole('link', { name: 'View details' }).click()
-    await expect(page).toHaveURL(`${NotesListPage.url(caseReference)}/${activityNoteId}`)
+    await expect(page).toHaveURL(`${NotesListPage.url(caseReference)}/non-contact-session/${activityNoteId}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(activityNote.heading)
     await expect(page.locator('.govuk-summary-list__value')).toHaveText([
       'Non-contact activity note',
@@ -146,6 +148,11 @@ test.describe('Referral Notes Journey', () => {
       'Discussed <housing> & next steps.',
       '1 hour 30 minutes',
     ])
+    await page.getByRole('link', { name: 'Back to notes' }).click()
+    await rows.nth(1).getByText('Contacted housing provider', { exact: true }).click()
+    await rows.nth(1).getByRole('link', { name: 'Read full note' }).click()
+    await expect(page).toHaveURL(`${NotesListPage.url(caseReference)}/non-contact-session/${activityNoteId}`)
+    await expect(page.locator('.govuk-summary-list')).toContainText('Discussed <housing> & next steps.')
   })
 
   test('opens a note directly without starting the note-creation journey', async ({ page }) => {
@@ -158,12 +165,27 @@ test.describe('Referral Notes Journey', () => {
     await expect(page.getByRole('link', { name: 'Back to notes' })).toBeVisible()
   })
 
+  test('opens a non-contact activity directly without a draft session', async ({ page }) => {
+    await communitySupport.stubGetNonContactSession(activityNote, caseReference, activityNoteId)
+    const response = await page.goto(`${NotesListPage.url(caseReference)}/non-contact-session/${activityNoteId}`)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(activityNote.heading)
+    await expect(page.getByRole('link', { name: 'Back to notes' })).toHaveAttribute('href', activityNote.backLink.href)
+  })
+
   for (const httpStatus of [404, 500]) {
     test(`uses standard error handling when the note endpoint returns ${httpStatus}`, async ({ page }) => {
       await communitySupport.stubGetCaseNote(caseNote, caseReference, caseNoteId, httpStatus)
 
       const response = await page.goto(`${NotesListPage.url(caseReference)}/${caseNoteId}`)
 
+      expect(response?.status()).toBe(httpStatus)
+      await expect(page.locator('.govuk-summary-list')).toHaveCount(0)
+    })
+
+    test(`uses standard error handling when the non-contact endpoint returns ${httpStatus}`, async ({ page }) => {
+      await communitySupport.stubGetNonContactSession(activityNote, caseReference, activityNoteId, httpStatus)
+      const response = await page.goto(`${NotesListPage.url(caseReference)}/non-contact-session/${activityNoteId}`)
       expect(response?.status()).toBe(httpStatus)
       await expect(page.locator('.govuk-summary-list')).toHaveCount(0)
     })

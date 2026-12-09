@@ -52,6 +52,18 @@ export default class NotesController {
     return new SummaryListPagePresenter(() => note).renderPage(res)
   }
 
+  async showNonContactSession(req: Request, res: Response) {
+    const { caseReference, sessionId } = req.params as { caseReference: string; sessionId: string }
+    const { username } = res.locals.user
+    const session = await this.referralService.getNonContactSession(caseReference, sessionId, username).catch(error => {
+      if (error.responseStatus === 404) {
+        throw createError(404, 'Note not found')
+      }
+      throw error
+    })
+    return new SummaryListPagePresenter(() => session).renderPage(res)
+  }
+
   async showNotesType(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     const validationErrors = res.locals.errors
