@@ -1,4 +1,4 @@
-import { ProbationOffice, ReferralInformation } from '@community-support-api'
+import { ProbationOffice } from '@community-support-api'
 import {
   GovukFrontendButton,
   GovukFrontendRadiosItem,
@@ -15,7 +15,6 @@ import {
 } from './howSessionTookPlaceViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
-import isIdentifierACrn from '../../utils/isIdentifierACrn'
 import { appointmentTypeRules, AppointmentTypeRules, SessionAppointmentType } from '../appointmentTypeRules'
 
 export interface ValidationError {
@@ -44,24 +43,17 @@ const buildProbationOfficesSelectItems = (
 }
 
 export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessionTookPlaceViewModel> {
-  private readonly inCustody: boolean
-
   private readonly rules: AppointmentTypeRules | undefined
 
   constructor(
     private readonly caseReference: string,
     private readonly probationOffices: ProbationOffice[],
-    private readonly referralInformation: ReferralInformation,
     private readonly formData?: HowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
     private readonly appointmentType?: SessionAppointmentType,
-    private readonly contentKey: 'appointmentDetails' | 'scheduleIcs' | 'icsChangeDetails' = appointmentType
-      ? 'appointmentDetails'
-      : 'scheduleIcs',
   ) {
     super()
     this.rules = appointmentType ? appointmentTypeRules[appointmentType] : undefined
-    this.inCustody = !isIdentifierACrn(this.referralInformation.personIdentifier)
   }
 
   private buildAddressInputs(content: HowSessionTookPlaceContent): GovukFrontendInput[] {

@@ -737,10 +737,13 @@ class AppointmentController {
   async showHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
     const caseRefId = req.params.caseRefId as string
-    const appointmentType = 'ICS'
-    if (!appointmentType) {
-      return res.redirect(`/referral/${caseRefId}/create-an-appointment/appointment-type`)
-    }
+    const { icsFeedbackSubmission } = req.session
+    const { appointmentType } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+      caseRefId,
+      icsFeedbackSubmission.appointmentId,
+      username,
+    )
+
     const [probationOffices, referralInformation] = await Promise.all([
       this.referenceDataService.getProbationOffices(),
       this.referralService.getReferralInformation(caseRefId, username),
@@ -775,7 +778,6 @@ class AppointmentController {
     const presenter = new HowSessionTookPlacePresenter(
       caseRefId,
       probationOffices,
-      referralInformation,
       formData,
       validationErrors,
       appointmentType,
@@ -784,15 +786,16 @@ class AppointmentController {
   }
 
   async recordDidSessionTakePlace(req: Request, res: Response): Promise<void> {
+    if (restartFeedback(req, res, true)) return
+
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
     const { icsFeedbackSubmission } = req.session
-    const icsAppointment = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+    const { sessionMethod } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
       caseRefId,
       icsFeedbackSubmission.appointmentId,
       username,
     )
-    const { sessionMethod } = icsAppointment
 
     storePending(req)
 
@@ -803,11 +806,12 @@ class AppointmentController {
         howSessionTookPlace: undefined,
       }
       req.session.icsFeedbackSubmission = icsFeedbackSubmission
-      return res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+      res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+      return
     }
 
     req.body.sessionMethodType = sessionMethod.type
-    return validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
+    await validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
       icsFeedbackSubmission.record = {
         ...icsFeedbackSubmission.record,
         didSessionHappen: true,
@@ -819,10 +823,7 @@ class AppointmentController {
   }
 
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
-    const { username } = res.locals.user
     const { caseRefId } = req.params as { caseRefId: string }
-    const { appointmentId } = req.session.icsFeedbackSubmission
-    await this.appointmentService.getIcsFeedbackDidSessionTakePlace(caseRefId, appointmentId, username)
 
     return validateRequestBodyAgainstSchema(HowSessionTookPlaceSchema, req, res, formData => {
       const { icsFeedbackSubmission } = req.session

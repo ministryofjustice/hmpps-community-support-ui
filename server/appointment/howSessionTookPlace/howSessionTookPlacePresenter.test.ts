@@ -51,7 +51,7 @@ describe('HowSessionTookPlacePresenter', () => {
   })
 
   test('renders the howSessionTookPlace template', () => {
-    const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+    const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
     presenter.renderPage(res)
     expect(res.render).toHaveBeenCalledWith('appointment/howSessionTookPlace', expect.objectContaining({}))
   })
@@ -62,7 +62,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           undefined,
           undefined,
           'ICS',
@@ -75,7 +74,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           undefined,
           undefined,
           'CONTACT_SESSION',
@@ -88,7 +86,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           undefined,
           undefined,
           'PRE_RELEASE_SESSION',
@@ -101,7 +98,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           undefined,
           undefined,
           'POST_RELEASE_SESSION',
@@ -111,20 +107,20 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays submit button', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         expect(viewModel.submitButton.text).toBe(content.submitButtonText)
         expect(viewModel.submitButton.classes).toBe('govuk-!-margin-top-6')
       })
 
       test('displays back link', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         expect(viewModel.backLink.href).toContain(caseReference)
       })
 
       test('displays radio options for community supervision (CRN)', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -145,7 +141,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays probation office option with conditional select dropdown', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '<select id="probationOffice">test</select>',
@@ -160,7 +156,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays another address option with conditional address inputs', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -186,7 +182,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
         )
         const viewModel = presenter.buildViewModel()
@@ -215,7 +210,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
         )
         const viewModel = presenter.buildViewModel()
@@ -243,7 +237,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
         )
         const viewModel = presenter.buildViewModel()
@@ -280,7 +273,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
         )
         const viewModel = presenter.buildViewModel()
@@ -329,7 +321,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -364,7 +355,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -403,7 +393,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -442,7 +431,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -481,7 +469,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -520,7 +507,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -557,7 +543,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -594,7 +579,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -632,7 +616,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
           errors,
         )
@@ -655,7 +638,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
     describe('submit href and back link', () => {
       test('includes case reference in submit href', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         expect(viewModel.submitHref).toContain(caseReference)
       })
@@ -664,7 +647,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           undefined,
           undefined,
           'CONTACT_SESSION',
@@ -674,7 +656,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('includes case reference in back link', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         expect(viewModel.backLink.href).toContain(caseReference)
       })
@@ -682,7 +664,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
     describe('appointment type rules', () => {
       test('shows all options when no appointment type specified', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -696,7 +678,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays probation office option', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -710,7 +692,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays another address option', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -726,7 +708,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
     describe('probation offices list', () => {
       test('populates probation office dropdown with available offices', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect:
@@ -751,7 +733,6 @@ describe('HowSessionTookPlacePresenter', () => {
         const presenter = new HowSessionTookPlacePresenter(
           caseReference,
           probationOfficesData,
-          referralInformation,
           formData,
         )
         const viewModel = presenter.buildViewModel()
@@ -772,7 +753,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
     describe('address field labels', () => {
       test('displays correct labels for address fields', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -793,7 +774,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
 
       test('displays correct labels for remote session reason fields', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()
         const radios = viewModel.howSessionTookPlaceRadio({
           probationOfficeSelect: '',
@@ -819,7 +800,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -845,7 +825,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -871,7 +850,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -895,7 +873,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -922,7 +899,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -936,7 +912,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'CONTACT_SESSION',
@@ -947,7 +922,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays fallback heading when appointmentType is not provided', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, referralInformation)
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.pageHeader).toBe('Session details')
@@ -959,7 +934,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -975,7 +949,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -993,7 +966,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -1008,7 +980,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
@@ -1024,7 +995,6 @@ describe('HowSessionTookPlacePresenter', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
         probationOfficesData,
-        referralInformation,
         undefined,
         undefined,
         'ICS',
