@@ -809,7 +809,6 @@ class AppointmentController {
       icsFeedbackSubmission.record = {
         ...icsFeedbackSubmission.record,
         didSessionHappen: false,
-        howSessionTookPlace: undefined,
       }
       req.session.icsFeedbackSubmission = icsFeedbackSubmission
       res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)

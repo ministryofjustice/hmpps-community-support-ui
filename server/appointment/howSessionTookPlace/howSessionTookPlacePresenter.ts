@@ -15,7 +15,7 @@ import {
 } from './howSessionTookPlaceViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
-import { appointmentTypeRules, AppointmentTypeRules, SessionAppointmentType } from '../appointmentTypeRules'
+import { SessionAppointmentType } from '../appointmentTypeRules'
 
 const buildProbationOfficesSelectItems = (
   probationOffices: ProbationOffice[],
@@ -38,8 +38,6 @@ const buildProbationOfficesSelectItems = (
 }
 
 export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessionTookPlaceViewModel> {
-  private readonly rules: AppointmentTypeRules | undefined
-
   constructor(
     private readonly caseReference: string,
     private readonly probationOffices: ProbationOffice[],
@@ -48,7 +46,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     private readonly appointmentType?: SessionAppointmentType,
   ) {
     super()
-    this.rules = appointmentType ? appointmentTypeRules[appointmentType] : undefined
   }
 
   private buildAddressInputs(content: HowSessionTookPlaceContent): GovukFrontendInput[] {
@@ -169,14 +166,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
         },
       },
     ]
-    return items.filter(item =>
-      item.value === 'InProbationOffice' ? (this.rules?.probationOffice ?? true) : (this.rules?.somewhereElse ?? true),
-    )
-  }
-
-  private buildInPersonRadioItems(content: HowSessionTookPlaceContent): WithConditional<GovukFrontendRadiosItem>[] {
-    const { radioItems } = content
-    return [{ value: 'InPerson', text: 'inPerson' in radioItems ? radioItems.inPerson.text : undefined }]
+    return items
   }
 
   private buildRemoteRadioItems(
@@ -200,18 +190,17 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       },
     ]
     const locationItems = this.buildInCommunityRadioItems(content, conditionalHtml)
-    const inPersonItems = locationItems.concat(this.rules?.inPerson ? this.buildInPersonRadioItems(content) : [])
 
     const groupHeadings = 'groupHeadings' in content ? content.groupHeadings : undefined
-    const showGroupHeadings = Boolean(groupHeadings) && !(this.rules?.inPerson && locationItems.length === 0)
+    const showGroupHeadings = Boolean(groupHeadings)
     if (!groupHeadings) {
-      return remoteItemsWithReasons.concat(inPersonItems)
+      return remoteItemsWithReasons.concat(locationItems)
     }
     if (!showGroupHeadings) {
-      return inPersonItems.concat(remoteItemsWithReasons)
+      return locationItems.concat(remoteItemsWithReasons)
     }
     return [
-      ...(inPersonItems.length > 0 ? [{ divider: groupHeadings.inPerson, value: '' }, ...inPersonItems] : []),
+      ...(locationItems.length > 0 ? [{ divider: groupHeadings.inPerson, value: '' }, ...locationItems] : []),
       { divider: groupHeadings.remote, value: '' },
       ...remoteItemsWithReasons,
     ]
@@ -221,7 +210,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     content: HowSessionTookPlaceContent,
     conditionalHtml: ConditionalHowSessionTookPlaceHtml,
   ): GovukFrontendRadiosWithConditional {
-    const grouped = 'groupHeadings' in content && !this.rules?.inPerson
+    const grouped = 'groupHeadings' in content
     return {
       name: 'sessionTakePlace',
       classes: grouped ? 'grouped-radio' : undefined,
