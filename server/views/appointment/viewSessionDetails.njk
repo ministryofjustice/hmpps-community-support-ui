@@ -1,0 +1,23 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
+{% set mainClasses = "govuk-body" %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block content%}
+<body>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter">
+      {{ mojSideNavigation(content.subNavigationArgs) }}
+    </div>
+    <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
+      <h1 class="govuk-heading-l">{{ content.pageTitle }}</h1>
+      {{ govukSummaryList(content.sessionDetailsSummary) }}
+      {% call govukDetails(content.historyContainer) %}
+      We need to know your nationality so we can work out which elections you’re entitled to vote in.
+      If you cannot provide your nationality, you’ll have to send copies of identity documents through the post.
+      {% endcall %}
+    </div>
+  </div>
+</body>
+{% endblock %}

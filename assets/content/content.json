@@ -1575,7 +1575,7 @@
         "layout": {
           "sideNavigationLabel": "Session information side navigation",
           "sessionDetailsSideTabText": "Session details",
-          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/sessionDetails/{{ sessionId }}",
           "feedbackSideTabText": "Feedback",
           "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
         },
@@ -1653,6 +1653,21 @@
             "title": "Next steps",
             "plannedForNextSession": "Planned for the next session",
             "actionsBeforeNextSession": "Actions before the next session"
+          }
+        },
+        "details": {
+          "pageTitle": "View initial contact session details",
+          "backLink": "/progress/{{ id }}",
+          "historyLink": "View ICS history",
+          "sessionDetailsCard": {
+            "title": "Initial contact session",
+            "bookedBy": "Booked by",
+            "email": "Email address",
+            "date": "Date",
+            "startTime": "Start time",
+            "method": "Method",
+            "reason": "Reason session was not in-person",
+            "informed": "How was {{ name }} informed about the session"
           }
         }
       },

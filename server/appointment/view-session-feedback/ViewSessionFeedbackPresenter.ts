@@ -81,7 +81,7 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
     private readonly icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
     private readonly caseRefId: string,
   ) {
-    super(ViewSessionNavigationValues.sessionDetails, icsFeedbackSubmissionResponse.id, caseRefId)
+    super(ViewSessionNavigationValues.feedback, icsFeedbackSubmissionResponse.id, caseRefId)
   }
 
   buildViewModel(): ViewSessionFeedbackViewModel {

@@ -220,6 +220,10 @@ export default function routes({
 
   get('/ics-feedback/:caseRefId/session/:icsFeedbackId', (req, res) => icsFeedbackController.viewFeedback(req, res))
 
+  get('/ics-feedback/:caseRefId/sessionDetails/:icsFeedbackId', (req, res) =>
+    icsFeedbackController.viewSessionDetails(req, res),
+  )
+
   get('/ics-feedback/:caseRefId/why-did-the-session-not-happen', (req, res) =>
     appointmentController.whyDidSessionNotHappen(req, res),
   )
