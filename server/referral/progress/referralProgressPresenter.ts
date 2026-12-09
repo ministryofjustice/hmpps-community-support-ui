@@ -53,7 +53,7 @@ const getStatusConfig = (
         : [
             {
               label: 'Add attendance and feedback',
-              href: `/ics-feedback/${caseReference}/${appointmentIcsId}/attendance`,
+              href: `/ics-feedback/${caseReference}/${appointmentIcsId}/attendance/from-progress`,
             },
           ],
     },

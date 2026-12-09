@@ -1791,6 +1791,30 @@ describe('AppointmentController', () => {
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith(`/ics-feedback/ics-123/session-details`)
     })
 
+    it('saves the method code and address when the session took place at the planned other location', async () => {
+      const address = {
+        addressLine1: '10 Test Street',
+        addressLine2: 'Floor 2',
+        townOrCity: 'Newcastle',
+        county: 'Tyne and Wear',
+        postcode: 'NE1 1AA',
+      }
+      ;(appointmentService.getIcsFeedbackDidSessionTakePlace as jest.Mock).mockResolvedValue({
+        appointmentType: 'ICS',
+        sessionMethod: { type: 'IN_PERSON_OTHER_LOCATION', ...address },
+      })
+      icsFeedbackReq.method = 'POST'
+      icsFeedbackReq.body = { didSessionTakePlaceAsPlanned: 'yes' }
+
+      await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
+
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({
+        type: 'IN_PERSON_OTHER_LOCATION',
+        ...address,
+      })
+      expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/session-details')
+    })
+
     it('saves howSessionTookPlace to session and redirects on valid POST with phoneCall yes', async () => {
       icsFeedbackReq.method = 'POST'
       icsFeedbackReq.body = {
