@@ -1328,7 +1328,7 @@ class AppointmentController {
 
   async sessionDetails(req: Request, res: Response): Promise<void> {
     if (restartFeedback(req, res, true)) return
-    logger.info(JSON.stringify(req.session.icsFeedbackSubmission, null, 2))
+
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
     const { sessionDetails, appointmentId, record } = req.session.icsFeedbackSubmission
