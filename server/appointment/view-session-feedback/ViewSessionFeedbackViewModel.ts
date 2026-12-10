@@ -8,7 +8,7 @@ export type ViewSessionFeedbackViewModel = {
   pageTitle: string
   pageHeader: string
   backLink: GovukFrontendBackLink
-  appointmentDetailsSummary: GovukFrontendSummaryList
+  feedbackSubmissionDetailsSummary: GovukFrontendSummaryList
   sessionDetailsSummary?: GovukFrontendSummaryList
   recordSessionAttendanceSummary?: GovukFrontendSummaryList
   sessionFeedbackSummary: GovukFrontendSummaryList
