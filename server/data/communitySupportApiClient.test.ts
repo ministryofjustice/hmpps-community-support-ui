@@ -29,6 +29,7 @@ import type {
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
 } from '@community-support-api'
 import { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { AgentConfig, ApiConfig } from '@ministryofjustice/hmpps-rest-client'
@@ -91,6 +92,38 @@ describe('CommunitySupportApiClient tests', () => {
       await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).rejects.toMatchObject({
         responseStatus: 404,
       })
+    })
+  })
+
+  describe('getNonContactSession', () => {
+    const caseReference = 'AB1234CD'
+    const sessionId = '22222222-2222-4222-8222-222222222222'
+
+    it('fetches the activity summary using system authentication', async () => {
+      const session: NonContactSessionBffResponseDto = {
+        pageTitle: 'View activity',
+        heading: 'Activity details',
+        backLink: { href: `/referral/${caseReference}/notes`, text: 'Back' },
+        summaryList: { rows: [{ key: { text: 'Duration' }, value: { text: '30 minutes' } }] },
+      }
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/non-contact-session/${sessionId}`)
+        .reply(200, session)
+
+      await expect(communitySupportApiClient.getNonContactSession(caseReference, sessionId, 'user1')).resolves.toEqual(
+        session,
+      )
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates a missing activity response', async () => {
+      nock('http://localhost:8080')
+        .get(`/bff/referral/${caseReference}/non-contact-session/${sessionId}`)
+        .reply(404, { message: 'Activity not found' })
+
+      await expect(
+        communitySupportApiClient.getNonContactSession(caseReference, sessionId, 'user1'),
+      ).rejects.toMatchObject({ responseStatus: 404 })
     })
   })
 

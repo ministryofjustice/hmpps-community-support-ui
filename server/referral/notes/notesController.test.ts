@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import type {
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   ReferenceDataReferralPathwaysDto,
   ReferralNotesBffResponseDto,
 } from '@community-support-api'
@@ -48,6 +49,8 @@ describe('NotesController', () => {
 
     referralService = {
       getReferralNotes: jest.fn().mockResolvedValue(notesResponse),
+      getCaseNote: jest.fn(),
+      getNonContactSession: jest.fn(),
     } as unknown as jest.Mocked<ReferralService>
 
     req = {
@@ -87,6 +90,7 @@ describe('NotesController', () => {
       await controller.showCaseNote(req, res)
 
       expect(referralService.getCaseNote).toHaveBeenCalledWith(caseReference, caseNoteId, 'testuser')
+      expect(referralService.getNonContactSession).not.toHaveBeenCalled()
       const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
       expect(getContent()).toBe(note)
       expect(SummaryListPagePresenter.prototype.renderPage).toHaveBeenCalledWith(res)
@@ -109,6 +113,46 @@ describe('NotesController', () => {
       await expect(controller.showCaseNote(req, res)).rejects.toBe(error)
       expect(SummaryListPagePresenter).not.toHaveBeenCalled()
       expect(SummaryListPagePresenter.prototype.renderPage).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('showNonContactSession', () => {
+    const sessionId = '22222222-2222-4222-8222-222222222222'
+    const session: NonContactSessionBffResponseDto = {
+      pageTitle: 'View activity',
+      heading: 'Activity details',
+      backLink: { href: `/referral/${caseReference}/notes`, text: 'Back to notes' },
+      summaryList: { rows: [{ key: { text: 'Duration' }, value: { text: '30 minutes' } }] },
+    }
+
+    it('renders the activity using only the non-contact endpoint', async () => {
+      referralService.getNonContactSession.mockResolvedValue(session)
+      req.params.sessionId = sessionId
+
+      await controller.showNonContactSession(req, res)
+
+      expect(referralService.getNonContactSession).toHaveBeenCalledWith(caseReference, sessionId, 'testuser')
+      expect(referralService.getCaseNote).not.toHaveBeenCalled()
+      const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
+      expect(getContent()).toBe(session)
+      expect(SummaryListPagePresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it('returns 404 when the activity is missing', async () => {
+      referralService.getNonContactSession.mockRejectedValue({ responseStatus: 404 })
+      req.params.sessionId = sessionId
+      await expect(controller.showNonContactSession(req, res)).rejects.toMatchObject({ status: 404 })
+      expect(referralService.getCaseNote).not.toHaveBeenCalled()
+      expect(SummaryListPagePresenter).not.toHaveBeenCalled()
+    })
+
+    it('propagates other endpoint errors', async () => {
+      const error = new Error('API unavailable')
+      referralService.getNonContactSession.mockRejectedValue(error)
+      req.params.sessionId = sessionId
+      await expect(controller.showNonContactSession(req, res)).rejects.toBe(error)
+      expect(referralService.getCaseNote).not.toHaveBeenCalled()
+      expect(SummaryListPagePresenter).not.toHaveBeenCalled()
     })
   })
 
