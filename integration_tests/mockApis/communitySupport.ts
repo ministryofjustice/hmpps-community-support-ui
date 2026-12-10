@@ -2,6 +2,7 @@ import type { SuperAgentRequest } from 'superagent'
 import {
   AdditionalSupportNeedsDto,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   AppointmentIcsResponse,
   ConfirmPersonDetailsBffDto,
   CommunitySupportRiskDto,
@@ -787,6 +788,23 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: note,
+      },
+    }),
+  stubGetNonContactSession: (
+    session: NonContactSessionBffResponseDto,
+    caseReference: string,
+    sessionId: string,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/non-contact-session/${sessionId}`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: session,
       },
     }),
   stubGetReferralPathways: (pathways: object, caseReference: string, httpStatus = 200): SuperAgentRequest =>

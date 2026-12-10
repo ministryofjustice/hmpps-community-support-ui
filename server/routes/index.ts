@@ -156,6 +156,10 @@ export default function routes({
     notesController.submitCheckYourAnswers(req, res),
   )
 
+  get('/referral/:caseReference/notes/non-contact-session/:sessionId', (req, res) =>
+    notesController.showNonContactSession(req, res),
+  )
+
   get('/referral/:caseReference/notes/:caseNoteId', (req, res) => notesController.showCaseNote(req, res))
 
   get('/referral/:caseReference/appointment/select-type', (req, res) =>
