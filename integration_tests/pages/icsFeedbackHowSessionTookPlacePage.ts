@@ -48,6 +48,10 @@ export default class IcsFeedbackHowSessionTookPlacePage extends AbstractPage {
     return `/ics-feedback/${caseRefId}/session-details`
   }
 
+  static howSessionTookPlaceUrl(caseRefId: string) {
+    return `/ics-feedback/${caseRefId}/how-session-took-place`
+  }
+
   private constructor(page: Page) {
     super(page)
     this.header = page.locator('h1')

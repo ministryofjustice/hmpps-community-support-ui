@@ -1452,6 +1452,53 @@
         "yesText": "Yes",
         "noText": "No"
       },
+      "howSessionTookPlace": {
+        "pageHeaders": {
+          "ICS": "How did the ICS take place?",
+          "CONTACT_SESSION": "How did the contact session take place?",
+          "PRE_RELEASE_SESSION": "How did the pre-release session take place?",
+          "POST_RELEASE_SESSION": "How did the post-release session take place?",
+          "HANDOVER_SESSION": "How did the handover session take place?"
+        },
+        "submitButtonText": "Continue",
+          "submitHref": "/ics-feedback/{{ caseRef }}/how-session-took-place",
+          "backLink": "/ics-feedback/{{ caseRef }}/did-session-take-place",
+            "groupHeadings": {
+              "inPerson": "In person",
+              "remote": "Remote"
+            },
+            "radioItems": {
+              "phone": {
+                "text": "Phone call",
+                "label": "Reason session is not in person"
+              },
+              "video": {
+                "text": "Video call",
+                "label": "Reason session is not in person"
+              },
+              "prison": {
+                "text": "Prison",
+                "label": "Select prison"
+              },
+              "probation": {
+                "text": "Probation office",
+                "label": "Select probation office"
+              },
+              "somewhereElse": {
+                "text": "Another address",
+                "addressLabels": {
+                  "address1": "Address line 1",
+                  "address2": "Address line 2 (optional)",
+                  "townOrCity": "Town or city",
+                  "county": "County (optional)",
+                  "postcode": "Postcode"
+                }
+              },
+              "inPerson": {
+                "text": "In person"
+              }
+            }
+          },
       "attendance": {
         "pageHeader": "ICS attendance",
         "description": "The date and time of the session are a permanent record of where this person was. If the session started late, you must record this as part of the feedback.",
@@ -1826,7 +1873,8 @@
           }
         },
         "submitButtonText": "Continue",
-        "backLinkHref": "/ics-feedback/{{ id }}/did-session-take-place"
+        "backLinkDidSessionTakePlaceHref": "/ics-feedback/{{ id }}/did-session-take-place",
+        "backLinkHowSessionTookPlaceHref": "/ics-feedback/{{ id }}/how-session-took-place"
       },
       "whyDidTheSessionNotHappen": {
         "whyDidSessionNotHappenRadio": {
