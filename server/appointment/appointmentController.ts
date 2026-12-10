@@ -738,24 +738,15 @@ class AppointmentController {
     const { username } = res.locals.user
     const caseRefId = req.params.caseRefId as string
     const { icsFeedbackSubmission } = req.session
-    const { appointmentType } = await this.appointmentService.getIcsFeedbackDidSessionTakePlace(
+    const { probationOffices, appointmentType } = await this.appointmentService.getIcsFeedbackHowSessionTookPlace(
       caseRefId,
       icsFeedbackSubmission.appointmentId,
       username,
     )
 
-    const [probationOffices, referralInformation] = await Promise.all([
-      this.referenceDataService.getProbationOffices(),
-      this.referralService.getReferralInformation(caseRefId, username),
-    ])
     const submitted = getFlashedFormValues(req)
     const howSessionTookPlaceSession = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
-    const validationErrors: ErrorMiddlewareErrors = formatDynamicErrorMessages(
-      res.locals.errors,
-      '{{ firstname }}',
-      referralInformation.firstName,
-    )
-    res.locals.errors = validationErrors
+    const validationErrors = res.locals.errors
 
     const presenter = new HowSessionTookPlacePresenter(
       caseRefId,

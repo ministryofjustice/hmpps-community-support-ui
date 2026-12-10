@@ -76,6 +76,7 @@ import type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  IcsFeedbackHowSessionTookPlaceBffDto,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
@@ -190,6 +191,16 @@ export default class CommunitySupportApiClient extends RestClient {
       { path: `/bff/ics-feedback/${caseRefId}/did-session-take-place`, data: { icsId } },
       asSystem(username),
     )
+  }
+
+  getIcsFeedbackHowSessionTookPlace(
+    caseRefId: string,
+    icsId: string,
+    username: string,
+  ): Promise<IcsFeedbackHowSessionTookPlaceBffDto> {
+    return this.get({ 
+       path: `/bff/ics-feedback/${caseRefId}/ics/${encodeURIComponent(icsId)}/how-session-took-place`,
+    }, asSystem(username))
   }
 
   getIcsFeedbackSessionDetails(

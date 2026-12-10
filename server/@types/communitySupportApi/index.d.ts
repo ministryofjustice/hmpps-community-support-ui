@@ -104,6 +104,7 @@ type IcsFeedbackIdentifiedAdditionalNeedsBffDto = components['schemas']['IcsFeed
 type IcsFeedbackHowTheyTriedToContactThePersonBffDto =
   components['schemas']['IcsFeedbackHowTheyTriedToContactThePersonBffDto']
 type IcsFeedbackDidSessionTakePlaceBffDto = components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
+type IcsFeedbackHowSessionTookPlaceBffDto = components['schemas']['IcsFeedbackHowSessionTookPlaceBffDto']
 type IcsFeedbackCheckAnswersBffDto = components['schemas']['IcsFeedbackCheckAnswersBffDto']
 type IcsFeedbackAttendanceBffDto = components['schemas']['IcsFeedbackAttendanceBffDto']
 type IcsFeedbackSessionDetailsBffDto = components['schemas']['IcsFeedbackSessionDetailsBffDto']
@@ -215,4 +216,5 @@ export type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  IcsFeedbackHowSessionTookPlaceBffDto,
 }
