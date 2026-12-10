@@ -1,8 +1,8 @@
-import type { MojPagination, MojSortableTable } from '@moj-frontend'
+import type { MojSortableTable } from '@moj-frontend'
 import { format } from 'date-fns'
 import { GovukFrontendTableRow } from '@govuk-frontend'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
-import { ReportsViewModel, PageData, TableData } from './reportViewModel'
+import { ReportsViewModel, TableData } from './reportViewModel'
 import { ReportBffResponse, ReportContent } from '../services/ReportService'
 
 export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsViewModel> {
@@ -40,51 +40,6 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
       },
     }
   }
-}
-
-const buildPaginationResults = (currentPage: number, size: number, totalElements: number) => {
-  const from = (currentPage - 1) * size + 1
-  const to = Math.min(currentPage * size, totalElements)
-  return {
-    count: totalElements.toString(),
-    from: from.toString(),
-    to: to.toString(),
-    text: 'results',
-  }
-}
-
-const buildPaginationItems = (current: number, total: number, basePath: string) => {
-  const start = Math.max(1, current - 1)
-  const length = Math.min(start + 2, total)
-  const items = []
-  // eslint-disable-next-line no-plusplus
-  for (let i = start; i <= length; i++) {
-    items.push({
-      number: i.toString(),
-      current: i === current,
-      href: `${basePath}?page=${i}`,
-    })
-  }
-  return items
-}
-
-const buildPagination = (basePath: string, content: PageData): MojPagination => {
-  const { totalPages, size, totalElements, page } = content
-  const currentPage = page + 1
-
-  const pagination = {} as MojPagination
-  if (currentPage > 1) {
-    pagination.previous = { href: `${basePath}?page=${currentPage - 1}` }
-  }
-  if (totalPages > currentPage) {
-    pagination.next = { href: `${basePath}?page=${currentPage + 1}` }
-  }
-  pagination.attributes = {
-    'data-testid': 'referral-pagination',
-  }
-  pagination.items = buildPaginationItems(currentPage, totalPages, basePath)
-  pagination.results = buildPaginationResults(currentPage, size, totalElements)
-  return pagination
 }
 
 const buildTable = (

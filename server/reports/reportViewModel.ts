@@ -19,10 +19,3 @@ export type ReportsViewModel = TableData & {
   title: string
   addReportButton: GovukFrontendButton
 }
-
-export interface PageData {
-  page: number
-  size: number
-  totalElements: number
-  totalPages: number
-}

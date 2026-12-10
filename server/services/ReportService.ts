@@ -14,7 +14,7 @@ export interface ReportBffResponse {
 export default class ReportService {
   constructor(private communitySupportApiClient: CommunitySupportApiClient) {}
 
-  getReports(caseReference: string, username: string): Promise<ReportBffResponse> {
+  getReports(caseReference: string, _username: string): Promise<ReportBffResponse> {
     if (caseReference.startsWith('E')) {
       return Promise.resolve({
         reports: [
