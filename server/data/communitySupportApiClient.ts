@@ -198,9 +198,12 @@ export default class CommunitySupportApiClient extends RestClient {
     icsId: string,
     username: string,
   ): Promise<IcsFeedbackHowSessionTookPlaceBffDto> {
-    return this.get({ 
-       path: `/bff/ics-feedback/${caseRefId}/ics/${encodeURIComponent(icsId)}/how-session-took-place`,
-    }, asSystem(username))
+    return this.get(
+      {
+        path: `/bff/ics-feedback/${caseRefId}/ics/${encodeURIComponent(icsId)}/how-session-took-place`,
+      },
+      asSystem(username),
+    )
   }
 
   getIcsFeedbackSessionDetails(

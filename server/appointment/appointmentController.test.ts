@@ -1543,6 +1543,7 @@ describe('AppointmentController', () => {
 
     beforeEach(() => {
       IcsFeedbackHowSessionTookPlacePresenter.prototype.renderPage = jest.fn()
+      HowSessionTookPlacePresenter.prototype.renderPage = jest.fn()
       ;(appointmentService.getIcsFeedbackDidSessionTakePlace as jest.Mock).mockResolvedValue({
         sessionMethod: mockIcsAppointment.sessionMethod,
         appointmentType: mockIcsAppointment.appointmentType,
@@ -1842,6 +1843,10 @@ describe('AppointmentController', () => {
         const submitted = { sessionTakePlace: 'ByPhone', ByPhone: '' }
         icsFeedbackReq.flash = jest.fn().mockReturnValue([JSON.stringify(submitted)])
         referralService.getReferralInformation.mockResolvedValue(referralInformationInCommunity)
+        ;(appointmentService.getIcsFeedbackHowSessionTookPlace as jest.Mock).mockResolvedValue({
+          probationOffices: probationOfficesData,
+          appointmentType: 'ICS',
+        })
 
         await appointmentController.showHowSessionTookPlace(icsFeedbackReq, icsFeedbackRes)
 
@@ -1849,7 +1854,7 @@ describe('AppointmentController', () => {
           'ics-123',
           probationOfficesData,
           submitted,
-          expect.anything(),
+          undefined,
           'ICS',
           undefined,
         )
@@ -1858,6 +1863,10 @@ describe('AppointmentController', () => {
       it('redisplays the saved method when returning to the form', async () => {
         icsFeedbackReq.flash = jest.fn().mockReturnValue([])
         referralService.getReferralInformation.mockResolvedValue(referralInformationInCommunity)
+        ;(appointmentService.getIcsFeedbackHowSessionTookPlace as jest.Mock).mockResolvedValue({
+          probationOffices: probationOfficesData,
+          appointmentType: 'ICS',
+        })
         icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace = {
           type: 'IN_PERSON_PROBATION_OFFICE',
           pdu: 'Derby',
@@ -1869,7 +1878,7 @@ describe('AppointmentController', () => {
           'ics-123',
           probationOfficesData,
           undefined,
-          expect.anything(),
+          undefined,
           'ICS',
           {
             type: 'IN_PERSON_PROBATION_OFFICE',

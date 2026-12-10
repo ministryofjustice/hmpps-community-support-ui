@@ -745,7 +745,9 @@ class AppointmentController {
     )
 
     const submitted = getFlashedFormValues(req)
-    const howSessionTookPlaceSession = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
+    const howSessionTookPlaceSession = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace as
+      | SessionMethodRequest
+      | undefined
     const validationErrors = res.locals.errors
 
     const presenter = new HowSessionTookPlacePresenter(
