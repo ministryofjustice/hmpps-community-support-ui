@@ -2,6 +2,7 @@ import { IcsFeedbackSubmissionResponse } from '@community-support-api'
 import { GovukFrontendSummaryList } from '@govuk-frontend'
 import { ViewSessionFeedbackContent, ViewSessionFeedbackViewModel } from './ViewSessionFeedbackViewModel'
 import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
+import { createMailtoLink, escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
 
 export interface AttendedSessionFeedbackRowInput {
   content: ViewSessionFeedbackContent['sessionFeedback']['attended']
@@ -65,11 +66,14 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
       pageTitle: content.pageTitle,
       pageHeader: content.pageHeader,
       backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
+      feedbackSubmissionDetailsSummary: this.buildFeedbackSubmissionDetailsSummary(content),
+      recordSessionAttendanceSummary: this.buildRecordSessionAttendanceSummary(content),
       sessionDetailsSummary: didSessionHappen ? this.buildSessionDetailsSummary(content) : undefined,
-      recordSessionAttendanceSummary: didSessionHappen ? undefined : this.buildRecordSessionAttendanceSummary(content),
       sessionFeedbackSummary: this.buildSessionFeedbackSummary(content),
       issuesAndConcernsSummary: didSessionHappen ? this.buildIssuesAndConcernsSummary(content) : undefined,
-      additionalSupportNeedsSummary: didSessionHappen ? this.buildAdditionalSupportNeedsSummary(content) : undefined,
+      additionalSupportNeedsSummary: didSessionHappen
+        ? this.buildAdditionalSupportNeedsSummary(content, this.icsFeedbackSubmissionResponse.additionalSupportNeeds)
+        : undefined,
       nextStepsSummary: didSessionHappen ? this.buildNextStepsSummary(content) : undefined,
       subNavigationArgs: this.getSubNavArgs(layout),
     }
@@ -77,6 +81,27 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
 
   getTemplatePath(): string {
     return 'appointment/viewSessionFeedback'
+  }
+
+  private buildFeedbackSubmissionDetailsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
+    const { feedbackSubmittedBy } = this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails
+    const name = escapeSpecialHtmlCharacters(feedbackSubmittedBy.fullName || content.noneText)
+    const emailHeading = escapeSpecialHtmlCharacters(content.feedbackSubmissionDetails.emailAddress)
+    const emailLink =
+      createMailtoLink(feedbackSubmittedBy.fullName, feedbackSubmittedBy.emailAddress, true) ||
+      escapeSpecialHtmlCharacters(content.noneText)
+
+    return {
+      card: { title: { text: content.feedbackSubmissionDetails.title } },
+      rows: [
+        {
+          key: { text: content.feedbackSubmissionDetails.submittedBy },
+          value: {
+            html: `${name}<h3 class="govuk-heading-s govuk-!-margin-top-3 govuk-!-margin-bottom-1">${emailHeading}</h3>${emailLink}`,
+          },
+        },
+      ],
+    }
   }
 
   private buildSessionDetailsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
@@ -156,28 +181,43 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
   }
 
   private buildIssuesAndConcernsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
-    const identified = this.icsFeedbackSubmissionResponse.issuesOrConcernsIdentified
+    const { issuesOrConcernsIdentified, issuesOrConcernsNotifyProbationPractitioner } =
+      this.icsFeedbackSubmissionResponse
+    let notificationChoice = content.noneText
+    if (typeof issuesOrConcernsNotifyProbationPractitioner === 'boolean') {
+      notificationChoice = issuesOrConcernsNotifyProbationPractitioner ? content.yesText : content.noText
+    }
 
     return {
       card: { title: { text: content.issuesAndConcerns.title } },
       rows: [
         {
           key: { text: content.issuesAndConcerns.identified },
-          value: { text: identified || content.noneText },
+          value: { text: issuesOrConcernsIdentified || content.noneText },
+        },
+        {
+          key: { text: content.issuesAndConcerns.notifyProbationPractitioner },
+          value: { text: notificationChoice },
         },
       ],
     }
   }
 
-  private buildAdditionalSupportNeedsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
+  private buildAdditionalSupportNeedsSummary(
+    content: ViewSessionFeedbackContent,
+    additionalSupportNeeds?: string | null,
+  ): GovukFrontendSummaryList {
+    const details = additionalSupportNeeds?.trim()
+    const answer = details
+      ? `<p>${content.yesText}</p><p>${escapeSpecialHtmlCharacters(details)}</p>`
+      : `<p>${content.noText}</p>`
+
     return {
       card: { title: { text: content.additionalSupportNeeds.title } },
       rows: [
         {
-          key: { text: content.additionalSupportNeeds.identified },
-          value: {
-            text: this.icsFeedbackSubmissionResponse.additionalSupportNeeds || content.noneText,
-          },
+          key: { text: content.additionalSupportNeeds.didYouIdentify },
+          value: { html: answer },
         },
       ],
     }

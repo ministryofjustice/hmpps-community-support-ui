@@ -15,7 +15,7 @@ export default class ViewIcsSessionFeedbackPage extends AbstractPage {
   private constructor(page: Page) {
     super(page)
 
-    this.header = page.locator('h1', { hasText: 'View session feedback' })
+    this.header = page.locator('h1', { hasText: 'View ICS feedback' })
     this.backLink = page.getByRole('link', { name: 'Back', exact: true })
     this.sessionFeedbackSummary = page.getByRole('heading', { name: 'Session feedback' })
   }

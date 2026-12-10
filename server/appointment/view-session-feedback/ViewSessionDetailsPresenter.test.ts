@@ -23,7 +23,7 @@ describe('ViewSessionDetailsPresenter', () => {
       expect.objectContaining({
         content: expect.objectContaining({
           pageHeader: 'Session details',
-          pageTitle: globalContent.icsFeedback.id.session.id.sessionDetails.title,
+          pageTitle: globalContent.icsFeedback.id.session.layout.sessionDetailsSideTabText,
           backLink: { href: `/progress/${caseRefId}` },
           appointmentDetailsSummary: expect.objectContaining({
             card: { title: { text: 'Appointment details' } },

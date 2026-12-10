@@ -26,7 +26,7 @@ describe('ViewSessionFeedbackPresenter', () => {
     const viewModel = renderViewModel()
 
     expect(res.render).toHaveBeenCalledWith('appointment/viewSessionFeedback', expect.anything())
-    expect(viewModel.pageHeader).toBe('View session feedback')
+    expect(viewModel.pageHeader).toBe('View ICS feedback')
     expect(viewModel.backLink).toEqual({ href: `/progress/${caseRefId}` })
     expect(viewModel.subNavigationArgs).toEqual({
       label: globalContent.icsFeedback.id.session.layout.sideNavigationLabel,
@@ -45,23 +45,62 @@ describe('ViewSessionFeedbackPresenter', () => {
     })
   })
 
+  it.each([true, false])('shows feedback submission details when the session happened is %s', didSessionHappen => {
+    const viewModel = renderViewModel(
+      IcsFeedbackResponseFactory.build({
+        recordSessionDidSessionHappen: didSessionHappen,
+        sessionFeedbackAppointmentDetails: {
+          feedbackSubmittedBy: { fullName: 'The author', emailAddress: 'author@example.com' },
+        },
+      }),
+    )
+
+    expect(viewModel.feedbackSubmissionDetailsSummary).toEqual({
+      card: { title: { text: 'Feedback submission details' } },
+      rows: [
+        {
+          key: { text: 'Submitted by' },
+          value: {
+            html: 'The author<h3 class="govuk-heading-s govuk-!-margin-top-3 govuk-!-margin-bottom-1">Email address</h3><a href="mailto:author@example.com" class="govuk-link">author@example.com</a>',
+          },
+        },
+      ],
+    })
+  })
+
   it('shows attended-session feedback', () => {
     const viewModel = renderViewModel(
       IcsFeedbackResponseFactory.build({
         recordSessionDidSessionHappen: true,
+        recordSessionDidPersonAttend: true,
         sessionFeedbackWhatHappened: 'Discussed the action plan',
         sessionFeedbackBehaviour: 'Engaged',
         sessionFeedbackStrengthsIdentified: 'Good communication',
         sessionDetailsWasPersonLate: true,
         sessionDetailsLateReason: 'Missed the bus',
         sessionDetailsDuration: '45 minutes',
+        issuesOrConcernsNotifyProbationPractitioner: true,
       }),
     )
 
+    expect(viewModel.recordSessionAttendanceSummary?.card?.title?.text).toBe('ICS attendance')
+    expect(viewModel.recordSessionAttendanceSummary?.rows).toEqual([
+      { key: { text: 'Did the session happen?' }, value: { text: 'Yes' } },
+      { key: { text: 'Did Alex come to the appointment?' }, value: { text: 'Yes' } },
+    ])
     expect(viewModel.sessionDetailsSummary?.rows).toEqual([
       { key: { text: 'Was Alex late?' }, value: { text: 'Yes' } },
-      { key: { text: 'Why Alex was late' }, value: { text: 'Missed the bus' } },
+      { key: { text: 'Reason they were late' }, value: { text: 'Missed the bus' } },
       { key: { text: 'Session duration' }, value: { text: '45 minutes' } },
+    ])
+    expect(viewModel.issuesAndConcernsSummary?.rows).toEqual([
+      { key: { text: 'Issues or concerns identified' }, value: { text: 'None' } },
+      {
+        key: {
+          text: 'Do you want us to send an email to the probation practitioner about the issues or concerns?',
+        },
+        value: { text: 'Yes' },
+      },
     ])
     expect(viewModel.sessionFeedbackSummary.rows).toEqual([
       { key: { text: 'What happened in the session' }, value: { text: 'Discussed the action plan' } },
@@ -69,8 +108,57 @@ describe('ViewSessionFeedbackPresenter', () => {
       { key: { text: 'Strengths identified' }, value: { text: 'Good communication' } },
     ])
     expect(viewModel.issuesAndConcernsSummary).toBeDefined()
-    expect(viewModel.additionalSupportNeedsSummary).toBeDefined()
+    expect(viewModel.additionalSupportNeedsSummary?.rows).toEqual([
+      {
+        key: { text: 'Did you identify anything else they need support with?' },
+        value: { html: '<p>No</p>' },
+      },
+    ])
     expect(viewModel.nextStepsSummary).toBeDefined()
+  })
+
+  it('shows additional support details under Yes when identified', () => {
+    const viewModel = renderViewModel(
+      IcsFeedbackResponseFactory.build({
+        recordSessionDidSessionHappen: true,
+        additionalSupportNeeds: 'Needs help with reading',
+      }),
+    )
+
+    expect(viewModel.additionalSupportNeedsSummary).toEqual({
+      card: { title: { text: 'Additional support needs' } },
+      rows: [
+        {
+          key: { text: 'Did you identify anything else they need support with?' },
+          value: { html: '<p>Yes</p><p>Needs help with reading</p>' },
+        },
+      ],
+    })
+  })
+
+  it('shows No without details when no additional support needs were identified', () => {
+    const viewModel = renderViewModel(
+      IcsFeedbackResponseFactory.build({
+        recordSessionDidSessionHappen: true,
+        additionalSupportNeeds: null,
+      }),
+    )
+
+    expect(viewModel.additionalSupportNeedsSummary).toEqual({
+      card: { title: { text: 'Additional support needs' } },
+      rows: [
+        {
+          key: { text: 'Did you identify anything else they need support with?' },
+          value: { html: '<p>No</p>' },
+        },
+      ],
+    })
+  })
+
+  it('uses ICS details as the session details title', () => {
+    const viewModel = renderViewModel()
+
+    expect(viewModel.sessionDetailsSummary?.card?.title?.text).toBe('ICS details')
   })
 
   it('shows the reason the session did not happen when the person attended', () => {

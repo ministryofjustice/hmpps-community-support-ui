@@ -43,8 +43,8 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
     const { id: content, layout } = this.globalContent().icsFeedback.id.session
 
     return {
-      pageTitle: content.sessionDetails.title,
-      pageHeader: content.sessionDetails.title,
+      pageTitle: layout.sessionDetailsSideTabText,
+      pageHeader: layout.sessionDetailsSideTabText,
       backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
       appointmentDetailsSummary: this.buildAppointmentDetailsSummary(content),
       subNavigationArgs: this.getSubNavArgs(layout),

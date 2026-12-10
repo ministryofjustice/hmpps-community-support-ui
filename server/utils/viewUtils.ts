@@ -48,7 +48,12 @@ export const govFrontendSummaryList = (
   attributes,
 })
 
-export const createMailtoLink = (fullName: string, emailAddress: string): string => {
+export const createMailtoLink = (fullName: string, emailAddress: string, emailOnly = false): string => {
+  if (emailOnly) {
+    const email = escapeSpecialHtmlCharacters(emailAddress || '')
+    return email ? `<a href="mailto:${email}" class="govuk-link">${email}</a>` : ''
+  }
+
   if (!fullName) return 'Unknown'
   if (!emailAddress) return fullName
 

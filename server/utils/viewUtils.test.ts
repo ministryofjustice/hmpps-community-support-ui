@@ -1,7 +1,25 @@
 import { runtime } from 'nunjucks'
-import ViewUtils from './viewUtils'
+import ViewUtils, { createMailtoLink } from './viewUtils'
 
 describe('ViewUtils', () => {
+  describe('createMailtoLink', () => {
+    it('preserves the inline format without an email heading', () => {
+      expect(createMailtoLink('Author', 'author@example.com')).toBe(
+        'Author (<a href="mailto:author@example.com" class="govuk-link">author@example.com</a>)',
+      )
+    })
+
+    it('returns only the email link when requested', () => {
+      expect(createMailtoLink('Author', 'author@example.com', true)).toBe(
+        '<a href="mailto:author@example.com" class="govuk-link">author@example.com</a>',
+      )
+    })
+
+    it('shows no link when the email is missing', () => {
+      expect(createMailtoLink('Author', '', true)).toBe('')
+    })
+  })
+
   describe('escape', () => {
     it('escapes HTML tags', () => {
       expect(ViewUtils.escape('<ul class="foo">')).toBe('&lt;ul class=&quot;foo&quot;&gt;')

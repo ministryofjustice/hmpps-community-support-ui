@@ -1593,8 +1593,8 @@
           "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
         },
         "id": {
-          "pageTitle": "View session feedback",
-          "pageHeader": "View session feedback",
+          "pageTitle": "View ICS feedback",
+          "pageHeader": "View ICS feedback",
           "backLink": "/progress/{{ id }}",
           "noneText": "None",
           "yesText": "Yes",
@@ -1622,20 +1622,25 @@
               "informedByEmail": "Email"
             }
           },
+          "feedbackSubmissionDetails": {
+            "title": "Feedback submission details",
+            "submittedBy": "Submitted by",
+            "emailAddress": "Email address"
+          },
           "sessionDetails": {
-            "title": "Session details",
+            "title": "ICS details",
             "wasPersonLate": "Was {{ firstname }} late?",
-            "whyWereTheyLate": "Why {{ firstname }} was late",
+            "whyWereTheyLate": "Reason they were late",
             "duration": "Session duration",
             "notApplicable": "Not applicable because the session did not happen"
           },
           "recordSessionAttendance": {
-            "title": "Record session attendance",
+            "title": "ICS attendance",
             "didSessionHappen": "Did the session happen?",
             "didPersonAttend": "Did {{ firstname }} come to the appointment?"
           },
           "sessionFeedback": {
-            "title": "Session feedback",
+            "title": "ICS feedback",
             "attended": {
               "whatHappened": "What happened in the session",
               "behaviour": "How {{ firstname }} behaved",
@@ -1656,11 +1661,12 @@
           },
           "issuesAndConcerns": {
             "title": "Issues or concerns",
-            "identified": "Issues or concerns identified"
+            "identified": "Issues or concerns identified",
+            "notifyProbationPractitioner": "Do you want us to send an email to the probation practitioner about the issues or concerns?"
           },
           "additionalSupportNeeds": {
-            "title": "Needs and additional support",
-            "identified": "New support needs identified"
+            "title": "Additional support needs",
+            "didYouIdentify": "Did you identify anything else they need support with?"
           },
           "nextSteps": {
             "title": "Next steps",
