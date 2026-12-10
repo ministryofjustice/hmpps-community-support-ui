@@ -19,6 +19,7 @@ import type {
   ReferralAppointmentsBffResponseDto,
   ReferralNotesBffResponseDto,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   IcsFeedbackSubmission,
   IcsFeedbackSubmissionResponse,
   ChangeAppointmentDetails,
@@ -270,6 +271,14 @@ export default class CommunitySupportApiClient extends RestClient {
 
   getCaseNote(caseReference: string, caseNoteId: string, username: string): Promise<CaseNoteBffResponseDto> {
     return this.get({ path: `/bff/referral/${caseReference}/case-note/${caseNoteId}` }, asSystem(username))
+  }
+
+  getNonContactSession(
+    caseReference: string,
+    sessionId: string,
+    username: string,
+  ): Promise<NonContactSessionBffResponseDto> {
+    return this.get({ path: `/bff/referral/${caseReference}/non-contact-session/${sessionId}` }, asSystem(username))
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {

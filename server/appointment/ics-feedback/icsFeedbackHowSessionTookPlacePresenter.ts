@@ -9,6 +9,7 @@ import {
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { govFrontendSummaryList, govFrontendSummaryListRow } from '../../utils/viewUtils'
+import getSessionTypeLabel from './sessionTypeLabel'
 
 export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBase<IcsFeedbackHowSessionTookPlaceViewModel> {
   constructor(
@@ -22,29 +23,12 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
     super()
   }
 
-  private sessionTypeLabel(): string {
-    switch (this.appointmentType) {
-      case 'ICS':
-        return 'ICS'
-      case 'CONTACT_SESSION':
-        return 'contact session'
-      case 'PRE_RELEASE_SESSION':
-        return 'pre-release session'
-      case 'POST_RELEASE_SESSION':
-        return 'post-release session'
-      case 'HANDOVER_SESSION':
-        return 'handover session'
-      default:
-        return 'session'
-    }
-  }
-
   private methodTitle(): string {
     if (this.appointmentType === 'ICS') {
       return 'ICS method'
     }
 
-    const sessionTypeLabel = this.sessionTypeLabel()
+    const sessionTypeLabel = getSessionTypeLabel(this.appointmentType)
     return `${sessionTypeLabel.charAt(0).toUpperCase()}${sessionTypeLabel.slice(1)} method`
   }
 
@@ -54,7 +38,7 @@ export default class IcsFeedbackHowSessionTookPlacePresenter extends PresenterBa
       type in content.pageHeaders
         ? content.pageHeaders[type as keyof typeof content.pageHeaders]
         : content.pageHeaders.default
-    return pageHeaderTemplate.replace('{{ sessionTypeLabel }}', this.sessionTypeLabel())
+    return pageHeaderTemplate.replace('{{ sessionTypeLabel }}', getSessionTypeLabel(this.appointmentType))
   }
 
   private buildSessionLocationLines(): string[] {

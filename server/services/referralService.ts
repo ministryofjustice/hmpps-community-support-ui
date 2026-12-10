@@ -7,6 +7,7 @@ import {
   ReferralAppointmentsBffResponseDto,
   ReferralNotesBffResponseDto,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   ReferenceDataReferralPathwaysDto,
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
@@ -106,6 +107,14 @@ export default class ReferralService {
 
   getCaseNote(caseReference: string, caseNoteId: string, username: string): Promise<CaseNoteBffResponseDto> {
     return this.communitySupportApiClient.getCaseNote(caseReference, caseNoteId, username)
+  }
+
+  getNonContactSession(
+    caseReference: string,
+    sessionId: string,
+    username: string,
+  ): Promise<NonContactSessionBffResponseDto> {
+    return this.communitySupportApiClient.getNonContactSession(caseReference, sessionId, username)
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {

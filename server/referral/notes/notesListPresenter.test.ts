@@ -5,8 +5,13 @@ import NotesListPresenter from './notesListPresenter'
 describe('NotesListPresenter', () => {
   const caseReference = 'AB1234CD'
 
-  const note = (title: string, detailsTruncated = false): ReferralNoteOrNonContactSessionDto => ({
+  const note = (
+    title: string,
+    detailsTruncated = false,
+    noteType: ReferralNoteOrNonContactSessionDto['noteType'] = 'CASE_NOTE',
+  ): ReferralNoteOrNonContactSessionDto => ({
     id: title === 'First note' ? '11111111-1111-4111-8111-111111111111' : '22222222-2222-4222-8222-222222222222',
+    noteType,
     createdAt: '2026-10-09T14:30:00',
     createdBy: 'Jane Smith',
     title,
@@ -19,7 +24,7 @@ describe('NotesListPresenter', () => {
   ): ReferralNotesBffResponseDto => ({
     fullName: 'John Smith',
     notesAndNonContactSessions: {
-      content: [note('First note'), note('Second note', true)],
+      content: [note('First note'), note('Second note', true, 'NON_CONTACT_SESSION')],
       page: 0,
       size: 25,
       totalElements: 2,
@@ -53,7 +58,7 @@ describe('NotesListPresenter', () => {
         createdAt: '2026-10-09T14:30:00',
         createdBy: 'Jane Smith',
         title: 'Second note',
-        viewDetailsHref: `/referral/${caseReference}/notes/22222222-2222-4222-8222-222222222222`,
+        viewDetailsHref: `/referral/${caseReference}/notes/non-contact-session/22222222-2222-4222-8222-222222222222`,
         details: 'Some details about the referral',
         detailsTruncated: true,
       },
