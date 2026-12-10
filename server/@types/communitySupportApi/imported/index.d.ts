@@ -293,6 +293,23 @@ export interface paths {
     patch: operations['updateServiceDaysPage']
     trace?: never
   }
+  '/draft-referral/{referralId}/sentence': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Select a sentence for a draft referral */
+    patch: operations['selectSentence']
+    trace?: never
+  }
   '/draft-referral/{referralId}/probation-practitioner-details': {
     parameters: {
       query?: never
@@ -1248,6 +1265,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/draft-referral/{referralId}/sentences': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get possible sentences for a draft referral */
+    get: operations['getSentenceCandidates']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/draft-referral/{referralId}/probation-practitioner-details': {
     parameters: {
       query?: never
@@ -1897,6 +1931,28 @@ export interface components {
        */
       service_days?: number
     }
+    SelectSentenceRequest: {
+      sentenceId: string
+    }
+    OffenceSentenceInfoBffResponseDto: {
+      firstName: string
+      lastName: string
+      crn: string
+      dateOfBirth: string
+      offenceSentenceInfo: components['schemas']['OffenceSentenceInfoBffResponseDtoInfo']
+    }
+    OffenceSentenceInfoBffResponseDtoInfo: {
+      sentenceId?: string | null
+      offence?: string | null
+      offenceSubCategory?: string | null
+      outcome?: string | null
+      /** Format: date */
+      sentenceEndDate?: string | null
+      /** Format: date */
+      expectedReleaseDate?: string | null
+      hasLicenceConditionsOrZones?: boolean | null
+      licenceConditionsOrZonesDetails?: string | null
+    }
     UpdateProbationPractitionerDetailsRequest: {
       name: string
       jobRole?: string | null
@@ -1930,6 +1986,7 @@ export interface components {
       ppDetailsFoundAndCorrect?: boolean | null
     }
     UpdateOffenceSentenceRequest: {
+      sentenceId?: string | null
       offence?: string | null
       offenceSubCategory?: string | null
       outcome?: string | null
@@ -1939,24 +1996,6 @@ export interface components {
       expectedReleaseDate?: string | null
       hasLicenceConditionsOrZones?: boolean | null
       licenceConditionsOrZonesDetails?: string | null
-    }
-    OffenceSentenceDto: {
-      offence?: string | null
-      offenceSubCategory?: string | null
-      outcome?: string | null
-      /** Format: date */
-      sentenceEndDate?: string | null
-      /** Format: date */
-      expectedReleaseDate?: string | null
-      hasLicenceConditionsOrZones?: boolean | null
-      licenceConditionsOrZonesDetails?: string | null
-    }
-    OffenceSentenceInfoBffResponseDto: {
-      firstName: string
-      lastName: string
-      crn: string
-      dateOfBirth: string
-      offenceSentenceInfo: components['schemas']['OffenceSentenceDto']
     }
     CriminogenicNeedsRequest: {
       hasAccommodationNeeds?: boolean | null
@@ -2337,6 +2376,7 @@ export interface components {
       /** Format: date-time */
       withdrawalCreationDate?: string | null
       withdrawnBySameUser?: boolean | null
+      offenceSentenceInfo?: components['schemas']['OffenceSentenceInfoBffResponseDtoInfo'] | null
     }
     ReferralDetailsTableDataDto: {
       referralDate: string
@@ -2496,6 +2536,18 @@ export interface components {
       referralFirstName: string
       /** Format: uuid */
       appointmentIcsId: string
+    }
+    SentenceCandidateDto: {
+      sentenceId: string
+      offence?: string | null
+      offenceSubCategory?: string | null
+      outcome?: string | null
+      /** Format: date */
+      sentenceEndDate?: string | null
+    }
+    SentenceCandidatesDto: {
+      candidates: components['schemas']['SentenceCandidateDto'][]
+      selectedSentenceId?: string | null
     }
     AreaConfirmationBffResponseDto: {
       contractArea: string
@@ -3410,6 +3462,32 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+    }
+  }
+  selectSentence: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SelectSentenceRequest']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OffenceSentenceInfoBffResponseDto']
         }
       }
     }
@@ -5230,6 +5308,28 @@ export interface operations {
       }
     }
   }
+  getSentenceCandidates: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SentenceCandidatesDto']
+        }
+      }
+    }
+  }
   getProbationPractitionerDetails: {
     parameters: {
       query?: never
@@ -5263,7 +5363,9 @@ export interface operations {
   }
   getOffenceSentenceDetails: {
     parameters: {
-      query?: never
+      query?: {
+        sentenceId?: string
+      }
       header?: never
       path: {
         referralId: string

@@ -136,6 +136,8 @@ Or run tests with the UI:
 
 ### Creating a referral locally with Playwright
 
+The local nDelius WireMock mapping in `wiremock_mappings/ndeliusMock.json` returns one offence and sentence by default. Change its response array to contain zero, one or multiple distinct `eventId` values to exercise the sentence selection journey. This mapping is for local development; it does not configure real nDelius data.
+
 `integration_tests/specs/localCreateReferral.spec.ts` drives the real referral journey through the UI (no WireMock) and submits a referral. It uses the `local` Playwright project and needs no stubs.
 
 Prerequisites:

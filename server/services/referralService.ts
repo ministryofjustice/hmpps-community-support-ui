@@ -286,8 +286,20 @@ export default class ReferralService {
     return this.communitySupportApiClient.updateServiceDaysPage(referralId, data, username)
   }
 
-  getOffenceSentencePage(referralId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
-    return this.communitySupportApiClient.getOffenceSentencePage(referralId, username)
+  getOffenceSentencePage(
+    referralId: string,
+    username: string,
+    sentenceId?: string,
+  ): Promise<OffenceSentenceInfoBffResponseDto> {
+    return this.communitySupportApiClient.getOffenceSentencePage(referralId, username, sentenceId)
+  }
+
+  getSentenceCandidates(referralId: string, username: string) {
+    return this.communitySupportApiClient.getSentenceCandidates(referralId, username)
+  }
+
+  selectSentence(referralId: string, sentenceId: string, username: string) {
+    return this.communitySupportApiClient.selectSentence(referralId, sentenceId, username)
   }
 
   updateOffenceSentencePage(
