@@ -750,30 +750,6 @@ class AppointmentController {
     ])
     const submitted = getFlashedFormValues(req)
     const howSessionTookPlaceSession = req.session.icsFeedbackSubmission?.record?.howSessionTookPlace
-    const savedMethodValues: Partial<Record<SessionMethodRequest['type'], string>> = {
-      PHONE: 'ByPhone',
-      VIDEO: 'ByVideo',
-      IN_PERSON_PROBATION_OFFICE: 'InProbationOffice',
-      IN_PERSON_OTHER_LOCATION: 'InSomewhereElse',
-    }
-    const formData = submitted ?? {
-      sessionTakePlace: howSessionTookPlaceSession ? savedMethodValues[howSessionTookPlaceSession.type] : undefined,
-      ByPhone:
-        howSessionTookPlaceSession?.type === 'PHONE'
-          ? (howSessionTookPlaceSession.additionalDetails ?? undefined)
-          : undefined,
-      ByVideo:
-        howSessionTookPlaceSession?.type === 'VIDEO'
-          ? (howSessionTookPlaceSession.additionalDetails ?? undefined)
-          : undefined,
-      probationOffice: howSessionTookPlaceSession?.pdu ?? undefined,
-      addressLine1: howSessionTookPlaceSession?.addressLine1 ?? undefined,
-      addressLine2: howSessionTookPlaceSession?.addressLine2 ?? undefined,
-      addressTown: howSessionTookPlaceSession?.townOrCity ?? undefined,
-      addressCounty: howSessionTookPlaceSession?.county ?? undefined,
-      addressPostcode: howSessionTookPlaceSession?.postcode ?? undefined,
-    }
-
     const validationErrors: ErrorMiddlewareErrors = formatDynamicErrorMessages(
       res.locals.errors,
       '{{ firstname }}',
@@ -784,9 +760,10 @@ class AppointmentController {
     const presenter = new HowSessionTookPlacePresenter(
       caseRefId,
       probationOffices,
-      formData,
+      submitted,
       validationErrors,
       appointmentType,
+      howSessionTookPlaceSession,
     )
     return presenter.renderPage(res)
   }
@@ -1351,7 +1328,7 @@ class AppointmentController {
 
   async sessionDetails(req: Request, res: Response): Promise<void> {
     if (restartFeedback(req, res, true)) return
-
+    logger.info(JSON.stringify(req.session.icsFeedbackSubmission, null, 2))
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
     const { sessionDetails, appointmentId, record } = req.session.icsFeedbackSubmission

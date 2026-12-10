@@ -1,4 +1,4 @@
-import { ProbationOffice } from '@community-support-api'
+import { ProbationOffice, SessionMethodRequest } from '@community-support-api'
 import {
   GovukFrontendButton,
   GovukFrontendRadiosItem,
@@ -41,11 +41,38 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
   constructor(
     private readonly caseReference: string,
     private readonly probationOffices: ProbationOffice[],
-    private readonly formData?: HowSessionTookPlaceFormData,
+    submittedFormData?: HowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
     private readonly appointmentType?: SessionAppointmentType,
+    session?: SessionMethodRequest | null,
   ) {
     super()
+    this.formData = submittedFormData ?? this.buildFormDataFromSession(session)
+  }
+
+  private readonly formData?: HowSessionTookPlaceFormData
+
+  private buildFormDataFromSession(session?: SessionMethodRequest | null): HowSessionTookPlaceFormData | undefined {
+    if (!session) return undefined
+
+    const savedMethodValues: Partial<Record<SessionMethodRequest['type'], string>> = {
+      PHONE: 'ByPhone',
+      VIDEO: 'ByVideo',
+      IN_PERSON_PROBATION_OFFICE: 'InProbationOffice',
+      IN_PERSON_OTHER_LOCATION: 'InSomewhereElse',
+    }
+
+    return {
+      sessionTakePlace: savedMethodValues[session.type],
+      ByPhone: session.type === 'PHONE' ? (session.additionalDetails ?? undefined) : undefined,
+      ByVideo: session.type === 'VIDEO' ? (session.additionalDetails ?? undefined) : undefined,
+      probationOffice: session.pdu ?? undefined,
+      addressLine1: session.addressLine1 ?? undefined,
+      addressLine2: session.addressLine2 ?? undefined,
+      addressTown: session.townOrCity ?? undefined,
+      addressCounty: session.county ?? undefined,
+      addressPostcode: session.postcode ?? undefined,
+    }
   }
 
   private buildAddressInputs(content: HowSessionTookPlaceContent): GovukFrontendInput[] {
@@ -154,6 +181,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       {
         value: 'InProbationOffice',
         text: content.radioItems.probation.text,
+        checked: this.formData?.sessionTakePlace === 'InProbationOffice',
         conditional: {
           html: conditionalHtml.probationOfficeSelect,
         },
@@ -161,6 +189,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       {
         value: 'InSomewhereElse',
         text: content.radioItems.somewhereElse.text,
+        checked: this.formData?.sessionTakePlace === 'InSomewhereElse',
         conditional: {
           html: conditionalHtml.addressInputs,
         },
@@ -177,6 +206,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       {
         value: 'ByPhone',
         text: content.radioItems.phone.text,
+        checked: this.formData?.sessionTakePlace === 'ByPhone',
         conditional: {
           html: conditionalHtml.phoneReasonInput,
         },
@@ -184,6 +214,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       {
         value: 'ByVideo',
         text: content.radioItems.video.text,
+        checked: this.formData?.sessionTakePlace === 'ByVideo',
         conditional: {
           html: conditionalHtml.videoReasonInput,
         },

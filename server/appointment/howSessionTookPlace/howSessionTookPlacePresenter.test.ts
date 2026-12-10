@@ -219,6 +219,28 @@ describe('HowSessionTookPlacePresenter', () => {
         expect(videoOption?.conditional?.html).toContain('Preferred contact method')
       })
 
+      test('populates the video option from the saved session method', () => {
+        const presenter = new HowSessionTookPlacePresenter(
+          caseReference,
+          probationOfficesData,
+          undefined,
+          undefined,
+          undefined,
+          { type: 'VIDEO', additionalDetails: 'Preferred contact method' },
+        )
+        const viewModel = presenter.buildViewModel()
+        const radios = viewModel.howSessionTookPlaceRadio({
+          probationOfficeSelect: '',
+          addressInputs: '',
+          phoneReasonInput: '',
+          videoReasonInput: '',
+        })
+
+        expect(radios.value).toBe('ByVideo')
+        expect(radios.items.find(item => item.value === 'ByVideo')?.checked).toBe(true)
+        expect(viewModel.videoReasonInputArgs.value).toBe('Preferred contact method')
+      })
+
       test('displays form data for probation office option', () => {
         const formData: HowSessionTookPlaceFormData = {
           sessionTakePlace: 'InProbationOffice',

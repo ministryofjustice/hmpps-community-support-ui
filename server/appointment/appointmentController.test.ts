@@ -1851,6 +1851,7 @@ describe('AppointmentController', () => {
           submitted,
           expect.anything(),
           'ICS',
+          undefined,
         )
       })
 
@@ -1867,12 +1868,13 @@ describe('AppointmentController', () => {
         expect(HowSessionTookPlacePresenter).toHaveBeenCalledWith(
           'ics-123',
           probationOfficesData,
-          expect.objectContaining({
-            sessionTakePlace: 'InProbationOffice',
-            probationOffice: 'Derby',
-          }),
+          undefined,
           expect.anything(),
           'ICS',
+          {
+            type: 'IN_PERSON_PROBATION_OFFICE',
+            pdu: 'Derby',
+          },
         )
       })
     })
