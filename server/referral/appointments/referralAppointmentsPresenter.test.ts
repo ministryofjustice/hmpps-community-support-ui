@@ -94,6 +94,7 @@ describe('ReferralAppointmentsPresenter', () => {
       'Action Plan',
       'Appointments',
       'Notes',
+      'Reports',
       'Change log',
     ])
     expect(viewModel.navBar.items[2]).toEqual({

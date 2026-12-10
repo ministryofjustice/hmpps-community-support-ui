@@ -7,6 +7,7 @@ import CommunityServiceProviderService from './communityServiceProviderService'
 import CaseListService from './caseListService'
 import AppointmentService from './AppointmentService'
 import WithdrawalService from './withdrawalService'
+import ReportService from './ReportService'
 
 export const services = () => {
   const { applicationInfo, hmppsAuditClient, communitySupportApiClient, prisonApiClient } = dataAccess()
@@ -21,6 +22,7 @@ export const services = () => {
     appointmentService: new AppointmentService(communitySupportApiClient),
     referenceDataService: new ReferenceDataService(communitySupportApiClient, prisonApiClient),
     withdrawalService: new WithdrawalService(),
+    reportService: new ReportService(communitySupportApiClient),
   }
 }
 

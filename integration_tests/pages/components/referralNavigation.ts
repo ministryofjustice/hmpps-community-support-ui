@@ -19,6 +19,7 @@ export default class ReferralNavigation {
       { text: 'Action Plan', href: `/referral/${caseReference}/action-plan` },
       { text: 'Appointments', href: `/referral/${caseReference}/appointments` },
       { text: 'Notes', href: `/referral/${caseReference}/notes` },
+      { text: 'Reports', href: `/referral/${caseReference}/reports` },
       { text: 'Change log', href: '#' },
     ].filter(item => isAssigned || ['Case details', 'Change log'].includes(item.text))
 
