@@ -589,7 +589,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Get a case note detail page */
+    /**
+     * Get a case note detail page
+     * @description The email notification row is omitted for authors with a cached or resolved Delius authentication source.
+     */
     get: operations['getCaseNote']
     put?: never
     post?: never
