@@ -69,7 +69,7 @@ describe('NotesController', () => {
     NotesCaseNoteDetailsPresenter.prototype.renderPage = jest.fn()
 
     res = {
-      locals: { user: { username: 'testuser' } },
+      locals: { user: { username: 'testuser', userRoles: [] } },
       redirect: jest.fn(),
     } as unknown as Response
   })
@@ -95,6 +95,29 @@ describe('NotesController', () => {
       expect(getContent()).toBe(note)
       expect(SummaryListPagePresenter.prototype.renderPage).toHaveBeenCalledWith(res)
       expect(req.session).toEqual({})
+    })
+
+    it('removes the probation email row for probation users', async () => {
+      const noteWithEmailRow: CaseNoteBffResponseDto = {
+        ...note,
+        summaryList: {
+          rows: [
+            { key: { text: 'Email sent to probation practitioner' }, value: { text: 'Yes' } },
+            { key: { text: 'Details' }, value: { text: 'Full note details' } },
+          ],
+        },
+      }
+      referralService.getCaseNote.mockResolvedValue(noteWithEmailRow)
+      res.locals.user.userRoles = ['PROBATION']
+      req.params.caseNoteId = caseNoteId
+
+      await controller.showCaseNote(req, res)
+
+      const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
+      expect(getContent().summaryList.rows).toEqual([
+        { key: { text: 'Details' }, value: { text: 'Full note details' } },
+      ])
+      expect(noteWithEmailRow.summaryList.rows).toHaveLength(2)
     })
 
     it('passes missing notes to the standard error handler as a 404', async () => {
@@ -136,6 +159,27 @@ describe('NotesController', () => {
       const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
       expect(getContent()).toBe(session)
       expect(SummaryListPagePresenter.prototype.renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it('removes the probation email row for probation users', async () => {
+      const sessionWithEmailRow: NonContactSessionBffResponseDto = {
+        ...session,
+        summaryList: {
+          rows: [
+            { key: { text: 'Email sent to probation practitioner' }, value: { text: 'Yes' } },
+            { key: { text: 'Duration' }, value: { text: '30 minutes' } },
+          ],
+        },
+      }
+      referralService.getNonContactSession.mockResolvedValue(sessionWithEmailRow)
+      res.locals.user.userRoles = ['PROBATION']
+      req.params.sessionId = sessionId
+
+      await controller.showNonContactSession(req, res)
+
+      const getContent = jest.mocked(SummaryListPagePresenter).mock.calls[0][0]
+      expect(getContent().summaryList.rows).toEqual([{ key: { text: 'Duration' }, value: { text: '30 minutes' } }])
+      expect(sessionWithEmailRow.summaryList.rows).toHaveLength(2)
     })
 
     it('returns 404 when the activity is missing', async () => {

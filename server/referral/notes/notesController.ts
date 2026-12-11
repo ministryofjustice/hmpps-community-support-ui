@@ -14,6 +14,7 @@ import CaseNoteDetailsFormData, { CaseNoteDetailsSchemaBuilder } from '../../val
 import NotesNonContactSessionPresenter from './nonContactSessionDetails/notesNonContactSessionPresenter'
 import { NonContactSessionDetailsSchema } from '../../validation/NonContactSessionDetailsFormData'
 import NotesCheckYourAnswersPresenter from './checkYourAnswers/notesCheckYourAnswersPresenter'
+import type { SummaryListPageContent } from '../../presenter/summaryListPagePresenter'
 import {
   CaseNoteSubmissionSchema,
   DeliusNoteSubmissionSchema,
@@ -22,6 +23,21 @@ import {
 import { caseNoteDetails, nonContactSessionDetailsRawFormData } from './noteDetailsRawFormData'
 
 const NOTES_PAGE_SIZE = 25
+const PROBATION_EMAIL_ROW_LABEL = 'email sent to probation practitioner'
+
+const summaryListContentForUser = (content: SummaryListPageContent, userRoles: string[]): SummaryListPageContent => {
+  if (!userRoles.includes('PROBATION')) {
+    return content
+  }
+
+  return {
+    ...content,
+    summaryList: {
+      ...content.summaryList,
+      rows: content.summaryList.rows.filter(row => row.key.text?.trim().toLowerCase() !== PROBATION_EMAIL_ROW_LABEL),
+    },
+  }
+}
 
 export default class NotesController {
   constructor(private readonly referralService: ReferralService) {}
@@ -42,26 +58,26 @@ export default class NotesController {
 
   async showCaseNote(req: Request, res: Response) {
     const { caseReference, caseNoteId } = req.params as { caseReference: string; caseNoteId: string }
-    const { username } = res.locals.user
+    const { username, userRoles = [] } = res.locals.user
     const note = await this.referralService.getCaseNote(caseReference, caseNoteId, username).catch(error => {
       if (error.responseStatus === 404) {
         throw createError(404, 'Note not found')
       }
       throw error
     })
-    return new SummaryListPagePresenter(() => note).renderPage(res)
+    return new SummaryListPagePresenter(() => summaryListContentForUser(note, userRoles)).renderPage(res)
   }
 
   async showNonContactSession(req: Request, res: Response) {
     const { caseReference, sessionId } = req.params as { caseReference: string; sessionId: string }
-    const { username } = res.locals.user
+    const { username, userRoles = [] } = res.locals.user
     const session = await this.referralService.getNonContactSession(caseReference, sessionId, username).catch(error => {
       if (error.responseStatus === 404) {
         throw createError(404, 'Note not found')
       }
       throw error
     })
-    return new SummaryListPagePresenter(() => session).renderPage(res)
+    return new SummaryListPagePresenter(() => summaryListContentForUser(session, userRoles)).renderPage(res)
   }
 
   async showNotesType(req: Request, res: Response) {
