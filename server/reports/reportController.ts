@@ -19,16 +19,6 @@ export default class ReportController {
     // const { username } = res.locals.user
     const { firstName } = { firstName: 'Alex' }
     const presenter = new StartCJSPresenter(caseReference, firstName)
-    try {
-      return presenter.renderPage(res)
-    } catch (e) {
-      console.log(JSON.stringify(e, null, 2))
-      if (e instanceof Error) {
-        res.send(e.message)
-      } else {
-        res.send('error')
-      }
-      return ((): void => {})()
-    }
+    return presenter.renderPage(res)
   }
 }
