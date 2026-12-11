@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import ReportsPresenter from './reportsPresenter'
 import ReportService, { ReportBffResponse } from '../services/ReportService'
-import StartCJSPresenter from './startCJSPresenter'
+import StartJCSPresenter from './startJCSPresenter'
 
 export default class ReportController {
   constructor(private readonly reportService: ReportService) {}
@@ -14,11 +14,11 @@ export default class ReportController {
     return presenter.renderPage(res)
   }
 
-  async startCJSReport(req: Request, res: Response) {
+  async startJCSReport(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     const { username } = res.locals.user
     const { firstName } = await this.reportService.getStartJusticeCapitalSurvey(caseReference, username)
-    const presenter = new StartCJSPresenter(caseReference, firstName)
+    const presenter = new StartJCSPresenter(caseReference, firstName)
     return presenter.renderPage(res)
   }
 }

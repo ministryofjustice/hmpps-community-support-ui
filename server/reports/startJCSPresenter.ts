@@ -1,7 +1,7 @@
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
-import { StartCJSContent, StartCJSViewModel } from './startCJSViewModel'
+import { StartJCSContent, StartJCSViewModel } from './startJCSViewModel'
 
-export default class StartCJSPresenter extends ReferralLayoutPresenter<StartCJSViewModel> {
+export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSViewModel> {
   constructor(
     caseReference: string,
     private readonly firstName: string,
@@ -10,11 +10,11 @@ export default class StartCJSPresenter extends ReferralLayoutPresenter<StartCJSV
   }
 
   getTemplatePath(): string {
-    return 'referral/reports/cjsStart'
+    return 'referral/reports/jcsStart'
   }
 
-  buildViewModel(): StartCJSViewModel {
-    const content: StartCJSContent = this.globalContent().referral.id.report.add['justice-capital-survey']
+  buildViewModel(): StartJCSViewModel {
+    const content: StartJCSContent = this.globalContent().referral.id.report.add['justice-capital-survey']
     return {
       pageTitle: content.pageTitle,
       navBar: this.getMojSubNavigationArgs(),
