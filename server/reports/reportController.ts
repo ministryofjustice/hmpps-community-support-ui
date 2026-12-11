@@ -14,10 +14,10 @@ export default class ReportController {
     return presenter.renderPage(res)
   }
 
-  startCJSReport(req: Request, res: Response) {
+  async startCJSReport(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
-    // const { username } = res.locals.user
-    const { firstName } = { firstName: 'Alex' }
+    const { username } = res.locals.user
+    const { firstName } = await this.reportService.getStartJusticeCapitalSurvey(caseReference, username)
     const presenter = new StartCJSPresenter(caseReference, firstName)
     return presenter.renderPage(res)
   }
