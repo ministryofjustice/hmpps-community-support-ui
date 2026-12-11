@@ -928,7 +928,24 @@
           "viewLinkText": "View report",
           "readFullNoteLinkText": "Read full note",
           "addNoteButtonText": "Add report",
-          "subheading": "Added reports"
+          "subheading": "Added reports",
+          "links": {
+            "addReport": "/referral/{{ caseReference }}/report/add/justice-capital-survey",
+            "viewReport": "/referral/{{ caseReference }}/report/{{ reportId }}"
+          }
+        },
+        "add": {
+          "justice-capital-survey": {
+            "pageTitle": "Reports - Community Support",
+            "title": "Justice capital survey",
+            "introduction": "Use this survey to add {{ name }}'s answers about their quality of life, wellbeing and personal, social and community capital.",
+            "whatHappensNext": {
+              "heading": "What happens next",
+              "description": "After you submit the survey, you can view the survey report. This includes:",
+              "items": ["quality of life and wellbeing scores", "capital justice results"]
+            },
+            "buttonText": "Start"
+          }
         }
       }
     },

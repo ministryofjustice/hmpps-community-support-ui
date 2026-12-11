@@ -480,6 +480,10 @@ export default function routes({
   )
 
   get('/referral/:caseReference/reports', (req, res) => reportController.showLanding(req, res))
+  get('/referral/:caseReference/report/add/justice-capital-survey', async (req, res) => {
+    console.log('**************************')
+    return reportController.startCJSReport(req, res)
+  })
 
   get('/referral/:id', (req, res, next) => referralController.showReferralPage(req, res, next))
 
