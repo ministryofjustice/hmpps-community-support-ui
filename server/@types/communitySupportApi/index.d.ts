@@ -113,6 +113,7 @@ type IcsChangeReasonBffDto = components['schemas']['IcsChangeReasonBffDto']
 type ActionPlanSummaryNeed = components['schemas']['ActionPlanSummaryNeed']
 type SentenceCandidates = components['schemas']['SentenceCandidatesDto']
 type SentenceCandidate = components['schemas']['SentenceCandidateDto']
+type JcsStartBffDto = components['schemas']['JcsStartBffDto']
 
 export type {
   Referral,
@@ -221,4 +222,5 @@ export type {
   SentenceCandidate,
   SentenceCandidates,
   ActionPlanSummaryNeed,
+  JcsStartBffDto,
 }
