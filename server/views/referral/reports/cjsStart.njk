@@ -1,0 +1,23 @@
+{% extends "../../partials/layout.njk" %}
+
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set pageTitle = content.pageTitle %}
+{% set mainClasses = "govuk-body" %}
+
+{% block content %}
+{{ mojSubNavigation(content.navBar) }}
+
+<h1 class="govuk-heading-l">{{ content.title }}</h1>
+<p class="govuk-body"> {{ content.introduction }} </p>
+
+<h2 class="govuk-heading-m">{{ content.whatHappensNext.heading }}</h2>
+<p class="govuk-body"> {{ content.whatHappensNext.description }}</p>
+<ul class="govuk-list govuk-list--bullet">
+    {% for item in content.whatHappensNext.items %}
+    <li>{{ item }}</li>
+    {% endfor %}
+</ul>
+{{ govukButton(content.button) }}
+{% endblock %}
