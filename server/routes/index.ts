@@ -480,6 +480,9 @@ export default function routes({
   )
 
   get('/referral/:caseReference/reports', (req, res) => reportController.showLanding(req, res))
+  get('/referral/:caseReference/report/add/justice-capital-survey', (req, res) =>
+    reportController.startJCSReport(req, res),
+  )
 
   get('/referral/:id', (req, res, next) => referralController.showReferralPage(req, res, next))
 

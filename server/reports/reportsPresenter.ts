@@ -2,7 +2,7 @@ import type { MojSortableTable } from '@moj-frontend'
 import { format } from 'date-fns'
 import { GovukFrontendTableRow } from '@govuk-frontend'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
-import { ReportsViewModel, TableData } from './reportViewModel'
+import { ReportsContent, ReportsViewModel, TableData } from './reportViewModel'
 import { ReportBffResponse, ReportContent } from '../services/ReportService'
 
 export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsViewModel> {
@@ -18,7 +18,7 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
   }
 
   buildViewModel(): ReportsViewModel {
-    const content = this.globalContent().referral.id.report.page
+    const content: ReportsContent = this.globalContent().referral.id.report.page
     const { reports } = this.reportResponse
 
     const tableData: TableData =
@@ -35,23 +35,24 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
       ...tableData,
       addReportButton: {
         text: content.addNoteButtonText,
-        href: `/referral/${this.caseReference}/reports/add`,
+        href: content.links.addReport.replace('{{ caseReference }}', this.caseReference),
         attributes: { 'data-testid': 'add-report-button' },
       },
     }
   }
 }
 
-const buildTable = (
-  reports: ReportContent[],
-  caseReference: string,
-  content: Record<string, string>,
-): MojSortableTable => {
-  const rows: GovukFrontendTableRow[] = reports.map(report => [
-    { text: report.type },
-    { text: format(report.createdAt, 'd MMM y') },
-    { html: `<a href=/referral/${caseReference}/report/${report.id}>${content.viewLinkText}</a>` },
-  ])
+const buildTable = (reports: ReportContent[], caseReference: string, content: ReportsContent): MojSortableTable => {
+  const rows: GovukFrontendTableRow[] = reports.map(report => {
+    const url = content.links.viewReport
+      .replace('{{ caseReference }}', caseReference)
+      .replace('{{ reportId }}', report.id)
+    return [
+      { text: report.type },
+      { text: format(report.createdAt, 'd MMM y') },
+      { html: `<a href=${url}>${content.viewLinkText}</a>` },
+    ]
+  })
   return {
     head: [
       {
