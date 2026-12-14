@@ -1,6 +1,5 @@
 import { Request, Response } from 'express'
 import ViewSessionFeedbackPresenter from './view-session-feedback/ViewSessionFeedbackPresenter'
-import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 import AppointmentService from '../services/AppointmentService'
 import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 
