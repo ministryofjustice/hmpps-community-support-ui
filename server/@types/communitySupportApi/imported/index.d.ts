@@ -225,6 +225,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/ics-feedback/{caseReference}/session-details': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Get referral first name, appointment date and time for the ICS feedback session details page */
+    post: operations['getIcsFeedbackSessionDetailsPage']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/ics-feedback/{caseReference}/did-session-take-place': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Get appointment type and session method for the ICS feedback did-session-take-place page */
+    post: operations['getIcsFeedbackDidSessionTakePlace']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/referral/{referralReference}/action-plan/update-needs-order': {
     parameters: {
       query?: never
@@ -555,7 +589,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Get a case note detail page */
+    /**
+     * Get a case note detail page
+     * @description The email notification row is omitted for authors with a cached or resolved Delius authentication source.
+     */
     get: operations['getCaseNote']
     put?: never
     post?: never
@@ -676,6 +713,23 @@ export interface paths {
     }
     /** Get the confirm service end date questions and saved answers of the service delivery details */
     get: operations['getConfirmServiceEndDate']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/referral/{caseReference}/report/add/jcs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the referral person's first name for the JCS report page */
+    get: operations['getStartJcsReportPageDetails']
     put?: never
     post?: never
     delete?: never
@@ -1112,23 +1166,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/bff/ics-feedback/{caseReference}/session-details': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get referral first name, appointment date and time for the ICS feedback session details page */
-    get: operations['getIcsFeedbackSessionDetailsPage']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/bff/ics-feedback/{caseReference}/next-steps': {
     parameters: {
       query?: never
@@ -1223,23 +1260,6 @@ export interface paths {
     }
     /** Get referral first name for the ICS feedback how they tried to contact the person page */
     get: operations['getIcsFeedbackHowTheyTriedToContactThePerson']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/bff/ics-feedback/{caseReference}/did-session-take-place': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get appointment type and session method for the ICS feedback did-session-take-place page */
-    get: operations['getIcsFeedbackDidSessionTakePlace']
     put?: never
     post?: never
     delete?: never
@@ -1835,6 +1855,21 @@ export interface components {
       sessionCommunications?: string[] | null
       personFirstName: string
     }
+    IcsFeedbackAppointmentRequest: {
+      /** Format: uuid */
+      icsId: string
+    }
+    IcsFeedbackSessionDetailsBffDto: {
+      referralFirstName: string
+      /** Format: date */
+      date: string
+      time: components['schemas']['AppointmentTimeResponse']
+    }
+    IcsFeedbackDidSessionTakePlaceBffDto: {
+      /** @enum {string} */
+      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
+      sessionMethod: components['schemas']['SessionMethod']
+    }
     ActionPlanNeedsOrderRequest: {
       /** Format: uuid */
       stepQuestionAnswerHeaderId: string
@@ -2198,6 +2233,9 @@ export interface components {
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
     }
+    JcsStartBffDto: {
+      firstName: string
+    }
     AppointmentDetailsDto: {
       /** @enum {string|null} */
       method?:
@@ -2497,12 +2535,6 @@ export interface components {
     IcsFeedbackSessionFeedbackBffDto: {
       referralFirstName: string
     }
-    IcsFeedbackSessionDetailsBffDto: {
-      referralFirstName: string
-      /** Format: date */
-      date: string
-      time: components['schemas']['AppointmentTimeResponse']
-    }
     IcsFeedbackNextStepsBffDto: {
       referralFirstName: string
     }
@@ -2526,11 +2558,6 @@ export interface components {
     }
     IcsFeedbackHowTheyTriedToContactThePersonBffDto: {
       referralFirstName: string
-    }
-    IcsFeedbackDidSessionTakePlaceBffDto: {
-      /** @enum {string} */
-      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
-      sessionMethod: components['schemas']['SessionMethod']
     }
     IcsFeedbackCheckAnswersBffDto: {
       referralFirstName: string
@@ -3298,6 +3325,94 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsFeedbackSessionDetailsPage: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IcsFeedbackAppointmentRequest']
+      }
+    }
+    responses: {
+      /** @description Session details found */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IcsFeedbackSessionDetailsBffDto']
+        }
+      }
+      /** @description Missing or invalid ICS appointment ID */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['IcsFeedbackSessionDetailsBffDto']
+        }
+      }
+      /** @description Referral or ICS appointment not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsFeedbackDidSessionTakePlace: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IcsFeedbackAppointmentRequest']
+      }
+    }
+    responses: {
+      /** @description Appointment type and session method found */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
+        }
+      }
+      /** @description Missing or invalid ICS appointment ID */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
+        }
+      }
+      /** @description Referral or ICS appointment not found */
       404: {
         headers: {
           [name: string]: unknown
@@ -4268,6 +4383,37 @@ export interface operations {
       }
     }
   }
+  getStartJcsReportPageDetails: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Referral person's first name retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['JcsStartBffDto']
+        }
+      }
+      /** @description Referral or person not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
   getIcsFeedbackSession: {
     parameters: {
       query?: never
@@ -5028,37 +5174,6 @@ export interface operations {
       }
     }
   }
-  getIcsFeedbackSessionDetailsPage: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        caseReference: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Session details found */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IcsFeedbackSessionDetailsBffDto']
-        }
-      }
-      /** @description Referral or ICS appointment not found */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': unknown
-        }
-      }
-    }
-  }
   getIcsFeedbackNextSteps: {
     parameters: {
       query?: never
@@ -5236,37 +5351,6 @@ export interface operations {
         }
       }
       /** @description Referral not found */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': unknown
-        }
-      }
-    }
-  }
-  getIcsFeedbackDidSessionTakePlace: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        caseReference: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Appointment type and session method found */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
-        }
-      }
-      /** @description Referral or ICS appointment not found */
       404: {
         headers: {
           [name: string]: unknown
