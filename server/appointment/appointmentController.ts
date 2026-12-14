@@ -80,6 +80,7 @@ import DidAttendPresenter from './did-attend/DidAttendPresenter'
 import DidAttendFormData, { DidAttendFormDataSchema } from '../validation/DidAttendFormData'
 import { globalContent } from '../../assets/content/GlobalContent'
 import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPlacePresenter'
+import { buildFormDataFromSession } from './howSessionTookPlace/howSessionTookPlaceViewModel'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -121,20 +122,11 @@ const getInitialContactSessionDetailsContent = (historical: boolean): (() => Ini
 const buildHowSessionTookPlace = (formData: HowSessionTookPlaceFormData): SessionMethodRequest => {
   switch (formData.sessionTakePlace) {
     case 'ByPhone':
-      return {
-        type: 'PHONE',
-        additionalDetails: formData.ByPhone,
-      }
+      return { type: 'PHONE', additionalDetails: formData.ByPhone }
     case 'ByVideo':
-      return {
-        type: 'VIDEO',
-        additionalDetails: formData.ByVideo,
-      }
+      return { type: 'VIDEO', additionalDetails: formData.ByVideo }
     case 'InProbationOffice':
-      return {
-        type: 'IN_PERSON_PROBATION_OFFICE',
-        pdu: formData.probationOffice,
-      }
+      return { type: 'IN_PERSON_PROBATION_OFFICE', pdu: formData.probationOffice }
     case 'InSomewhereElse':
       return {
         type: 'IN_PERSON_OTHER_LOCATION',
@@ -149,21 +141,22 @@ const buildHowSessionTookPlace = (formData: HowSessionTookPlaceFormData): Sessio
   }
 }
 
-const buildPlannedSessionMethod = (plannedSessionMethod: SessionMethod): SessionMethodRequest => {
-  if (plannedSessionMethod.type === 'IN_PERSON_PROBATION_OFFICE') {
-    return { type: plannedSessionMethod.type, pdu: plannedSessionMethod.probationOfficeName }
+const buildPlannedSessionMethod = (planned: SessionMethod): SessionMethodRequest => {
+  switch (planned.type) {
+    case 'IN_PERSON_PROBATION_OFFICE':
+      return { type: planned.type, pdu: planned.probationOfficeName }
+    case 'IN_PERSON_OTHER_LOCATION':
+      return {
+        type: planned.type,
+        addressLine1: planned.addressLine1,
+        addressLine2: planned.addressLine2,
+        townOrCity: planned.townOrCity,
+        county: planned.county,
+        postcode: planned.postcode,
+      }
+    default:
+      return { type: planned.type } as SessionMethodRequest
   }
-  if (plannedSessionMethod.type === 'IN_PERSON_OTHER_LOCATION') {
-    return {
-      type: plannedSessionMethod.type,
-      addressLine1: plannedSessionMethod.addressLine1 || '',
-      addressLine2: plannedSessionMethod.addressLine2 || '',
-      townOrCity: plannedSessionMethod.townOrCity || '',
-      county: plannedSessionMethod.county || '',
-      postcode: plannedSessionMethod.postcode || '',
-    }
-  }
-  return { type: plannedSessionMethod.type } as SessionMethodRequest
 }
 
 const loadIcsFeedbackFromSession = (
@@ -754,7 +747,7 @@ class AppointmentController {
 
   async showHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
-    if (restartFeedback(req, res, true)) return undefined
+    if (restartFeedback(req, res, true)) return
 
     const caseRefId = req.params.caseRefId as string
     const { icsFeedbackSubmission } = req.session
@@ -764,20 +757,14 @@ class AppointmentController {
       username,
     )
 
-    const submitted = getFlashedFormValues(req)
-    const howSessionTookPlaceSession = icsFeedbackSubmission.record?.howSessionTookPlace as
-      SessionMethodRequest | undefined
-    const validationErrors = res.locals.errors
-
     const presenter = new HowSessionTookPlacePresenter(
       caseRefId,
       probationOffices,
-      submitted,
-      validationErrors,
+      getFlashedFormValues(req) ?? buildFormDataFromSession(icsFeedbackSubmission.record?.howSessionTookPlace),
+      res.locals.errors,
       appointmentType,
-      howSessionTookPlaceSession,
     )
-    return presenter.renderPage(res)
+    presenter.renderPage(res)
   }
 
   async recordDidSessionTakePlace(req: Request, res: Response): Promise<void> {
