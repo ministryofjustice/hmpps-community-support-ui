@@ -847,7 +847,10 @@ export default class CommunitySupportApiClient extends RestClient {
   }
 
   getStartJusticeCapitalSurvey(caseReference: string, username: string): Promise<JcsStartBffDto> {
-    return this.get({ path: `/bff/referral/${caseReference}/report/add/jcs` }, asSystem(username))
+    return this.get(
+      this.makeUrl('/bff/referral/{caseReference}/report/add/jcs', { params: { caseReference } }),
+      asSystem(username),
+    )
   }
 
   submitAdditionalInformationForDeliveryPartner(data: Selection, draftReferralId: string, username: string) {
