@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import ViewSessionFeedbackPresenter from './view-session-feedback/ViewSessionFeedbackPresenter'
+import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 import AppointmentService from '../services/AppointmentService'
 
 class IcsFeedbackController {
@@ -15,6 +16,21 @@ class IcsFeedbackController {
 
     const icsFeedbackSubmissionResponse = await this.appointmentService.getIcsSessionFeedback(icsFeedbackId, username)
     const presenter = new ViewSessionFeedbackPresenter(icsFeedbackSubmissionResponse, caseRefId)
+
+    return presenter.renderPage(res)
+  }
+
+  async viewSessionDetails(req: Request, res: Response): Promise<void> {
+    const { caseRefId, icsFeedbackId } = req.params as { caseRefId: string; icsFeedbackId: string }
+    const { username } = res.locals.user
+
+    if (!icsFeedbackId) {
+      throw new Error('No feedback exists for this appointment')
+    }
+
+    // TODO: to be replaced by the actual get ics session details function
+    const icsFeedbackSubmissionResponse = await this.appointmentService.getIcsSessionFeedback(icsFeedbackId, username)
+    const presenter = new ViewSessionDetailsPresenter(icsFeedbackSubmissionResponse, caseRefId)
 
     return presenter.renderPage(res)
   }

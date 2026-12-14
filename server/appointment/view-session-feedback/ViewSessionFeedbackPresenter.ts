@@ -1,52 +1,8 @@
-import {
-  IcsFeedbackSubmissionResponse,
-  CaseWorkerSummary,
-  SessionFeedbackAppointmentDetails,
-} from '@community-support-api'
+import { IcsFeedbackSubmissionResponse } from '@community-support-api'
 import { GovukFrontendSummaryList } from '@govuk-frontend'
 import { ViewSessionFeedbackContent, ViewSessionFeedbackViewModel } from './ViewSessionFeedbackViewModel'
-import { isoToFormattedDate } from '../../utils/dateFormat'
-import { isoToFormattedTime } from '../../utils/timeFormat'
-import { createMailtoLink } from '../../utils/viewUtils'
-import { getInformedByLabel } from '../informedByLabels'
 import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
-
-type AppointmentDeliveryDetails = SessionFeedbackAppointmentDetails['appointmentDeliveryDetails']
-
-export interface AppointmentDetailsSummaryRowInput {
-  content: ViewSessionFeedbackContent['appointmentDetails']
-  noneText: string
-  currentCaseworkers: CaseWorkerSummary[]
-  feedbackSubmittedBy: CaseWorkerSummary
-  date: string
-  startTime: string
-  sessionMethod: string
-  reasonForSessionNotInPerson?: string
-  location?: string
-  howWasUserInformedAboutSession: string
-  personFirstName: string
-}
-
-export interface SessionDetailsSummaryRowInput {
-  content: ViewSessionFeedbackContent['sessionDetails']
-  noneText: string
-  yesText: string
-  noText: string
-  isLate?: boolean | null
-  whyWereTheyLate: string
-  sessionDuration: string
-  personFirstName: string
-}
-
-export interface RecordSessionAttendanceSummaryRowInput {
-  content: ViewSessionFeedbackContent['recordSessionAttendance']
-  noneText: string
-  yesText: string
-  noText: string
-  didSessionHappen: boolean
-  attendedAppointment?: boolean | null
-  personFirstName: string
-}
+import { createMailtoLink, escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
 
 export interface AttendedSessionFeedbackRowInput {
   content: ViewSessionFeedbackContent['sessionFeedback']['attended']
@@ -74,32 +30,52 @@ export interface DidNotAttendSessionFeedbackRowInput {
   personFirstName: string
 }
 
-const REMOTE_SESSION_METHODS = new Set(['Phone call', 'Video call'])
+interface SessionDetailsSummaryRowInput {
+  content: ViewSessionFeedbackContent['sessionDetails']
+  noneText: string
+  yesText: string
+  noText: string
+  isLate?: boolean | null
+  whyWereTheyLate: string
+  sessionDuration: string
+  personFirstName: string
+}
+
+interface RecordSessionAttendanceSummaryRowInput {
+  content: ViewSessionFeedbackContent['recordSessionAttendance']
+  yesText: string
+  noText: string
+  didSessionHappen: boolean
+  attendedAppointment?: boolean | null
+  personFirstName: string
+}
 
 export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPresenter<ViewSessionFeedbackViewModel> {
   constructor(
     private readonly icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
     private readonly caseRefId: string,
   ) {
-    super(ViewSessionNavigationValues.sessionDetails, icsFeedbackSubmissionResponse.id, caseRefId)
+    super(ViewSessionNavigationValues.feedback, icsFeedbackSubmissionResponse.id, caseRefId)
   }
 
   buildViewModel(): ViewSessionFeedbackViewModel {
-    const content = this.globalContent().icsFeedback.id.session.id
+    const { id: content, layout } = this.globalContent().icsFeedback.id.session
     const didSessionHappen = this.icsFeedbackSubmissionResponse.recordSessionDidSessionHappen === true
 
     return {
       pageTitle: content.pageTitle,
       pageHeader: content.pageHeader,
       backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
-      appointmentDetailsSummary: this.buildAppointmentDetailsSummary(content),
+      feedbackSubmissionDetailsSummary: this.buildFeedbackSubmissionDetailsSummary(content),
+      recordSessionAttendanceSummary: this.buildRecordSessionAttendanceSummary(content),
       sessionDetailsSummary: didSessionHappen ? this.buildSessionDetailsSummary(content) : undefined,
-      recordSessionAttendanceSummary: didSessionHappen ? undefined : this.buildRecordSessionAttendanceSummary(content),
       sessionFeedbackSummary: this.buildSessionFeedbackSummary(content),
       issuesAndConcernsSummary: didSessionHappen ? this.buildIssuesAndConcernsSummary(content) : undefined,
-      additionalSupportNeedsSummary: didSessionHappen ? this.buildAdditionalSupportNeedsSummary(content) : undefined,
+      additionalSupportNeedsSummary: didSessionHappen
+        ? this.buildAdditionalSupportNeedsSummary(content, this.icsFeedbackSubmissionResponse.additionalSupportNeeds)
+        : undefined,
       nextStepsSummary: didSessionHappen ? this.buildNextStepsSummary(content) : undefined,
-      subNavigationArgs: this.getSubNavArgs(this.globalContent().icsFeedback.id.session.layout),
+      subNavigationArgs: this.getSubNavArgs(layout),
     }
   }
 
@@ -107,119 +83,61 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
     return 'appointment/viewSessionFeedback'
   }
 
-  private formatSessionCommunication(input: string): string {
-    return getInformedByLabel(input)
-  }
-
-  private formatLocation(parts: (string | null | undefined)[]): string | undefined {
-    const location = parts.filter(Boolean).join(', ')
-    return location || undefined
-  }
-
-  private buildLocation(
-    recordedSessionMethod?: string,
-    appointmentDelivery?: AppointmentDeliveryDetails,
-  ): string | undefined {
-    return (
-      this.getRecordedSessionLocation(recordedSessionMethod) ?? this.getAppointmentDeliveryLocation(appointmentDelivery)
-    )
-  }
-
-  private getRecordedSessionLocation(recordedSessionMethod?: string): string | undefined {
-    if (recordedSessionMethod === 'In person (probation office)' && this.icsFeedbackSubmissionResponse.recordSessionPdu)
-      return this.icsFeedbackSubmissionResponse.recordSessionPdu
-
-    return this.formatLocation([
-      this.icsFeedbackSubmissionResponse.recordSessionAddressLine1,
-      this.icsFeedbackSubmissionResponse.recordSessionAddressLine2,
-      this.icsFeedbackSubmissionResponse.recordSessionTownOrCity,
-      this.icsFeedbackSubmissionResponse.recordSessionCounty,
-      this.icsFeedbackSubmissionResponse.recordSessionPostcode,
-    ])
-  }
-
-  private getAppointmentDeliveryLocation(appointmentDelivery?: AppointmentDeliveryDetails): string | undefined {
-    if (appointmentDelivery?.method === 'IN_PERSON_PROBATION_OFFICE') return appointmentDelivery.methodDetails
-
-    if (appointmentDelivery?.method === 'IN_PERSON_OTHER_LOCATION') {
-      return this.formatLocation([
-        appointmentDelivery.addressLine1,
-        appointmentDelivery.addressLine2,
-        appointmentDelivery.townOrCity,
-        appointmentDelivery.county,
-        appointmentDelivery.postcode,
-      ])
-    }
-
-    return undefined
-  }
-
-  private buildAppointmentDetailsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
-    const {
-      currentCaseworkers,
-      feedbackSubmittedBy,
-      startDateTime,
-      appointmentDeliveryDetails,
-      sessionCommunications,
-      personFirstName,
-    } = this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails
-
-    const rows = buildAppointmentDetailsRows({
-      content: content.appointmentDetails,
-      noneText: content.noneText,
-      currentCaseworkers,
-      feedbackSubmittedBy,
-      date: isoToFormattedDate(startDateTime),
-      startTime: isoToFormattedTime(startDateTime),
-      sessionMethod: this.icsFeedbackSubmissionResponse.recordSessionHowSessionTookPlace,
-      reasonForSessionNotInPerson: this.icsFeedbackSubmissionResponse.recordSessionNotInPersonReason,
-      location: this.buildLocation(
-        this.icsFeedbackSubmissionResponse.recordSessionHowSessionTookPlace,
-        appointmentDeliveryDetails,
-      ),
-      howWasUserInformedAboutSession:
-        sessionCommunications?.map(c => this.formatSessionCommunication(c)).join(', ') ?? '',
-      personFirstName,
-    })
+  private buildFeedbackSubmissionDetailsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
+    const { feedbackSubmittedBy } = this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails
+    const name = escapeSpecialHtmlCharacters(feedbackSubmittedBy.fullName || content.noneText)
+    const emailHeading = escapeSpecialHtmlCharacters(content.feedbackSubmissionDetails.emailAddress)
+    const emailLink =
+      createMailtoLink(feedbackSubmittedBy.fullName, feedbackSubmittedBy.emailAddress, true) ||
+      escapeSpecialHtmlCharacters(content.noneText)
 
     return {
-      card: { title: { text: content.appointmentDetails.title } },
-      rows,
+      card: { title: { text: content.feedbackSubmissionDetails.title } },
+      rows: [
+        {
+          key: { text: content.feedbackSubmissionDetails.submittedBy },
+          value: {
+            html: `${name}<h3 class="govuk-heading-s govuk-!-margin-top-3 govuk-!-margin-bottom-1">${emailHeading}</h3>${emailLink}`,
+          },
+        },
+      ],
     }
   }
 
   private buildSessionDetailsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
-    const rows = buildSessionDetailsRows({
-      content: content.sessionDetails,
-      noneText: content.noneText,
-      yesText: content.yesText,
-      noText: content.noText,
-      isLate: this.icsFeedbackSubmissionResponse.sessionDetailsWasPersonLate ?? null,
-      whyWereTheyLate: this.icsFeedbackSubmissionResponse.sessionDetailsLateReason,
-      sessionDuration: this.icsFeedbackSubmissionResponse.sessionDetailsDuration,
-      personFirstName: this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails.personFirstName,
-    })
+    const { sessionDetailsWasPersonLate, sessionDetailsLateReason, sessionDetailsDuration } =
+      this.icsFeedbackSubmissionResponse
+    const { personFirstName } = this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails
 
     return {
       card: { title: { text: content.sessionDetails.title } },
-      rows,
+      rows: buildSessionDetailsRows({
+        content: content.sessionDetails,
+        noneText: content.noneText,
+        yesText: content.yesText,
+        noText: content.noText,
+        isLate: sessionDetailsWasPersonLate ?? null,
+        whyWereTheyLate: sessionDetailsLateReason,
+        sessionDuration: sessionDetailsDuration,
+        personFirstName,
+      }),
     }
   }
 
   private buildRecordSessionAttendanceSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
-    const rows = buildRecordSessionAttendanceRows({
-      content: content.recordSessionAttendance,
-      noneText: content.noneText,
-      yesText: content.yesText,
-      noText: content.noText,
-      didSessionHappen: this.icsFeedbackSubmissionResponse.recordSessionDidSessionHappen,
-      attendedAppointment: this.icsFeedbackSubmissionResponse.recordSessionDidPersonAttend,
-      personFirstName: this.icsFeedbackSubmissionResponse.sessionFeedbackAppointmentDetails.personFirstName,
-    })
+    const response = this.icsFeedbackSubmissionResponse
+    const { personFirstName } = response.sessionFeedbackAppointmentDetails
 
     return {
       card: { title: { text: content.recordSessionAttendance.title } },
-      rows,
+      rows: buildRecordSessionAttendanceRows({
+        content: content.recordSessionAttendance,
+        yesText: content.yesText,
+        noText: content.noText,
+        didSessionHappen: response.recordSessionDidSessionHappen,
+        attendedAppointment: response.recordSessionDidPersonAttend,
+        personFirstName,
+      }),
     }
   }
 
@@ -263,28 +181,43 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
   }
 
   private buildIssuesAndConcernsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
-    const identified = this.icsFeedbackSubmissionResponse.issuesOrConcernsIdentified
+    const { issuesOrConcernsIdentified, issuesOrConcernsNotifyProbationPractitioner } =
+      this.icsFeedbackSubmissionResponse
+    let notificationChoice = content.noneText
+    if (typeof issuesOrConcernsNotifyProbationPractitioner === 'boolean') {
+      notificationChoice = issuesOrConcernsNotifyProbationPractitioner ? content.yesText : content.noText
+    }
 
     return {
       card: { title: { text: content.issuesAndConcerns.title } },
       rows: [
         {
           key: { text: content.issuesAndConcerns.identified },
-          value: { text: identified || content.noneText },
+          value: { text: issuesOrConcernsIdentified || content.noneText },
+        },
+        {
+          key: { text: content.issuesAndConcerns.notifyProbationPractitioner },
+          value: { text: notificationChoice },
         },
       ],
     }
   }
 
-  private buildAdditionalSupportNeedsSummary(content: ViewSessionFeedbackContent): GovukFrontendSummaryList {
+  private buildAdditionalSupportNeedsSummary(
+    content: ViewSessionFeedbackContent,
+    additionalSupportNeeds?: string | null,
+  ): GovukFrontendSummaryList {
+    const details = additionalSupportNeeds?.trim()
+    const answer = details
+      ? `<p>${content.yesText}</p><p>${escapeSpecialHtmlCharacters(details)}</p>`
+      : `<p>${content.noText}</p>`
+
     return {
       card: { title: { text: content.additionalSupportNeeds.title } },
       rows: [
         {
-          key: { text: content.additionalSupportNeeds.identified },
-          value: {
-            text: this.icsFeedbackSubmissionResponse.additionalSupportNeeds || content.noneText,
-          },
+          key: { text: content.additionalSupportNeeds.didYouIdentify },
+          value: { html: answer },
         },
       ],
     }
@@ -314,48 +247,7 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
   }
 }
 
-export const formatCaseWorkerHtml = (cw: CaseWorkerSummary): string =>
-  createMailtoLink(cw.fullName ?? '', cw.emailAddress)
-
-export function buildAppointmentDetailsRows(
-  input: AppointmentDetailsSummaryRowInput,
-): GovukFrontendSummaryList['rows'] {
-  const {
-    currentCaseworkers,
-    feedbackSubmittedBy,
-    date,
-    startTime,
-    sessionMethod,
-    reasonForSessionNotInPerson,
-    location,
-    howWasUserInformedAboutSession,
-    personFirstName,
-    content,
-    noneText,
-  } = input
-
-  const currentCaseworkerLabel = currentCaseworkers.length > 1 ? content.currentCaseworkers : content.currentCaseworker
-  const currentCaseworkersHtml = currentCaseworkers.map(formatCaseWorkerHtml).join('<br>')
-  const feedbackSubmittedByHtml = formatCaseWorkerHtml(feedbackSubmittedBy)
-  const isRemoteSession = REMOTE_SESSION_METHODS.has(sessionMethod)
-
-  return [
-    { key: { text: currentCaseworkerLabel }, value: { html: currentCaseworkersHtml } },
-    { key: { text: content.feedbackSubmittedBy }, value: { html: feedbackSubmittedByHtml } },
-    { key: { text: content.date }, value: { text: date || noneText } },
-    { key: { text: content.startTime }, value: { text: startTime || noneText } },
-    { key: { text: content.method }, value: { text: sessionMethod || noneText } },
-    ...(isRemoteSession
-      ? [{ key: { text: content.reasonSessionNotInPerson }, value: { text: reasonForSessionNotInPerson || noneText } }]
-      : [{ key: { text: content.location }, value: { text: location || noneText } }]),
-    {
-      key: { text: content.howPersonWasInformed.replace('{{ firstname }}', personFirstName) },
-      value: { text: howWasUserInformedAboutSession || noneText },
-    },
-  ]
-}
-
-export function buildSessionDetailsRows(input: SessionDetailsSummaryRowInput): GovukFrontendSummaryList['rows'] {
+function buildSessionDetailsRows(input: SessionDetailsSummaryRowInput): GovukFrontendSummaryList['rows'] {
   const { isLate, whyWereTheyLate, sessionDuration, personFirstName, content, noneText } = input
 
   return [
@@ -371,12 +263,11 @@ export function buildSessionDetailsRows(input: SessionDetailsSummaryRowInput): G
           },
         ]
       : []),
-
     { key: { text: content.duration }, value: { text: sessionDuration || noneText } },
   ]
 }
 
-export function buildRecordSessionAttendanceRows(
+function buildRecordSessionAttendanceRows(
   input: RecordSessionAttendanceSummaryRowInput,
 ): GovukFrontendSummaryList['rows'] {
   const { didSessionHappen, attendedAppointment, personFirstName, content } = input
@@ -388,9 +279,7 @@ export function buildRecordSessionAttendanceRows(
     },
     {
       key: { text: content.didPersonAttend.replace('{{ firstname }}', personFirstName) },
-      value: {
-        text: attendedAppointment ? input.yesText : input.noText,
-      },
+      value: { text: attendedAppointment ? input.yesText : input.noText },
     },
   ]
 }
