@@ -535,7 +535,7 @@ export default class ReferralController {
       })
     }
     const validationErrors = res.locals.errors
-    const locations = await this.referralService.getCommunitySupportServiceProviders(draftReferralKey, username)
+    const locations = await this.referralService.getCommunitySupportServiceProviders(username)
     const presenter = new SelectAreaPresenter(
       req.session.referralCreationDetails.personDetails,
       locations,
