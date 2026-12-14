@@ -406,7 +406,6 @@ describe('AppointmentController', () => {
         await appointmentController.submitAppointment(req, res)
 
         expect(appointmentService.submitAppointment).toHaveBeenCalledTimes(1)
-        expect(req.session.appointmentSessionData).toBeUndefined()
         expect(res.redirect).toHaveBeenCalledWith(
           shouldCollectFeedback
             ? `/ics-feedback/${caseRefId}/${mockIcsId}/attendance`
@@ -417,12 +416,20 @@ describe('AppointmentController', () => {
             caseReference: caseRefId,
             appointmentIcsId: mockIcsId,
           })
-          expect(req.session.createAppointmentRequest).toBeUndefined()
+          expect(req.session.appointmentSessionData).toEqual({ appointmentType, date, startTime, method: 'PHONE' })
+          expect(req.session.createAppointmentRequest).toEqual(mockCreateAppointmentRequest)
           expect(req.session.icsFeedbackSubmission).toBeUndefined()
           expect(req.session.pending).toBeUndefined()
           expect(req.session.createdAppointmentMessage).toBeUndefined()
+          expect(req.session.feedbackEntryPoint).toEqual({
+            caseReference: caseRefId,
+            appointmentId: mockIcsId,
+            backLinkHref: `/referral/${caseRefId}/create-an-appointment/check-your-answers`,
+          })
         } else {
+          expect(req.session.appointmentSessionData).toBeUndefined()
           expect(req.session.retrospectiveBooking).toBeUndefined()
+          expect(req.session.feedbackEntryPoint).toBeUndefined()
           expect(req.session.createdAppointmentMessage).toBeDefined()
         }
       },
@@ -753,7 +760,12 @@ describe('AppointmentController', () => {
 
       await appointmentController.submitIcs(req, res)
 
-      expect(req.session.createAppointmentRequest).toBeUndefined()
+      expect(req.session.createAppointmentRequest).toEqual(mockCreateAppointmentRequest)
+      expect(req.session.feedbackEntryPoint).toEqual({
+        caseReference: caseRefId,
+        appointmentId: mockIcsId,
+        backLinkHref: `/referral/${caseRefId}/appointment/confirm-ics`,
+      })
       expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/${mockIcsId}/attendance`)
     })
 
@@ -765,6 +777,7 @@ describe('AppointmentController', () => {
       await appointmentController.submitIcs(req, res)
 
       expect(req.session.createAppointmentRequest).toBeUndefined()
+      expect(req.session.feedbackEntryPoint).toBeUndefined()
       expect(res.redirect).toHaveBeenCalledWith(`/progress/${caseRefId}`)
     })
 
@@ -780,6 +793,7 @@ describe('AppointmentController', () => {
 
       expect(req.session.createAppointmentRequest).toBeUndefined()
       expect(req.session.appointmentSessionData).toBeUndefined()
+      expect(req.session.feedbackEntryPoint).toBeUndefined()
       expect(res.redirect).toHaveBeenCalledWith(`/referral/${caseRefId}/appointments`)
     })
 
@@ -829,8 +843,13 @@ describe('AppointmentController', () => {
         mockChangeAppointmentDetails,
         'user1',
       )
-      expect(req.session.createAppointmentRequest).toBeUndefined()
-      expect(req.session.ChangeAppointmentDetails).toBeUndefined()
+      expect(req.session.createAppointmentRequest).toEqual(mockCreateAppointmentRequest)
+      expect(req.session.ChangeAppointmentDetails).toEqual(mockChangeAppointmentDetails)
+      expect(req.session.feedbackEntryPoint).toEqual({
+        caseReference: caseRefId,
+        appointmentId: mockIcsId,
+        backLinkHref: `/referral/${caseRefId}/ics-change-details/check-answers`,
+      })
       expect(res.redirect).toHaveBeenCalledWith(`/ics-feedback/${caseRefId}/${mockIcsId}/attendance`)
     })
 

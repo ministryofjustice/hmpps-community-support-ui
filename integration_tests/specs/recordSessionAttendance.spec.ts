@@ -47,6 +47,14 @@ test.describe('RecordSessionAttendancePage', () => {
     await communitySupport.stubGetIcsFeedbackAttendance(fixedTimeMeeting.caseRefId, fixedTimeMeeting.data)
     await communitySupport.stubGetIcsFeedbackAttendance(fixedTimePmMeeting.caseRefId, fixedTimePmMeeting.data)
     await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(pastMeeting.caseRefId, pastMeeting.data)
+    await communitySupport.stubGetReferralAppointments(
+      {
+        personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+        upcomingAppointments: [],
+        pastAppointments: [],
+      },
+      pastMeeting.caseRefId,
+    )
     await communitySupport.stubGetProbationOffices(probationOfficesData)
     await page.goto('/')
     await login(page)
@@ -79,10 +87,10 @@ test.describe('RecordSessionAttendancePage', () => {
         RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId),
       )
     })
-    await test.step('return to the Progress tab', async () => {
+    await test.step('return to the Appointments tab', async () => {
       const attendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
       await attendancePage.backLink.click()
-      await expect(page).toHaveURL(ReferralProgressPage.url(pastMeeting.caseRefId))
+      await expect(page).toHaveURL(ReferralAppointmentsPage.url(pastMeeting.caseRefId))
     })
   })
   // IPB-2208:AC4
@@ -262,13 +270,13 @@ test.describe('RecordSessionAttendancePage', () => {
   // IPB-2208:AC11 covered by AC4
 
   // IPB-2208:AC12
-  test('Navigate back to the referral progress screen', async ({ page }) => {
+  test('Navigate back to the appointments tab', async ({ page }) => {
     await test.step('go to initial contact session details page', async () => {
       await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     })
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.backLink.click()
-    await expect(page).toHaveURL(ReferralProgressPage.url(pastMeeting.caseRefId))
+    await expect(page).toHaveURL(ReferralAppointmentsPage.url(pastMeeting.caseRefId))
   })
 
   test('returns to Appointments after opening attendance from that tab', async ({ page }) => {

@@ -549,7 +549,8 @@ class AppointmentController {
     const { appointmentSessionData } = req.session
 
     if (!appointmentSessionData) {
-      return res.redirect(`/referral/${caseReference}/create-an-appointment/appointment-type`)
+      res.redirect(`/referral/${caseReference}/create-an-appointment/appointment-type`)
+      return
     }
 
     const referenceData = await this.appointmentService.getCreateAppointmentReferenceData(caseReference, username)
@@ -559,7 +560,6 @@ class AppointmentController {
     )
 
     const response = await this.appointmentService.submitAppointment(caseReference, createAppointmentRequest, username)
-    delete req.session.appointmentSessionData
 
     if (
       response.appointmentType === 'ICS' &&
@@ -569,11 +569,19 @@ class AppointmentController {
         caseReference,
         appointmentIcsId: response.appointmentIcsId,
       }
-      delete req.session.createAppointmentRequest
       delete req.session.icsFeedbackSubmission
       delete req.session.pending
-      return res.redirect(`/ics-feedback/${caseReference}/${response.appointmentIcsId}/attendance`)
+      this.redirectToFeedbackAttendance(
+        req,
+        res,
+        caseReference,
+        response.appointmentIcsId,
+        `/referral/${caseReference}/create-an-appointment/check-your-answers`,
+      )
+      return
     }
+
+    delete req.session.appointmentSessionData
 
     req.session.createdAppointmentMessage = generateSuccessMessage(
       response.appointmentType,
@@ -581,7 +589,7 @@ class AppointmentController {
       response.appointmentTime,
     )
 
-    return res.redirect(`/referral/${caseReference}/appointments`)
+    res.redirect(`/referral/${caseReference}/appointments`)
   }
 
   showScheduleIcs(req: Request, res: Response): void {
@@ -800,7 +808,8 @@ class AppointmentController {
     const createAppointmentRequest = req.session?.createAppointmentRequest
 
     if (!createAppointmentRequest) {
-      return res.redirect(icsAppointmentDetailsHref(caseRefId))
+      res.redirect(icsAppointmentDetailsHref(caseRefId))
+      return
     }
 
     const response = await this.appointmentService.submitICS(
@@ -812,20 +821,29 @@ class AppointmentController {
       username,
     )
 
-    delete req.session.createAppointmentRequest
-
     if (response.appointmentType !== 'ICS') {
+      delete req.session.createAppointmentRequest
       delete req.session.appointmentSessionData
-      return res.redirect(`/referral/${caseRefId}/appointments`)
+      res.redirect(`/referral/${caseRefId}/appointments`)
+      return
     }
 
     if (this.isRetrospectiveAppointment(response.appointmentDate, response.appointmentTime)) {
-      return res.redirect(`/ics-feedback/${caseRefId}/${response.appointmentIcsId}/attendance`)
+      this.redirectToFeedbackAttendance(
+        req,
+        res,
+        caseRefId,
+        response.appointmentIcsId,
+        `/referral/${caseRefId}/appointment/confirm-ics`,
+      )
+      return
     }
+
+    delete req.session.createAppointmentRequest
 
     this.setIcsSuccessfullyScheduledBanner(req, response, caseRefId)
 
-    return res.redirect(`/progress/${caseRefId}`)
+    res.redirect(`/progress/${caseRefId}`)
   }
 
   private isRetrospectiveAppointment(appointmentDate: string, appointmentTime: AppointmentTimeResponse): boolean {
@@ -840,6 +858,28 @@ class AppointmentController {
     return isBefore(appointmentDateTime, new Date())
   }
 
+  private getReferralAppointmentsHref(caseReference: string): string {
+    const appointmentsHref =
+      globalContent.referral.id.page.subNavItems.find(({ id }) => id === 'appointments')?.href ||
+      '/referral/{{ id }}/appointments'
+    return appointmentsHref.replace('{{ id }}', caseReference)
+  }
+
+  private redirectToFeedbackAttendance(
+    req: Request,
+    res: Response,
+    caseReference: string,
+    appointmentIcsId: string,
+    backLinkHref?: string,
+  ): void {
+    req.session.feedbackEntryPoint = {
+      caseReference,
+      appointmentId: appointmentIcsId,
+      backLinkHref: backLinkHref || req.originalUrl || this.getReferralAppointmentsHref(caseReference),
+    }
+    res.redirect(`/ics-feedback/${caseReference}/${appointmentIcsId}/attendance`)
+  }
+
   async submitFeedback(req: Request, res: Response): Promise<void> {
     const caseRefId = req.params.caseRefId as string
     const { username } = res.locals.user
@@ -849,13 +889,16 @@ class AppointmentController {
     if (icsFeedbackSubmission?.caseReferenceId === caseRefId && appointmentIcsId) {
       await this.appointmentService.submitIcsFeedback(caseRefId, appointmentIcsId, icsFeedbackSubmission, username)
       delete req.session.icsFeedbackSubmission
-      delete req.session.icsAttendanceOrigin
+      delete req.session.feedbackEntryPoint
       const { retrospectiveBooking } = req.session
       if (
         retrospectiveBooking?.caseReference === caseRefId &&
         retrospectiveBooking.appointmentIcsId === appointmentIcsId
       ) {
         delete req.session.retrospectiveBooking
+        delete req.session.appointmentSessionData
+        delete req.session.createAppointmentRequest
+        delete req.session.ChangeAppointmentDetails
         req.session.createdAppointmentMessage = {
           title: 'Session feedback submitted',
           message: 'The ICS is now complete.',
@@ -874,11 +917,15 @@ class AppointmentController {
     }
   }
 
-  startIcsAppointmentAttendance(req: Request, res: Response, tab: 'appointments' | 'progress'): void {
-    const caseId = req.params.caseId.toString()
+  startIcsAppointmentAttendance(req: Request, res: Response): void {
+    const caseReference = req.params.caseId.toString()
     const appointmentId = req.params.appointmentId.toString()
-    req.session.icsAttendanceOrigin = { caseId, appointmentId, tab }
-    res.redirect(`/ics-feedback/${encodeURIComponent(caseId)}/${encodeURIComponent(appointmentId)}/attendance`)
+    req.session.feedbackEntryPoint = {
+      caseReference,
+      appointmentId,
+      backLinkHref: this.getReferralAppointmentsHref(caseReference),
+    }
+    res.redirect(`/ics-feedback/${caseReference}/${appointmentId}/attendance`)
   }
 
   async icsAppointmentAttendance(req: Request, res: Response): Promise<void> {
@@ -895,19 +942,16 @@ class AppointmentController {
     if (attendedItem) {
       attendedItem.text = attendedItem.text.replace('{{ firstname }}', attendanceResponse.referralFirstName)
     }
-    const { icsAttendanceOrigin, retrospectiveBooking } = req.session
-    const fromAppointments =
-      icsAttendanceOrigin?.caseId === caseId && icsAttendanceOrigin.appointmentId === appointmentId
-        ? icsAttendanceOrigin.tab === 'appointments'
-        : retrospectiveBooking?.caseReference === caseId && retrospectiveBooking.appointmentIcsId === appointmentId
+    const caseReference = caseId.toString()
+    const appointmentIcsId = appointmentId.toString()
+    const { feedbackEntryPoint } = req.session
+    const backLinkHref =
+      feedbackEntryPoint?.caseReference === caseReference && feedbackEntryPoint.appointmentId === appointmentIcsId
+        ? feedbackEntryPoint.backLinkHref
+        : this.getReferralAppointmentsHref(caseReference)
     const record = req.session.icsFeedbackSubmission?.record || {}
-    const presenter = new RecordSessionAttendancePresenter(
-      caseId.toString(),
-      appointmentId.toString(),
-      attendanceResponse,
-      record,
-      fromAppointments,
-    )
+    const presenter = new RecordSessionAttendancePresenter(backLinkHref, attendanceResponse, record)
+
     presenter.renderPage(res)
   }
 
@@ -1502,7 +1546,8 @@ class AppointmentController {
     const { createAppointmentRequest, ChangeAppointmentDetails } = req.session
 
     if (!createAppointmentRequest || !ChangeAppointmentDetails) {
-      return res.redirect(`/referral/${caseRefId}/ics-change-details`)
+      res.redirect(`/referral/${caseRefId}/ics-change-details`)
+      return
     }
 
     const response = await this.appointmentService.submitRescheduleICS(
@@ -1515,16 +1560,23 @@ class AppointmentController {
       username,
     )
 
+    if (this.isRetrospectiveAppointment(response.appointmentDate, response.appointmentTime)) {
+      this.redirectToFeedbackAttendance(
+        req,
+        res,
+        caseRefId,
+        response.appointmentIcsId,
+        `/referral/${caseRefId}/ics-change-details/check-answers`,
+      )
+      return
+    }
+
     delete req.session.createAppointmentRequest
     delete req.session.ChangeAppointmentDetails
 
-    if (this.isRetrospectiveAppointment(response.appointmentDate, response.appointmentTime)) {
-      return res.redirect(`/ics-feedback/${caseRefId}/${response.appointmentIcsId}/attendance`)
-    }
-
     this.setReferralProgressBanner(req, caseRefId, 'The ICS details have been changed')
 
-    return res.redirect(`/progress/${caseRefId}`)
+    res.redirect(`/progress/${caseRefId}`)
   }
 }
 

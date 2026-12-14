@@ -1,8 +1,14 @@
 import type { ReferralAppointmentsBffResponseDto } from '@community-support-api'
 import ReferralAppointmentsPresenter from './referralAppointmentsPresenter'
+import { globalContent } from '../../../assets/content/GlobalContent'
 
 describe('ReferralAppointmentsPresenter', () => {
   const caseReference = 'AB1234CD'
+  const appointmentId = 'appointment-id'
+  const needsFeedbackHrefTemplate = globalContent.referral.id.appointments.statuses.NEEDS_FEEDBACK.actions[0].href
+  const needsFeedbackHref = needsFeedbackHrefTemplate
+    .replace('{{ caseId }}', caseReference)
+    .replace('{{ appointmentId }}', appointmentId)
 
   const scheduledCells = [
     {
@@ -21,7 +27,7 @@ describe('ReferralAppointmentsPresenter', () => {
       personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
       upcomingAppointments: [
         {
-          id: 'appointment-id',
+          id: appointmentId,
           label: 'Contact session',
           appointmentDate: '2026-10-09',
           appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
@@ -118,7 +124,7 @@ describe('ReferralAppointmentsPresenter', () => {
       personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
       upcomingAppointments: [
         {
-          id: 'appointment-id',
+          id: appointmentId,
           label: 'Contact session',
           appointmentDate: '2026-10-09',
           appointmentTime,
@@ -152,7 +158,7 @@ describe('ReferralAppointmentsPresenter', () => {
       personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
       upcomingAppointments: [
         {
-          id: 'appointment-id',
+          id: appointmentId,
           label: 'Contact session',
           appointmentDate: '2026-10-09',
           appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
@@ -172,10 +178,7 @@ describe('ReferralAppointmentsPresenter', () => {
     expect(row[4]).toEqual({
       classes: 'govuk-table__cell--numeric',
       html: actions
-        .map(
-          action =>
-            `<a href="${status === 'NEEDS_FEEDBACK' ? `/ics-feedback/${caseReference}/appointment-id/attendance/from-appointments` : '#'}">${action}</a>`,
-        )
+        .map(action => `<a href="${status === 'NEEDS_FEEDBACK' ? needsFeedbackHref : '#'}">${action}</a>`)
         .join('<br> '),
       attributes: { 'data-sort-value': text },
     })
@@ -191,7 +194,7 @@ describe('ReferralAppointmentsPresenter', () => {
             upcomingAppointments: [],
             pastAppointments: [
               {
-                id: 'appointment-id',
+                id: appointmentId,
                 label,
                 appointmentDate: '2026-10-09',
                 appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
@@ -218,7 +221,7 @@ describe('ReferralAppointmentsPresenter', () => {
         pastAppointments: [],
         [appointmentList]: [
           {
-            id: 'appointment-id',
+            id: appointmentId,
             label: 'Contact session',
             appointmentDate: '2026-10-09',
             appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },

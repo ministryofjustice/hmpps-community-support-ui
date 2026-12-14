@@ -241,6 +241,36 @@ test.describe('Appointment Check Your Answers Page', () => {
     })
   })
 
+  test('returns to appointment check your answers when backing out of retrospective ICS attendance', async ({
+    page,
+  }) => {
+    const ics = {
+      ...appointmentResponse,
+      appointmentType: 'ICS' as const,
+      appointmentDate: format(pastAppointmentDate, 'yyyy-MM-dd'),
+    }
+
+    await Promise.all([
+      communitySupport.stubSubmitAppointment(CASE_REFERENCE, ics),
+      communitySupport.stubGetIcsFeedbackAttendance(CASE_REFERENCE, ics),
+    ])
+
+    await seedAppointmentSession(page, {
+      ...appointmentSessionData,
+      appointmentType: 'ICS',
+      date: ics.appointmentDate,
+    })
+
+    await page.goto(AppointmentCheckYourAnswersPage.url(CASE_REFERENCE))
+    const cyaPage = await AppointmentCheckYourAnswersPage.verifyOnPage(page)
+    await cyaPage.submitButton.click()
+
+    const attendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
+    await attendancePage.backLink.click()
+
+    await expect(page).toHaveURL(AppointmentCheckYourAnswersPage.url(CASE_REFERENCE))
+  })
+
   ;['ICS', 'CONTACT_SESSION', 'HANDOVER_SESSION', 'POST_RELEASE_SESSION', 'PRE_RELEASE_SESSION'].forEach(
     appointmentType => {
       test(`shows next steps for a past ${appointmentType}`, async ({ page }) => {

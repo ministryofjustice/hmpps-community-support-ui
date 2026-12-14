@@ -8,7 +8,7 @@ import type { ErrorMiddlewareErrors } from '../../@types/express'
 
 describe('RecordSessionAttendancePresenter', () => {
   const caseRefId = 'X12345'
-  const appointmentId = 'ics-1'
+  const backLinkHref = `/referral/${caseRefId}/appointments`
   const content = globalContent.icsFeedback.id.attendance
   const data: IcsFeedbackAttendanceBffDto = {
     referralFirstName: 'Alex',
@@ -18,7 +18,7 @@ describe('RecordSessionAttendancePresenter', () => {
   const noErrors: ErrorMiddlewareErrors = { list: [], messages: {} }
 
   const buildViewModel = (record: RecordSessionAttendanceSessionData = {}, errors = noErrors) =>
-    new RecordSessionAttendancePresenter(caseRefId, appointmentId, data, record).buildViewModel({
+    new RecordSessionAttendancePresenter(backLinkHref, data, record).buildViewModel({
       locals: { content, errors },
     } as unknown as Response)
 
@@ -27,7 +27,7 @@ describe('RecordSessionAttendancePresenter', () => {
 
     expect(viewModel.pageHeader).toBe(content.pageHeader)
     expect(viewModel.description).toBe(content.description)
-    expect(viewModel.backLink).toEqual({ href: `/progress/${caseRefId}` })
+    expect(viewModel.backLink).toEqual({ href: backLinkHref })
     expect(viewModel.buttonArgs).toEqual({ text: 'Continue' })
   })
 
@@ -80,7 +80,7 @@ describe('RecordSessionAttendancePresenter', () => {
   })
 
   it('uses the recordSessionAttendance template', () => {
-    const presenter = new RecordSessionAttendancePresenter(caseRefId, appointmentId, data, {})
+    const presenter = new RecordSessionAttendancePresenter(backLinkHref, data, {})
     const res = { locals: { content, errors: noErrors }, render: jest.fn() } as unknown as Response
 
     presenter.renderPage(res)

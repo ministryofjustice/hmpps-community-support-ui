@@ -184,11 +184,7 @@ export default function routes({
   )
 
   get('/ics-feedback/:caseId/:appointmentId/attendance/from-appointments', (req, res) =>
-    appointmentController.startIcsAppointmentAttendance(req, res, 'appointments'),
-  )
-
-  get('/ics-feedback/:caseId/:appointmentId/attendance/from-progress', (req, res) =>
-    appointmentController.startIcsAppointmentAttendance(req, res, 'progress'),
+    appointmentController.startIcsAppointmentAttendance(req, res),
   )
 
   get('/ics-feedback/:caseId/:appointmentId/attendance', async (req, res) =>
