@@ -964,7 +964,7 @@ describe('ReferralController', () => {
 
       await referralController.showSelectArea(req, res)
 
-      expect(referralService.getCommunitySupportServiceProviders).toHaveBeenCalledWith('referral-uuid-1', 'user1')
+      expect(referralService.getCommunitySupportServiceProviders).toHaveBeenCalledWith('user1')
       expect(SelectAreaPresenter).toHaveBeenCalledWith(mockPersonDetails, mockLocations, undefined, undefined)
       expect(SelectAreaPresenter.prototype.renderPage).toHaveBeenCalledWith(res)
     })
