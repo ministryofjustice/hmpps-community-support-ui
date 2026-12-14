@@ -1,4 +1,9 @@
-import { GovukFrontendBackLink, GovukFrontendDetails, GovukFrontendSummaryList } from '@govuk-frontend'
+import {
+  GovukFrontendBackLink,
+  GovukFrontendDetails,
+  GovukFrontendSummaryList,
+  GovukFrontendTable,
+} from '@govuk-frontend'
 import { MojSubNavigation } from '@moj-frontend'
 import { GlobalContent } from '../../../assets/content/GlobalContent'
 
@@ -10,4 +15,5 @@ export type ViewSessionDetailsViewModel = {
   subNavigationArgs: MojSubNavigation
   sessionDetailsSummary: GovukFrontendSummaryList
   historyContainer: GovukFrontendDetails
+  historyTable: GovukFrontendTable
 }

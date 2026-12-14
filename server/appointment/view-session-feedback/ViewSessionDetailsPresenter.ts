@@ -1,5 +1,10 @@
 import { IcsFeedbackSubmissionResponse } from '@community-support-api'
-import { GovukFrontendDetails, GovukFrontendSummaryList } from '@govuk-frontend'
+import {
+  GovukFrontendDetails,
+  GovukFrontendSummaryList,
+  GovukFrontendTable,
+  GovukFrontendTableRow,
+} from '@govuk-frontend'
 import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
 import { ViewSessionDetailsViewModel } from './ViewSessionDetailsViewModel'
 
@@ -20,6 +25,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       subNavigationArgs: this.getSubNavArgs(this.globalContent().icsFeedback.id.session.layout),
       sessionDetailsSummary: this.buildDetails(),
       historyContainer: this.buildHistoryContainer(),
+      historyTable: this.buildAppointmentHistoryTable()
     }
   }
 
@@ -51,6 +57,31 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       ],
     }
   }
+
+  buildAppointmentHistoryTable(): GovukFrontendTable {
+    const headings = this.globalContent().icsFeedback.id.session.details.appointmentHistoryColumnHeaders
+    return {
+      attributes: {
+        'data-module': 'moj-sortable-table',
+        'data-testid': 'appointment-history-table',
+      },
+      head: headings.map(header => ({ text: header })),
+      rows: this.buildAppointmentHistoryTableRows(),
+    }
+  }
+
+  buildAppointmentHistoryTableRows(): GovukFrontendTableRow[] {
+    return [
+      [
+        {
+          text: '27 Mar 2026 at 1:00pm',
+        },
+        { html: `<span class="govuk-tag SCHEDULED">SCHEDULED</span>` },
+        { html: '<a href="">View session details</a>' },
+      ],
+    ]
+  }
+
 
   getTemplatePath(): string {
     return 'appointment/viewSessionDetails'

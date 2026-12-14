@@ -1668,7 +1668,8 @@
             "method": "Method",
             "reason": "Reason session was not in-person",
             "informed": "How was {{ name }} informed about the session"
-          }
+          },
+          "appointmentHistoryColumnHeaders": ["Date and time", "Status", "Action"]
         }
       },
       "checkAnswers": {
