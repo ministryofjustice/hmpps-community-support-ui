@@ -721,6 +721,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/report/jcs/questions/{ordinal}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get stub JCS question group */
+    get: operations['getJcsQuestions']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/report/add/jcs': {
     parameters: {
       query?: never
@@ -2232,6 +2249,36 @@ export interface components {
       heading: string
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
+    }
+    PossibleAnswer: {
+      /** Format: uuid */
+      id: string
+      value: string
+      /** Format: int32 */
+      orderNumber: number
+    }
+    Question: {
+      text: string
+      hint?: string | null
+      errorMessage: string
+      /** Format: int32 */
+      orderNumber: number
+      /** @enum {string} */
+      answerType: 'CHOICE' | 'FREE_TEXT'
+      /** Format: uuid */
+      questionId: string
+      possibleAnswers: components['schemas']['PossibleAnswer'][]
+    }
+    QuestionGroupBffDto: {
+      /** Format: uuid */
+      id: string
+      /** Format: int32 */
+      ordinal: number
+      /** Format: int32 */
+      size: number
+      groupName: string
+      description?: string | null
+      questions: components['schemas']['Question'][]
     }
     JcsStartBffDto: {
       firstName: string
@@ -4370,6 +4417,38 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ActionPlanSessionDeliveryDetailsResponse']
+        }
+      }
+      /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getJcsQuestions: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        ordinal: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description JCS questionnaire structure retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QuestionGroupBffDto']
         }
       }
       /** @description Referral not found */
