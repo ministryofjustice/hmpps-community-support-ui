@@ -751,7 +751,7 @@ class AppointmentController {
 
     const caseRefId = req.params.caseRefId as string
     const { icsFeedbackSubmission } = req.session
-    const { probationOffices, appointmentType } = await this.appointmentService.getIcsFeedbackHowSessionTookPlace(
+    const { probationOffices } = await this.appointmentService.getIcsFeedbackHowSessionTookPlace(
       caseRefId,
       icsFeedbackSubmission.appointmentId,
       username,
@@ -762,7 +762,6 @@ class AppointmentController {
       probationOffices,
       getFlashedFormValues(req) ?? buildFormDataFromSession(icsFeedbackSubmission.record?.howSessionTookPlace),
       res.locals.errors,
-      appointmentType,
     )
     presenter.renderPage(res)
   }

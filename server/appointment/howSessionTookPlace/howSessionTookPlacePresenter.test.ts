@@ -56,52 +56,10 @@ describe('HowSessionTookPlacePresenter', () => {
 
   describe('buildPageContent', () => {
     describe('no form data, no errors', () => {
-      test('displays page heading with correct session type label - ICS', () => {
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          undefined,
-          undefined,
-          'ICS',
-        )
+      test('displays page heading', () => {
+        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
         const viewModel = presenter.buildViewModel()
         expect(viewModel.pageHeader).toContain('How did the ICS take place?')
-      })
-
-      test('displays page heading with correct session type label - CONTACT_SESSION', () => {
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          undefined,
-          undefined,
-          'CONTACT_SESSION',
-        )
-        const viewModel = presenter.buildViewModel()
-        expect(viewModel.pageHeader).toContain('How did the contact session take place?')
-      })
-
-      test('displays page heading with correct session type label - PRE_RELEASE_SESSION', () => {
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          undefined,
-          undefined,
-          'PRE_RELEASE_SESSION',
-        )
-        const viewModel = presenter.buildViewModel()
-        expect(viewModel.pageHeader).toContain('How did the pre-release session take place?')
-      })
-
-      test('displays page heading with correct session type label - POST_RELEASE_SESSION', () => {
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          undefined,
-          undefined,
-          'POST_RELEASE_SESSION',
-        )
-        const viewModel = presenter.buildViewModel()
-        expect(viewModel.pageHeader).toContain('How did the post-release session take place?')
       })
 
       test('displays submit button', () => {
@@ -731,13 +689,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
   describe('AC2 - Display options for session methods', () => {
     it('displays in-person options (probation office and another address)', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect: '<select id="probationOffice"><option>Derby: Derwent Centre</option></select>',
@@ -756,13 +708,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays remote options (phone call and video call)', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect: '',
@@ -781,13 +727,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays conditional content for probation office option', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect:
@@ -804,13 +744,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays conditional content for another address option', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
       const radios = viewModel.howSessionTookPlaceRadio({
         probationOfficeSelect: '',
@@ -829,49 +763,17 @@ describe('HowSessionTookPlacePresenter', () => {
   })
 
   describe('AC10 - Page heading', () => {
-    it('displays page heading using pageHeaders from content for appointment type', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+    it('displays page heading from content', () => {
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.pageHeader).toBe('How did the ICS take place?')
-    })
-
-    it('displays page heading for CONTACT_SESSION appointment type', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'CONTACT_SESSION',
-      )
-      const viewModel = presenter.buildViewModel()
-
-      expect(viewModel.pageHeader).toBe('How did the contact session take place?')
-    })
-
-    it('displays fallback heading when appointmentType is not provided', () => {
-      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
-      const viewModel = presenter.buildViewModel()
-
-      expect(viewModel.pageHeader).toBe('Session details')
     })
   })
 
   describe('AC11 - Back link navigation for remote appointment methods', () => {
     it('displays back link navigating to phone call attendance page when session method is PHONE', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.backLink).toBeDefined()
@@ -880,13 +782,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('displays back link navigating to video call attendance page when session method is VIDEO', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.backLink).toBeDefined()
@@ -897,13 +793,7 @@ describe('HowSessionTookPlacePresenter', () => {
 
   describe('AC12 - Navigation to session feedback', () => {
     it('provides back link href for navigation', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.backLink).toBeDefined()
@@ -912,13 +802,7 @@ describe('HowSessionTookPlacePresenter', () => {
     })
 
     it('provides submit button for form submission', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
+      const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData, undefined, undefined)
       const viewModel = presenter.buildViewModel()
 
       expect(viewModel.submitButton).toBeDefined()

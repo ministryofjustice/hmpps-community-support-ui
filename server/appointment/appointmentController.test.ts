@@ -1845,18 +1845,11 @@ describe('AppointmentController', () => {
         referralService.getReferralInformation.mockResolvedValue(referralInformationInCommunity)
         ;(appointmentService.getIcsFeedbackHowSessionTookPlace as jest.Mock).mockResolvedValue({
           probationOffices: probationOfficesData,
-          appointmentType: 'ICS',
         })
 
         await appointmentController.showHowSessionTookPlace(icsFeedbackReq, icsFeedbackRes)
 
-        expect(HowSessionTookPlacePresenter).toHaveBeenCalledWith(
-          'ics-123',
-          probationOfficesData,
-          submitted,
-          undefined,
-          'ICS',
-        )
+        expect(HowSessionTookPlacePresenter).toHaveBeenCalledWith('ics-123', probationOfficesData, submitted, undefined)
       })
 
       it('redisplays the saved method when returning to the form', async () => {
@@ -1864,7 +1857,6 @@ describe('AppointmentController', () => {
         referralService.getReferralInformation.mockResolvedValue(referralInformationInCommunity)
         ;(appointmentService.getIcsFeedbackHowSessionTookPlace as jest.Mock).mockResolvedValue({
           probationOffices: probationOfficesData,
-          appointmentType: 'ICS',
         })
         icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace = {
           type: 'IN_PERSON_PROBATION_OFFICE',
@@ -1878,7 +1870,6 @@ describe('AppointmentController', () => {
           probationOfficesData,
           expect.objectContaining({ sessionTakePlace: 'InProbationOffice', probationOffice: 'Derby' }),
           undefined,
-          'ICS',
         )
       })
     })
