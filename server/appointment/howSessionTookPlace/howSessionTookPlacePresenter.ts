@@ -15,11 +15,9 @@ import {
 } from './howSessionTookPlaceViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { GovukFrontendRadiosWithConditional, WithConditional } from '../../@types/govukFrontend/derived'
-import { SessionAppointmentType } from '../appointmentTypeRules'
 
 const buildProbationOfficesSelectItems = (
   probationOffices: ProbationOffice[],
-  formData: HowSessionTookPlaceFormData | undefined,
   content: HowSessionTookPlaceContent,
 ): GovukFrontendSelectItem[] => {
   const defaultItem = [
@@ -42,7 +40,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     private readonly probationOffices: ProbationOffice[],
     private readonly formData?: HowSessionTookPlaceFormData,
     private readonly validationErrors?: ErrorMiddlewareErrors,
-    private readonly appointmentType?: SessionAppointmentType,
   ) {
     super()
   }
@@ -137,7 +134,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
       id: 'probationOffice',
       name: 'probationOffice',
       label: { text: content.radioItems.probation.label },
-      items: buildProbationOfficesSelectItems(this.probationOffices, this.formData, content),
+      items: buildProbationOfficesSelectItems(this.probationOffices, content),
       value: this.formData?.probationOffice,
       errorMessage: this.validationErrors?.messages?.probationOffice,
     }
@@ -221,11 +218,6 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     }
   }
 
-  private buildPageHeader(content: HowSessionTookPlaceContent): string {
-    const header = this.appointmentType && content.pageHeaders[this.appointmentType]
-    return header || 'Session details'
-  }
-
   private buildSubmit({ submitButtonText }: HowSessionTookPlaceContent): GovukFrontendButton {
     return { text: submitButtonText, classes: 'govuk-!-margin-top-6' }
   }
@@ -233,7 +225,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
   buildViewModel(): HowSessionTookPlaceViewModel {
     const content = this.globalContent().icsFeedback.id.howSessionTookPlace
     return {
-      pageHeader: this.buildPageHeader(content),
+      pageHeader: content.pageHeader,
       submitButton: this.buildSubmit(content),
       backLink: { href: content.backLink.replace('{{ caseRef }}', this.caseReference) },
       probationOfficeSelectArgs: this.buildProbationOfficeSelect(content),
