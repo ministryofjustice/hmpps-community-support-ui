@@ -1,3 +1,4 @@
+import { JcsStartBffDto } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 
 // TODO remove this -- Hannah
@@ -37,5 +38,9 @@ export default class ReportService {
       })
     }
     return Promise.resolve({ reports: [] })
+  }
+
+  getStartJusticeCapitalSurvey(caseReference: string, username: string): Promise<JcsStartBffDto> {
+    return this.communitySupportApiClient.getStartJusticeCapitalSurvey(caseReference, username)
   }
 }
