@@ -1903,7 +1903,7 @@ describe('AppointmentController', () => {
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
       expect(appointmentService.getIcsFeedbackDidSessionTakePlace).toHaveBeenCalledWith('ics-123', 'ics-1', 'user1')
-      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeNull()
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({ type: 'PHONE' })
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith(`/ics-feedback/ics-123/session-details`)
     })
 
@@ -1921,7 +1921,7 @@ describe('AppointmentController', () => {
 
       await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
 
-      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toBeUndefined()
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.howSessionTookPlace).toEqual({ type: 'PHONE' })
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith(`/ics-feedback/ics-123/session-details`)
     })
 

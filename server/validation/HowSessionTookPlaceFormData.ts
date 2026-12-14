@@ -4,7 +4,6 @@ const validCharRegex: RegExp = /^[a-zA-Z0-9\s\-']*$/
 const postcodeRegex: RegExp = /^[a-zA-Z0-9\s]*$/
 // UK postcode format, e.g. SW1A 1AA, M1 1AE, B33 8TH, CR2 6XH, DN55 1PT (space optional), plus GIR 0AA
 const ukPostcodeRegex: RegExp = /^(GIR\s*0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/i
-const POSTCODE_MAX_LENGTH = 100
 
 const whyIsThisSessionNotInPersonStringSchema = z
   .string()
@@ -43,17 +42,8 @@ const inSomewhereElseSchema = z.object({
   addressPostcode: z
     .string()
     .nonempty({ error: 'Enter a postcode' })
-    .max(POSTCODE_MAX_LENGTH, { error: 'Postcode must be 100 characters or less' })
     .regex(postcodeRegex, { error: 'Postcode must only include letters a to z, numbers 0 to 9 or spaces' })
-    .refine(
-      addressPostcode =>
-        // only check the format once the checks above have passed, so the user sees a single error
-        addressPostcode.length === 0 ||
-        addressPostcode.length > POSTCODE_MAX_LENGTH ||
-        !postcodeRegex.test(addressPostcode) ||
-        ukPostcodeRegex.test(addressPostcode.trim()),
-      { error: 'Enter a real postcode' },
-    ),
+    .refine(addressPostcode => ukPostcodeRegex.test(addressPostcode.trim()), { error: 'Enter a real postcode' }),
 })
 
 export const HowSessionTookPlaceSchema = z.discriminatedUnion(

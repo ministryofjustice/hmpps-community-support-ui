@@ -273,14 +273,10 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
 
   buildViewModel(): HowSessionTookPlaceViewModel {
     const content = this.globalContent().icsFeedback.id.howSessionTookPlace
-    const submitHref =
-      content.submitHref.replace('{{ caseRef }}', this.caseReference) +
-      (this.appointmentType ? `?session=${this.appointmentType}` : '')
     const backLinkHref = content.backLink.replace('{{ caseRef }}', this.caseReference)
     return {
       pageHeader: this.buildPageHeader(content),
       submitButton: this.buildSubmit(content),
-      submitHref,
       backLink: { href: backLinkHref },
       probationOfficeSelectArgs: this.buildProbationOfficeSelect(content),
       addressInputsArgs: this.buildAddressInputs(content),

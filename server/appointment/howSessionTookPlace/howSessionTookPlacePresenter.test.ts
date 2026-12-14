@@ -595,25 +595,7 @@ describe('HowSessionTookPlacePresenter', () => {
       })
     })
 
-    describe('submit href and back link', () => {
-      test('includes case reference in submit href', () => {
-        const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
-        const viewModel = presenter.buildViewModel()
-        expect(viewModel.submitHref).toContain(caseReference)
-      })
-
-      test('includes session type parameter in submit href when appointmentType provided', () => {
-        const presenter = new HowSessionTookPlacePresenter(
-          caseReference,
-          probationOfficesData,
-          undefined,
-          undefined,
-          'CONTACT_SESSION',
-        )
-        const viewModel = presenter.buildViewModel()
-        expect(viewModel.submitHref).toContain('session=CONTACT_SESSION')
-      })
-
+    describe('back link', () => {
       test('includes case reference in back link', () => {
         const presenter = new HowSessionTookPlacePresenter(caseReference, probationOfficesData)
         const viewModel = presenter.buildViewModel()

@@ -1461,7 +1461,6 @@
           "HANDOVER_SESSION": "How did the handover session take place?"
         },
         "submitButtonText": "Continue",
-          "submitHref": "/ics-feedback/{{ caseRef }}/how-session-took-place",
           "backLink": "/ics-feedback/{{ caseRef }}/did-session-take-place",
             "groupHeadings": {
               "inPerson": "In person",

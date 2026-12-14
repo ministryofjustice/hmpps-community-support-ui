@@ -2,16 +2,10 @@ import { GovukFrontendBackLink, GovukFrontendButton, GovukFrontendSelect, GovukF
 import { GlobalContent } from '../../../assets/content/GlobalContent'
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 
-export interface SelectItem {
-  value: string | number
-  text: string
-}
-
 export interface HowSessionTookPlaceFormData {
   sessionTakePlace?: string
   ByPhone?: string
   ByVideo?: string
-  InSomewhereElse?: string
   probationOffice?: string
   addressLine1?: string
   addressLine2?: string
@@ -30,7 +24,6 @@ export type ConditionalHowSessionTookPlaceHtml = {
 export interface HowSessionTookPlaceViewModel {
   pageHeader: string
   submitButton: GovukFrontendButton
-  submitHref: string
   backLink: GovukFrontendBackLink
   probationOfficeSelectArgs: GovukFrontendSelect
   addressInputsArgs: GovukFrontendInput[]

@@ -71,7 +71,7 @@ test.describe('ICS Feedback - Did session take place (virtual)', () => {
     await SessionDetailsPage.verifyOnPage(page)
   })
 
-  test('selecting no keeps user on same page (deadlink for now)', async ({ page }) => {
+  test('selecting no keeps user on same page', async ({ page }) => {
     await page.goto(IcsFeedbackPage.url(icsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
     await icsFeedbackPage.didSessionTakePlaceAsPlannedNoRadio.click()
