@@ -3,7 +3,8 @@ import nunjucks from 'nunjucks'
 import { Response } from 'express'
 import { ProbationOffice } from '@community-support-api'
 import { globalContent } from '../../../assets/content/GlobalContent'
-import { buildFormDataFromSession, type HowSessionTookPlaceFormData } from './howSessionTookPlaceViewModel'
+import { buildFormDataFromSession } from './howSessionTookPlaceMapper'
+import type { HowSessionTookPlaceFormData } from './howSessionTookPlaceViewModel'
 import HowSessionTookPlacePresenter from './howSessionTookPlacePresenter'
 
 jest.useFakeTimers().setSystemTime(new Date('2026-06-18'))
@@ -808,42 +809,5 @@ describe('HowSessionTookPlacePresenter', () => {
       expect(viewModel.submitButton).toBeDefined()
       expect(viewModel.submitButton.text).toBeDefined()
     })
-  })
-})
-
-describe('buildFormDataFromSession', () => {
-  it('returns undefined when there is no saved session method', () => {
-    expect(buildFormDataFromSession(undefined)).toBeUndefined()
-    expect(buildFormDataFromSession(null)).toBeUndefined()
-  })
-
-  it('maps a phone method', () => {
-    expect(buildFormDataFromSession({ type: 'PHONE', additionalDetails: 'No video' })).toEqual(
-      expect.objectContaining({ sessionTakePlace: 'ByPhone', ByPhone: 'No video', ByVideo: undefined }),
-    )
-  })
-
-  it('maps a probation office method', () => {
-    expect(buildFormDataFromSession({ type: 'IN_PERSON_PROBATION_OFFICE', pdu: 'Derby: Derwent Centre' })).toEqual(
-      expect.objectContaining({ sessionTakePlace: 'InProbationOffice', probationOffice: 'Derby: Derwent Centre' }),
-    )
-  })
-
-  it('maps an other-location method', () => {
-    expect(
-      buildFormDataFromSession({
-        type: 'IN_PERSON_OTHER_LOCATION',
-        addressLine1: '123 High Street',
-        townOrCity: 'Derby',
-        postcode: 'DE1 2EQ',
-      }),
-    ).toEqual(
-      expect.objectContaining({
-        sessionTakePlace: 'InSomewhereElse',
-        addressLine1: '123 High Street',
-        addressTown: 'Derby',
-        addressPostcode: 'DE1 2EQ',
-      }),
-    )
   })
 })

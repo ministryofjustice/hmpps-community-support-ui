@@ -5,7 +5,6 @@ import {
   AppointmentTimeResponse,
   IcsFeedbackSubmission,
   ReferralInformation,
-  SessionMethod,
   SessionMethodRequest,
 } from '@community-support-api'
 import { format, formatDate, isBefore, parse, parseISO } from 'date-fns'
@@ -49,7 +48,7 @@ import { IcsFeedbackFormSchema } from '../validation/IcsFeedbackHowSessionTookPl
 import buildScheduleIcsAppointmentFormData, {
   buildCreateAppointmentFormData,
 } from '../validation/ScheduleIcsAppointmentFormData'
-import HowSessionTookPlaceFormData, { HowSessionTookPlaceSchema } from '../validation/HowSessionTookPlaceFormData'
+import { HowSessionTookPlaceSchema } from '../validation/HowSessionTookPlaceFormData'
 import { appointmentTypeRules, parseAppointmentType, SessionAppointmentType } from './appointmentTypeRules'
 import NextStepsPresenter from './next-steps/NextStepsPresenter'
 import { NextStepsFormDataSchema } from '../validation/NextStepsFormData'
@@ -80,7 +79,11 @@ import DidAttendPresenter from './did-attend/DidAttendPresenter'
 import DidAttendFormData, { DidAttendFormDataSchema } from '../validation/DidAttendFormData'
 import { globalContent } from '../../assets/content/GlobalContent'
 import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPlacePresenter'
-import { buildFormDataFromSession } from './howSessionTookPlace/howSessionTookPlaceViewModel'
+import {
+  buildFormDataFromSession,
+  buildHowSessionTookPlace,
+  buildPlannedSessionMethod,
+} from './howSessionTookPlace/howSessionTookPlaceMapper'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -117,46 +120,6 @@ const getInitialContactSessionDetailsContent = (historical: boolean): (() => Ini
       ? globalContent.referralDetails.id.changedIcsDetails.id
       : globalContent.referralDetails.id.icsViewOrChange),
   })
-}
-
-const buildHowSessionTookPlace = (formData: HowSessionTookPlaceFormData): SessionMethodRequest => {
-  switch (formData.sessionTakePlace) {
-    case 'ByPhone':
-      return { type: 'PHONE', additionalDetails: formData.ByPhone }
-    case 'ByVideo':
-      return { type: 'VIDEO', additionalDetails: formData.ByVideo }
-    case 'InProbationOffice':
-      return { type: 'IN_PERSON_PROBATION_OFFICE', pdu: formData.probationOffice }
-    case 'InSomewhereElse':
-      return {
-        type: 'IN_PERSON_OTHER_LOCATION',
-        addressLine1: formData.addressLine1,
-        addressLine2: formData.addressLine2,
-        townOrCity: formData.addressTown,
-        county: formData.addressCounty,
-        postcode: formData.addressPostcode,
-      }
-    default:
-      throw new Error('Unsupported session method')
-  }
-}
-
-const buildPlannedSessionMethod = (planned: SessionMethod): SessionMethodRequest => {
-  switch (planned.type) {
-    case 'IN_PERSON_PROBATION_OFFICE':
-      return { type: planned.type, pdu: planned.probationOfficeName }
-    case 'IN_PERSON_OTHER_LOCATION':
-      return {
-        type: planned.type,
-        addressLine1: planned.addressLine1,
-        addressLine2: planned.addressLine2,
-        townOrCity: planned.townOrCity,
-        county: planned.county,
-        postcode: planned.postcode,
-      }
-    default:
-      return { type: planned.type } as SessionMethodRequest
-  }
 }
 
 const loadIcsFeedbackFromSession = (
