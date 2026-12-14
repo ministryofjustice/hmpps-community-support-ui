@@ -13,7 +13,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
     private readonly icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
     private readonly caseRefId: string,
   ) {
-    super(ViewSessionNavigationValues.feedback, icsFeedbackSubmissionResponse.id, caseRefId)
+    super(ViewSessionNavigationValues.sessionDetails, icsFeedbackSubmissionResponse.id, caseRefId)
   }
 
   buildViewModel(): ViewSessionDetailsViewModel {
