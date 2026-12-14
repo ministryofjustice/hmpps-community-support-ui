@@ -2,6 +2,7 @@ import type { SuperAgentRequest } from 'superagent'
 import {
   AdditionalSupportNeedsDto,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   AppointmentIcsResponse,
   ConfirmPersonDetailsBffDto,
   CommunitySupportRiskDto,
@@ -32,6 +33,7 @@ import {
   CheckDraftReferralDetailsDto,
   AdditionalInformationForTheDeliveryPartner,
   OffenceSentenceInfoBffResponseDto,
+  SentenceCandidates,
   WithdrawReferralRequest,
   IcsViewOrChangeBffDto,
   IcsChangeDetailsBffDto,
@@ -789,6 +791,23 @@ export default {
         jsonBody: note,
       },
     }),
+  stubGetNonContactSession: (
+    session: NonContactSessionBffResponseDto,
+    caseReference: string,
+    sessionId: string,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/non-contact-session/${sessionId}`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: session,
+      },
+    }),
   stubGetReferralPathways: (pathways: object, caseReference: string, httpStatus = 200): SuperAgentRequest =>
     stubFor({
       request: {
@@ -1273,6 +1292,30 @@ export default {
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: response,
         transformers: ['response-template'],
+      },
+    }),
+  stubGetSentenceCandidates: (referralId: string, response: SentenceCandidates, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/community-support/bff/draft-referral/${referralId}/sentences`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
+      },
+    }),
+  stubSelectSentence: (referralId: string, response: OffenceSentenceInfoBffResponseDto): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'PATCH',
+        urlPathPattern: `/community-support/draft-referral/${referralId}/sentence`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
       },
     }),
   stubGetOffenceSentencePage: (

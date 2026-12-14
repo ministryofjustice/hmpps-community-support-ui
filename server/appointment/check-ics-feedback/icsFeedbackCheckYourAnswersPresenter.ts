@@ -1,4 +1,4 @@
-import { IcsFeedbackSubmission } from '@community-support-api'
+import { AppointmentIcsResponse, IcsFeedbackSubmission } from '@community-support-api'
 import { GovukFrontendSummaryList, GovukFrontendSummaryListRow } from '@govuk-frontend'
 import PresenterBase from '../../presenter/presenterBase'
 import {
@@ -6,12 +6,16 @@ import {
   IcsFeedbackCheckYourAnswersViewModel,
   IcsFeedbackSummaryListContent,
 } from './icsFeedbackCheckYourAnswersViewModel'
+import getSessionTypeLabel from '../ics-feedback/sessionTypeLabel'
+
+const HTML_VALUE_LABELS = ['Location', 'Did you identify anything else they need support with?']
 
 export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<IcsFeedbackCheckYourAnswersViewModel> {
   constructor(
     private readonly icsFeedbackSubmission: IcsFeedbackSubmission,
     private readonly caseRefId: string,
     private readonly firstName: string,
+    private readonly appointmentType?: AppointmentIcsResponse['appointmentType'] | 'INITIAL_CONTACT_SESSION',
   ) {
     super()
   }
@@ -33,13 +37,14 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
 
   private buildSummary(
     content: IcsFeedbackSummaryListContent,
-    values: Array<string>,
+    values: Array<string | null>,
     shouldDisplay = true,
+    labelOverrides: Partial<Record<number, string | null>> = {},
   ): GovukFrontendSummaryList | null {
     return shouldDisplay
       ? {
           card: {
-            title: { text: this.replacePlaceholders(content.summaryTitle) },
+            title: { text: this.replacePlaceholders(content.summaryTitle, true) },
           },
           rows: content.rows
             .map((row, index) => {
@@ -47,18 +52,14 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
                 return null
               }
 
+              const label = this.replacePlaceholders(labelOverrides[index] ?? row.text)
               return {
                 key: {
-                  text: this.replacePlaceholders(row.text),
+                  text: label,
                 },
                 value: {
                   text: values[index],
-                  html:
-                    row.text === 'New support needs identified' ||
-                    row.text === 'Location' ||
-                    row.text.includes('not happen')
-                      ? values[index]
-                      : null,
+                  html: HTML_VALUE_LABELS.includes(label) || label.includes('not happen') ? values[index] : null,
                 },
                 actions: {
                   items: [
@@ -79,74 +80,97 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
   }
 
   private buildFeedbackSummaries(content: IcsFeedbackCheckYourAnswersContent): Array<GovukFrontendSummaryList> {
+    const {
+      record,
+      sessionDetails,
+      sessionFeedback,
+      issuesAndConcerns,
+      newlyIdentifiedAdditionalSupportNeeds,
+      nextSteps,
+    } = this.icsFeedbackSubmission
+    const sessionMethodQuestion = this.getSessionMethodQuestion()
     const summaries = [
       // Session attendance summary
-      this.buildSummary(content.summaryLists.filter(item => item.summaryTitle === '{{session}} attendance')[0], [
-        this.icsFeedbackSubmission.record.didSessionHappen ? 'Yes' : 'No',
-        this.getPersonAttendanceString(),
-        this.getSessionMethodString(this.icsFeedbackSubmission.record.howSessionTookPlace?.type) || null,
-        this.wasSessionInPerson(this.icsFeedbackSubmission.record.howSessionTookPlace?.type)
-          ? this.formatAddress(this.icsFeedbackSubmission.record.howSessionTookPlace)
-          : null,
-        this.icsFeedbackSubmission.record.howSessionTookPlace?.additionalDetails || null,
-        this.getDidNotHappenReason(content) || null,
-        this.getHowDidYouContactAnswer() || null,
-        this.getDidNotAttendReason() || null,
-      ]),
+      this.buildSummary(
+        content.summaryLists.filter(item => item.summaryTitle === '{{session}} attendance')[0],
+        [
+          record.didSessionHappen ? 'Yes' : 'No',
+          this.getPersonAttendanceString(),
+          sessionMethodQuestion ? 'Yes' : null,
+          this.wasSessionInPerson(record.howSessionTookPlace?.type)
+            ? this.formatAddress(record.howSessionTookPlace)
+            : null,
+          record.howSessionTookPlace?.additionalDetails || null,
+          this.getDidNotHappenReason(content) || null,
+          this.getHowDidYouContactAnswer() || null,
+          this.getDidNotAttendReason() || null,
+        ],
+        true,
+        { 2: sessionMethodQuestion },
+      ),
       // Session details summary
       this.buildSummary(
-        content.summaryLists.filter(item => item.summaryTitle === 'Session details')[0],
+        content.summaryLists.filter(item => item.summaryTitle === '{{session}} details')[0],
         [
-          this.icsFeedbackSubmission.sessionDetails?.wasPersonLate ? 'Yes' : 'No',
-          this.icsFeedbackSubmission.sessionDetails?.lateReason || null,
-          this.icsFeedbackSubmission.sessionDetails?.duration
-            ? this.buildSessionLength(
-                this.icsFeedbackSubmission.sessionDetails?.duration.hours,
-                this.icsFeedbackSubmission.sessionDetails?.duration.minutes,
-              )
+          sessionDetails?.wasPersonLate ? 'Yes' : 'No',
+          sessionDetails?.lateReason || null,
+          sessionDetails?.duration
+            ? this.buildSessionLength(sessionDetails.duration.hours, sessionDetails.duration.minutes)
             : null,
         ],
-        this.icsFeedbackSubmission.record.didSessionHappen,
+        record.didSessionHappen,
       ),
       // Session feedback summary
       this.buildSummary(
-        content.summaryLists.filter(item => item.summaryTitle === 'Session feedback')[0],
+        content.summaryLists.filter(item => item.summaryTitle === '{{session}} feedback')[0],
         [
-          this.icsFeedbackSubmission.sessionFeedback?.whatHappened || null,
-          this.icsFeedbackSubmission.sessionFeedback?.behaviour || null,
-          this.icsFeedbackSubmission.sessionFeedback?.strengthsIdentified || null,
+          sessionFeedback?.whatHappened || null,
+          sessionFeedback?.behaviour || null,
+          sessionFeedback?.strengthsIdentified || null,
         ],
-        this.icsFeedbackSubmission.record.didSessionHappen,
+        record.didSessionHappen,
       ),
       // Issues or concerns
       this.buildSummary(
         content.summaryLists.filter(item => item.summaryTitle === 'Issues or concerns')[0],
-        [this.icsFeedbackSubmission.issuesAndConcerns?.identified || null],
-        !!this.icsFeedbackSubmission.issuesAndConcerns,
+        [issuesAndConcerns?.identified || null, this.getYesNoString(issuesAndConcerns?.notifyProbationPractitioner)],
+        !!issuesAndConcerns,
       ),
       // Additional support needs summary
       this.buildSummary(
         content.summaryLists.filter(item => item.summaryTitle === 'Additional support needs')[0],
         [
-          `<p>${this.icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds !== null ? 'Yes' : 'None'}</p>`.concat(
-            this.icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds !== null
-              ? `<p>${this.icsFeedbackSubmission.newlyIdentifiedAdditionalSupportNeeds}</p>`
-              : '',
+          `<p>${newlyIdentifiedAdditionalSupportNeeds ? 'Yes' : 'No'}</p>`.concat(
+            newlyIdentifiedAdditionalSupportNeeds ? `<p>${newlyIdentifiedAdditionalSupportNeeds}</p>` : '',
           ),
         ],
-        this.icsFeedbackSubmission.record.didSessionHappen,
+        record.didSessionHappen,
       ),
       // Next steps
       this.buildSummary(
         content.summaryLists.filter(item => item.summaryTitle === 'Next steps')[0],
-        [
-          this.icsFeedbackSubmission.nextSteps?.plannedForNextSession || null,
-          this.icsFeedbackSubmission.nextSteps?.actionsBeforeNextSession || null,
-        ],
-        !!this.icsFeedbackSubmission.nextSteps,
+        [nextSteps?.plannedForNextSession || null, nextSteps?.actionsBeforeNextSession || null],
+        !!nextSteps,
       ),
     ]
     return summaries.filter(summary => summary !== null) as Array<GovukFrontendSummaryList>
+  }
+
+  private getYesNoString(value: boolean | null | undefined): string | null {
+    if (typeof value !== 'boolean') {
+      return null
+    }
+    return value ? 'Yes' : 'No'
+  }
+
+  private getSessionMethodQuestion(): string | null {
+    const type = this.icsFeedbackSubmission.record.howSessionTookPlace?.type
+    if (!type) {
+      return null
+    }
+    const { pageHeaders } = this.globalContent().icsFeedback.id.didSessionTakePlace
+    const header = type in pageHeaders ? pageHeaders[type as keyof typeof pageHeaders] : pageHeaders.default
+    return header.replace('{{ sessionTypeLabel }}', getSessionTypeLabel(this.appointmentType))
   }
 
   private buildSessionLength(hours: number, minutes: number): string {
@@ -239,22 +263,11 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
     return Object.values(addressLines).join('<br />')
   }
 
-  private getSessionMethodString(type: IcsFeedbackSubmission['record']['howSessionTookPlace']['type']): string | null {
-    switch (type) {
-      case 'IN_PERSON_OTHER_LOCATION':
-        return 'Other Location'
-      case 'IN_PERSON_PROBATION_OFFICE':
-        return 'Probation Office'
-      case 'PHONE':
-        return 'Phone call'
-      case 'VIDEO':
-        return 'Video call'
-      default:
-        return null
-    }
-  }
-
-  private replacePlaceholders(text: string): string {
-    return text.replace(/{{\s*firstname\s*}}/gi, this.firstName).replace(/{{\s*session\s*}}/gi, 'ICS')
+  private replacePlaceholders(text: string, capitaliseSessionLabel = false): string {
+    const sessionLabel = getSessionTypeLabel(this.appointmentType)
+    const displaySessionLabel = capitaliseSessionLabel
+      ? `${sessionLabel.charAt(0).toUpperCase()}${sessionLabel.slice(1)}`
+      : sessionLabel
+    return text.replace(/{{\s*firstname\s*}}/gi, this.firstName).replace(/{{\s*session\s*}}/gi, displaySessionLabel)
   }
 }

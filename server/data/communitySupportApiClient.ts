@@ -19,6 +19,7 @@ import type {
   ReferralAppointmentsBffResponseDto,
   ReferralNotesBffResponseDto,
   CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   IcsFeedbackSubmission,
   IcsFeedbackSubmissionResponse,
   ChangeAppointmentDetails,
@@ -75,22 +76,28 @@ import type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  SentenceCandidates,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
 import { PagedResponse } from '../@types/communitySupportApi/derived'
+import CommunitySupportApiUrls from './communitySupportApiUrls'
 
 export default class CommunitySupportApiClient extends RestClient {
+  private readonly urls = new CommunitySupportApiUrls()
+
   constructor(authenticationClient: AuthenticationClient, apiConfig: ApiConfig = null) {
     super('Community Support API', apiConfig || config.apis.communitySupportService, logger, authenticationClient)
   }
+
+  private makeUrl = this.urls.makeUrl
 
   getCaseDetailsById(referralId: string, username: string): Promise<ReferralDetailsResponseDto> {
     return this.get({ path: `/bff/referral-details-page/${referralId}` }, asSystem(username))
   }
 
   async getReferralById(referralId: string, username: string): Promise<Referral> {
-    return this.get({ path: `/bff/referral-details/${referralId}` }, asSystem(username))
+    return this.get(this.makeUrl('/bff/referral-details/{referralId}', { params: { referralId } }), asSystem(username))
   }
 
   async getCommunitySupportServiceProviders(
@@ -118,7 +125,9 @@ export default class CommunitySupportApiClient extends RestClient {
 
   async getCaseList(username: string, page: PagedRequest, assigned: boolean = false): Promise<PagedResponse<CaseList>> {
     return this.get(
-      { path: `/bff/case-list/${!assigned ? 'unassigned' : 'in-progress'}?page=${page.page}&size=${page.size}` },
+      this.makeUrl(assigned ? '/bff/case-list/in-progress' : '/bff/case-list/unassigned', {
+        query: { pageable: { page: page.page, size: page.size } },
+      }),
       asSystem(username),
     )
   }
@@ -262,13 +271,24 @@ export default class CommunitySupportApiClient extends RestClient {
     page: PagedRequest = { page: 0, size: 25 },
   ): Promise<ReferralNotesBffResponseDto> {
     return this.get(
-      { path: `/bff/referral/${caseReference}/notes?page=${page.page}&size=${page.size}` },
+      this.makeUrl('/bff/referral/{referralReference}/notes', {
+        params: { referralReference: caseReference },
+        query: { pageable: { page: page.page, size: page.size } },
+      }),
       asSystem(username),
     )
   }
 
   getCaseNote(caseReference: string, caseNoteId: string, username: string): Promise<CaseNoteBffResponseDto> {
     return this.get({ path: `/bff/referral/${caseReference}/case-note/${caseNoteId}` }, asSystem(username))
+  }
+
+  getNonContactSession(
+    caseReference: string,
+    sessionId: string,
+    username: string,
+  ): Promise<NonContactSessionBffResponseDto> {
+    return this.get({ path: `/bff/referral/${caseReference}/non-contact-session/${sessionId}` }, asSystem(username))
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {
@@ -365,7 +385,7 @@ export default class CommunitySupportApiClient extends RestClient {
 
   getActionPlanNeedsAndOutcomes(referralReference: string, username: string): Promise<ActionPlanSelectANeedResponse> {
     return this.get(
-      { path: `/bff/referral/action-plan/select-a-need?referralReference=${encodeURIComponent(referralReference)}` },
+      this.makeUrl('/bff/referral/action-plan/select-a-need', { query: { referralReference } }),
       asSystem(username),
     )
   }
@@ -383,9 +403,10 @@ export default class CommunitySupportApiClient extends RestClient {
     isServiceEndDateChanged: boolean,
   ): Promise<ActionPlanSessionDeliveryDetailsResponse> {
     return this.get(
-      {
-        path: `/bff/referral/${caseReference}/action-plan/session-delivery-details/check-your-answers?isServiceEndDateChanged=${isServiceEndDateChanged}`,
-      },
+      this.makeUrl('/bff/referral/{referralReference}/action-plan/session-delivery-details/check-your-answers', {
+        params: { referralReference: caseReference },
+        query: { isServiceEndDateChanged },
+      }),
       asSystem(username),
     )
   }
@@ -517,8 +538,21 @@ export default class CommunitySupportApiClient extends RestClient {
     return this.patch({ path: `/draft-referral/${referralId}/service-days`, data }, asSystem(username))
   }
 
-  getOffenceSentencePage(referralId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
-    return this.get({ path: `/bff/draft-referral/${referralId}/offence-sentence` }, asSystem(username))
+  getOffenceSentencePage(
+    referralId: string,
+    username: string,
+    sentenceId?: string,
+  ): Promise<OffenceSentenceInfoBffResponseDto> {
+    const query = sentenceId ? `?sentenceId=${encodeURIComponent(sentenceId)}` : ''
+    return this.get({ path: `/bff/draft-referral/${referralId}/offence-sentence${query}` }, asSystem(username))
+  }
+
+  getSentenceCandidates(referralId: string, username: string): Promise<SentenceCandidates> {
+    return this.get({ path: `/bff/draft-referral/${referralId}/sentences` }, asSystem(username))
+  }
+
+  selectSentence(referralId: string, sentenceId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
+    return this.patch({ path: `/draft-referral/${referralId}/sentence`, data: { sentenceId } }, asSystem(username))
   }
 
   updateOffenceSentencePage(
@@ -564,14 +598,21 @@ export default class CommunitySupportApiClient extends RestClient {
     username: string,
   ): Promise<AdditionalInformationForTheDeliveryPartner> {
     return this.get(
-      { path: `/bff/draft-referral/additional-information-for-the-delivery-partner/${draftReferralId}` },
+      this.makeUrl('/bff/draft-referral/additional-information-for-the-delivery-partner/{referralId}', {
+        params: { referralId: draftReferralId },
+      }),
       asSystem(username),
     )
   }
 
   submitAdditionalInformationForDeliveryPartner(data: Selection, draftReferralId: string, username: string) {
     return this.patch(
-      { path: `/draft-referral/additional-information-for-the-delivery-partner/${draftReferralId}`, data },
+      {
+        ...this.makeUrl('/draft-referral/additional-information-for-the-delivery-partner/{referralId}', {
+          params: { referralId: draftReferralId },
+        }),
+        data,
+      },
       asSystem(username),
     )
   }

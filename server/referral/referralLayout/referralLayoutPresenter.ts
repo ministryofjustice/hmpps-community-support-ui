@@ -9,6 +9,7 @@ export enum ReferralNavigationValues {
   actionPlanTab = 'actionPlan',
   appointmentsTab = 'appointments',
   notesTab = 'notes',
+  reportsTab = 'reports',
   changeLogTab = 'changeLog',
 }
 

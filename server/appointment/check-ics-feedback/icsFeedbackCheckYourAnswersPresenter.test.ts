@@ -61,7 +61,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         expect(additionalSupportSummary).toBeDefined()
         expect(additionalSupportSummary.rows).toHaveLength(1)
         const row = additionalSupportSummary.rows[0]
-        expect(row.key.text).toBe('New support needs identified')
+        expect(row.key.text).toBe('Did you identify anything else they need support with?')
         expect(row.value.html).toContain('<p>Yes</p>')
         expect(row.value.html).toContain('<p>Literacy support needed</p>')
         expect(row.actions.items[0].href).toContain('/ics-feedback/AB1234CD/identified-additional-needs')
@@ -82,7 +82,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
     })
 
     describe('AC2: Display "None" when no new support needs are identified', () => {
-      it('should display "None" when newlyIdentifiedAdditionalSupportNeeds is null', () => {
+      it('should display "No" when newlyIdentifiedAdditionalSupportNeeds is null', () => {
         const submission: IcsFeedbackSubmission = {
           ...baseIcsFeedbackSubmission,
           newlyIdentifiedAdditionalSupportNeeds: null,
@@ -98,10 +98,10 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         expect(additionalSupportSummary).toBeDefined()
         expect(additionalSupportSummary.rows).toHaveLength(1)
         const row = additionalSupportSummary.rows[0]
-        expect(row.value.html).toBe('<p>None</p>')
+        expect(row.value.html).toBe('<p>No</p>')
       })
 
-      it('should treat undefined as having needs (current implementation behavior)', () => {
+      it('should display "No" when newlyIdentifiedAdditionalSupportNeeds is undefined', () => {
         const submission: IcsFeedbackSubmission = {
           ...baseIcsFeedbackSubmission,
           newlyIdentifiedAdditionalSupportNeeds: undefined,
@@ -116,8 +116,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
 
         expect(additionalSupportSummary).toBeDefined()
         const row = additionalSupportSummary.rows[0]
-        // Current implementation shows "Yes" for undefined (due to !== null check)
-        expect(row.value.html).toContain('<p>Yes</p>')
+        expect(row.value.html).toBe('<p>No</p>')
       })
     })
 
@@ -278,7 +277,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
       const presenter = new IcsFeedbackCheckYourAnswersPresenter(submission, caseRefId, firstName)
       const summary = presenter
         .buildViewModel()
-        .feedbackSummaries.find(item => item.card?.title?.text === 'ICS attendance')
+        .feedbackSummaries.find(item => item.card?.title?.text === 'Session attendance')
       const changeHref = `/ics-feedback/${caseRefId}/how-they-tried-to-contact-the-person`
       const rows = summary.rows.slice(-2)
 
@@ -292,7 +291,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         },
       })
       expect(rows[1]).toMatchObject({
-        key: { text: 'Reason they did not attend?' },
+        key: { text: 'Reason they did not attend' },
         value: { text: 'They were unwell' },
         actions: {
           items: [{ href: changeHref, text: 'Change', visuallyHiddenText: 'details about why they did not attend' }],
@@ -308,8 +307,8 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
 
       expect(summary.rows.map(row => [row.key.text, row.value.text])).toEqual([
         ['What happened in the session', 'Discussed career options'],
-        ["What was John's engagement like during the session?", 'Cooperative'],
-        ['What strengths did you identify?', 'Good communication skills'],
+        ['How John behaved', 'Cooperative'],
+        ['Strengths identified', 'Good communication skills'],
       ])
     })
   })
@@ -397,7 +396,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
       const viewModel = presenter.buildViewModel()
       const byTitle = (title: string) =>
         viewModel.feedbackSummaries.find((summary: GovukFrontendSummaryList) => summary.card?.title?.text === title)
-      return { attendanceRows: byTitle('ICS attendance').rows }
+      return { attendanceRows: byTitle('Session attendance').rows }
     }
 
     it('shows the reason and details in the attendance summary when the session did not happen', () => {
@@ -407,7 +406,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         sessionNotHappenReason: { reason: 'SERVICE_PROVIDER_ISSUE', details: 'Room unavailable' },
       })
 
-      const row = attendanceRows.find(r => r.key.text === 'Why did the ICS not happen?')
+      const row = attendanceRows.find(r => r.key.text === 'Why did the session not happen?')
       expect(row.value.html).toBe('Service provider issue<br /><br /> Room unavailable')
       expect(row.actions.items[0].href).toBe('/ics-feedback/AB1234CD/why-did-the-session-not-happen')
     })
@@ -415,7 +414,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
     it('does not show the row when the session happened', () => {
       const { attendanceRows } = buildSummaryRows({ didSessionHappen: true, didPersonAttend: true })
 
-      expect(attendanceRows.some(r => r.key.text === 'Why did the ICS not happen?')).toBe(false)
+      expect(attendanceRows.some(r => r.key.text === 'Why did the session not happen?')).toBe(false)
     })
 
     it('shows how the provider tried to contact the person when they did not attend', () => {
@@ -437,7 +436,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         reasonsTheyDidNotAttend: 'Was unwell',
       })
 
-      const row = attendanceRows.find(r => r.key.text === 'Reason they did not attend?')
+      const row = attendanceRows.find(r => r.key.text === 'Reason they did not attend')
       expect(row.value.text).toBe('Was unwell')
       expect(row.actions.items[0].visuallyHiddenText).toBe('details about why they did not attend')
     })
@@ -452,7 +451,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
 
       const keys = attendanceRows.map(r => r.key.text)
       expect(keys).not.toContain('How did you try to contact John?')
-      expect(keys).not.toContain('Reason they did not attend?')
+      expect(keys).not.toContain('Reason they did not attend')
     })
 
     it('does not show the contact or non-attendance rows when the session happened', () => {
@@ -465,13 +464,13 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
 
       const keys = attendanceRows.map(r => r.key.text)
       expect(keys).not.toContain('How did you try to contact John?')
-      expect(keys).not.toContain('Reason they did not attend?')
+      expect(keys).not.toContain('Reason they did not attend')
     })
 
     it('does not show the not-happen reason row when the person did not attend', () => {
       const { attendanceRows } = buildSummaryRows({ didSessionHappen: false, didPersonAttend: false })
 
-      expect(attendanceRows.some(r => r.key.text === 'Why did the ICS not happen?')).toBe(false)
+      expect(attendanceRows.some(r => r.key.text === 'Why did the session not happen?')).toBe(false)
     })
   })
 
@@ -484,7 +483,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
     it('hides session details, session feedback and additional support needs', () => {
       const titles = titlesFor({ didSessionHappen: false, didPersonAttend: true })
 
-      expect(titles).toContain('ICS attendance')
+      expect(titles).toContain('Session attendance')
       expect(titles).not.toContain('Session details')
       expect(titles).not.toContain('Session feedback')
       expect(titles).not.toContain('Additional support needs')
@@ -499,13 +498,99 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
     })
   })
 
+  describe('Session method question', () => {
+    const attendanceRowsFor = (type: string, pdu?: string) =>
+      new IcsFeedbackCheckYourAnswersPresenter(
+        {
+          ...baseIcsFeedbackSubmission,
+          record: {
+            didSessionHappen: true,
+            didPersonAttend: true,
+            howSessionTookPlace: { type, pdu } as IcsFeedbackSubmission['record']['howSessionTookPlace'],
+          },
+        },
+        caseRefId,
+        firstName,
+      )
+        .buildViewModel()
+        .feedbackSummaries.find(item => item.card?.title?.text === 'Session attendance').rows
+
+    it.each([
+      ['VIDEO', 'Did the session take place by video call?'],
+      ['PHONE', 'Did the session take place by phone call?'],
+      ['IN_PERSON_PROBATION_OFFICE', 'Did the session take place in person at this probation office?'],
+    ])('asks the matching question for %s', (type, question) => {
+      const row = attendanceRowsFor(type).find(r => r.key.text === question)
+
+      expect(row.value.text).toBe('Yes')
+    })
+
+    it('shows the probation office as the location for in-person sessions', () => {
+      const row = attendanceRowsFor('IN_PERSON_PROBATION_OFFICE', 'Croydon PDU').find(r => r.key.text === 'Location')
+
+      expect(row.value.html).toBe('Croydon PDU')
+    })
+  })
+
+  describe('Email to the probation practitioner', () => {
+    it.each([
+      [true, 'Yes'],
+      [false, 'No'],
+    ])('shows "%s" as "%s" when notifyProbationPractitioner is set', (notify, expected) => {
+      const submission: IcsFeedbackSubmission = {
+        ...baseIcsFeedbackSubmission,
+        issuesAndConcerns: { identified: 'Missed appointments', notifyProbationPractitioner: notify },
+      }
+      const summary = new IcsFeedbackCheckYourAnswersPresenter(submission, caseRefId, firstName)
+        .buildViewModel()
+        .feedbackSummaries.find(item => item.card?.title?.text === 'Issues or concerns')
+      const row = summary.rows.find(
+        r =>
+          r.key.text === 'Do you want us to send an email to the probation practitioner about the issues or concerns?',
+      )
+
+      expect(row.value.text).toBe(expected)
+    })
+  })
+
+  describe('Appointment type labels', () => {
+    it.each(['ICS', 'INITIAL_CONTACT_SESSION'])('uses ICS in headings and method question for %s', appointmentType => {
+      const viewModel = new IcsFeedbackCheckYourAnswersPresenter(
+        baseIcsFeedbackSubmission,
+        caseRefId,
+        firstName,
+        appointmentType as 'ICS',
+      ).buildViewModel()
+
+      expect(viewModel.pageHeader).toBe('Check your answers before adding ICS feedback')
+      expect(viewModel.feedbackSummaries.map(s => s.card?.title?.text)).toEqual(
+        expect.arrayContaining(['ICS attendance', 'ICS details', 'ICS feedback']),
+      )
+      expect(JSON.stringify(viewModel)).toContain('Did the ICS take place by phone call?')
+    })
+
+    it('uses the appointment type label for other appointment types', () => {
+      const viewModel = new IcsFeedbackCheckYourAnswersPresenter(
+        baseIcsFeedbackSubmission,
+        caseRefId,
+        firstName,
+        'CONTACT_SESSION',
+      ).buildViewModel()
+
+      expect(viewModel.pageHeader).toBe('Check your answers before adding contact session feedback')
+      expect(viewModel.feedbackSummaries.map(s => s.card?.title?.text)).toEqual(
+        expect.arrayContaining(['Contact session attendance', 'Contact session details', 'Contact session feedback']),
+      )
+    })
+  })
+
   describe('Full page rendering', () => {
     it('should render complete feedback summary with all sections', () => {
       const presenter = new IcsFeedbackCheckYourAnswersPresenter(baseIcsFeedbackSubmission, caseRefId, firstName)
 
       const viewModel = presenter.buildViewModel()
 
-      expect(viewModel.pageHeader).toBe('Check your answers before adding ICS feedback')
+      expect(viewModel.pageHeader).toBe('Check your answers before adding session feedback')
       expect(viewModel.feedbackSummaries.length).toBeGreaterThan(0)
       expect(viewModel.submitButtonText).toBe('Save and continue')
       expect(viewModel.backLink).toBeDefined()

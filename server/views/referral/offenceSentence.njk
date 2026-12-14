@@ -33,8 +33,13 @@
   </div>
 </div>
 
+{% if content.canChangeSentence %}
+<p class="govuk-body"><a class="govuk-link" href="/referral/task-list/select-sentence">Choose a different sentence</a></p>
+{% endif %}
+
 <form method="post" action="{{ content.submitHref }}">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  {% if content.sentenceId %}<input type="hidden" name="sentenceId" value="{{ content.sentenceId }}">{% endif %}
   {{ yesWithDetailOrNo(content.radios) }}
   {{ govukButton(content.button) }}
 </form>

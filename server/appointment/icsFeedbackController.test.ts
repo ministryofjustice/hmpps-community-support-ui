@@ -3,9 +3,11 @@ import { Request, Response } from 'express'
 import IcsFeedbackController from './icsFeedbackController'
 import AppointmentService from '../services/AppointmentService'
 import ViewSessionFeedbackPresenter from './view-session-feedback/ViewSessionFeedbackPresenter'
+import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 
 jest.mock('../services/AppointmentService')
 jest.mock('./view-session-feedback/ViewSessionFeedbackPresenter')
+jest.mock('./view-session-feedback/ViewSessionDetailsPresenter')
 
 describe('IcsFeedbackController', () => {
   let req: Partial<Request>
@@ -27,6 +29,9 @@ describe('IcsFeedbackController', () => {
     req = { params: {}, session: {} } as unknown as Request
     res = { locals: { user: { username: 'username' } } } as unknown as Response
     ;(ViewSessionFeedbackPresenter as jest.Mock).mockImplementation(() => ({
+      renderPage,
+    }))
+    ;(ViewSessionDetailsPresenter as jest.Mock).mockImplementation(() => ({
       renderPage,
     }))
   })
@@ -66,6 +71,31 @@ describe('IcsFeedbackController', () => {
       )
 
       expect(appointmentService.getIcsSessionFeedback).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('viewSessionDetails', () => {
+    it('renders the session details page with appointment details', async () => {
+      const caseRefId = 'AB1234CD'
+      const icsFeedbackId = 'feedback-123'
+      const mockFeedback: IcsFeedbackSubmissionResponse = {
+        id: icsFeedbackId,
+        appointmentIcsId: '',
+        recordSessionDidSessionHappen: true,
+        recordSessionDidPersonAttend: true,
+        recordSessionNotHappenReason: undefined,
+        recordSessionHowTheyTriedToContactThePerson: undefined,
+        recordSessionReasonsTheyDidNotAttend: undefined,
+        createdAt: '',
+      }
+      req.params = { caseRefId, icsFeedbackId }
+      appointmentService.getIcsSessionFeedback.mockResolvedValue(mockFeedback)
+
+      await controller.viewSessionDetails(req as Request, res as Response)
+
+      expect(appointmentService.getIcsSessionFeedback).toHaveBeenCalledWith(icsFeedbackId, 'username')
+      expect(ViewSessionDetailsPresenter).toHaveBeenCalledWith(mockFeedback, caseRefId)
+      expect(renderPage).toHaveBeenCalledWith(res)
     })
   })
 })

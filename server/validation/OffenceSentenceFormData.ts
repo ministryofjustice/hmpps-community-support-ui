@@ -2,6 +2,7 @@ import z from 'zod'
 
 export const OffenceSentenceSchema = z
   .object({
+    sentenceId: z.string().regex(/^\d+$/).optional(),
     hasLicenceConditionsOrZones: z.enum(['No', 'Yes'], {
       error: 'Select yes if there are any licence conditions or exclusion zones the delivery partner should know about',
     }),
@@ -18,7 +19,8 @@ export const OffenceSentenceSchema = z
       path: ['licenceConditionsOrZonesDetails'],
     },
   )
-  .transform(({ hasLicenceConditionsOrZones, licenceConditionsOrZonesDetails }) => ({
+  .transform(({ sentenceId, hasLicenceConditionsOrZones, licenceConditionsOrZonesDetails }) => ({
+    ...(sentenceId ? { sentenceId } : {}),
     hasLicenceConditionsOrZones: hasLicenceConditionsOrZones === 'Yes',
     licenceConditionsOrZonesDetails:
       hasLicenceConditionsOrZones === 'Yes' ? licenceConditionsOrZonesDetails.trim() : null,
