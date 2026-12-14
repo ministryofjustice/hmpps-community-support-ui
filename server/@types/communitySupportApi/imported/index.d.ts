@@ -106,6 +106,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/referral/{referralReference}/dtt/submissions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Submit Distance Travelled Tool answers for a referral */
+    post: operations['submit']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/referral/{referralReference}/case-note': {
     parameters: {
       query?: never
@@ -1711,6 +1728,24 @@ export interface components {
       success: boolean
       message: string
     }
+    DttAnswerRequest: {
+      /** Format: uuid */
+      questionId: string
+      /** Format: uuid */
+      possibleAnswerId?: string | null
+      freeText?: string | null
+    }
+    DttSubmissionRequest: {
+      /** Format: uuid */
+      versionId: string
+      answers: components['schemas']['DttAnswerRequest'][]
+    }
+    DttSubmissionResponse: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      versionId: string
+    }
     SubmitCaseNoteRequest: {
       title: string
       details: string
@@ -2260,7 +2295,7 @@ export interface components {
     Question: {
       text: string
       hint?: string | null
-      errorMessage: string
+      errorMessage?: string | null
       /** Format: int32 */
       orderNumber: number
       /** @enum {string} */
@@ -3073,6 +3108,32 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+    }
+  }
+  submit: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralReference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DttSubmissionRequest']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DttSubmissionResponse']
         }
       }
     }
