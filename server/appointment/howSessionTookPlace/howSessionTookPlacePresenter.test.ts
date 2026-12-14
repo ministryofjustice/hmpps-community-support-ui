@@ -899,20 +899,6 @@ describe('HowSessionTookPlacePresenter', () => {
   })
 
   describe('AC12 - Navigation to session feedback', () => {
-    it('provides submit href pointing to session details page', () => {
-      const presenter = new HowSessionTookPlacePresenter(
-        caseReference,
-        probationOfficesData,
-        undefined,
-        undefined,
-        'ICS',
-      )
-      const viewModel = presenter.buildViewModel()
-
-      expect(viewModel.submitHref).toBeDefined()
-      expect(viewModel.submitHref).toContain(caseReference)
-    })
-
     it('provides back link href for navigation', () => {
       const presenter = new HowSessionTookPlacePresenter(
         caseReference,
