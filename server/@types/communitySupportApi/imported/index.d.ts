@@ -738,23 +738,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/bff/referral/{caseReference}/report/add/jcs': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get the referral person's first name for the JCS report page */
-    get: operations['getStartJcsReportPageDetails']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/bff/referral/{caseReference}/report/jcs/questions/{ordinal}': {
     parameters: {
       query?: never
@@ -2301,9 +2284,6 @@ export interface components {
       heading: string
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
-    }
-    JcsStartBffDto: {
-      firstName: string
     }
     PossibleAnswer: {
       /** Format: uuid */
@@ -4533,37 +4513,6 @@ export interface operations {
         }
       }
       /** @description Referral not found */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': unknown
-        }
-      }
-    }
-  }
-  getStartJcsReportPageDetails: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        caseReference: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Referral person's first name retrieved */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['JcsStartBffDto']
-        }
-      }
-      /** @description Referral or person not found */
       404: {
         headers: {
           [name: string]: unknown
