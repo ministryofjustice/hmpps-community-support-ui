@@ -1,6 +1,28 @@
 {
   "mappings": [
     {
+      "name": "nDelius offence and sentence candidates",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/case/X[0-9]{6}/offence-and-sentence"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": [
+          {
+            "eventId": 1001,
+            "offence": { "code": "THEFT", "description": "Theft" },
+            "offenceSubCategory": { "code": "SHOP", "description": "Shoplifting" },
+            "outcome": { "code": "CO", "description": "Community order" },
+            "sentenceEndDate": "2027-01-01T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
       "name": "nDelius get personal details and circumstances by CRN",
       "request": {
         "method": "GET",

@@ -524,6 +524,18 @@ test.describe('Task List Journey', () => {
       await communitySupport.stubUpdateServiceDaysPage(referralId, {
         service_days: 10,
       })
+      await communitySupport.stubGetSentenceCandidates(referralId, {
+        candidates: [
+          {
+            sentenceId: '42',
+            offence: 'Robbery',
+            offenceSubCategory: 'Aggravated robbery',
+            outcome: 'Community order',
+            sentenceEndDate: '2026-06-01',
+          },
+        ],
+        selectedSentenceId: null,
+      })
       await communitySupport.stubGetOffenceSentencePage(referralId, {
         firstName,
         lastName,

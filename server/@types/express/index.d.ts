@@ -15,6 +15,7 @@ import { ReferralProgressBannerContent } from '../../referral/progress/ReferralP
 import { ReferralCreationDetails } from '../../referral/referralDetails/ReferralCreationDetails'
 import { ReferralDetailsNotification } from '../../referral/referralDetails/ReferralDetailsNotification'
 import { WithdrawalFormData } from '../../referral/withdrawal/WithdrawalFormData'
+import { OffenceSentenceFormInput } from '../../validation/OffenceSentenceFormData'
 
 export interface HowSessionTookPlace {
   type: 'PHONE' | 'VIDEO' | 'IN_PERSON_PROBATION_OFFICE' | 'IN_PERSON_OTHER_LOCATION'
@@ -76,6 +77,7 @@ export declare module 'express-session' {
       target_service_completion_date_year?: string
       target_service_completion_reason?: string
     }
+    offenceSentenceForm?: Partial<OffenceSentenceFormInput>
     referralProgressBanner?: ReferralProgressBannerContent
     referralDetailsNotification?: ReferralDetailsNotification
     noteAlertType?: 'ADD_CASE_NOTE' | 'ADD_NON_CONTACT_SESSION'

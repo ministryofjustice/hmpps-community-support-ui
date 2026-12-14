@@ -42,12 +42,9 @@ describe('CommunityServiceProvider service tests', () => {
         },
       }
       communitySupportApiClient.getCommunitySupportServiceProviders.mockResolvedValue(mockCommunityServiceProviderData)
-      const result = await communityServiceProviderService.getCommunityServiceProviders('personDetails123', 'user1')
+      const result = await communityServiceProviderService.getCommunityServiceProviders('user1')
       expect(result).toBe(mockCommunityServiceProviderData)
-      expect(communitySupportApiClient.getCommunitySupportServiceProviders).toHaveBeenCalledWith(
-        'personDetails123',
-        'user1',
-      )
+      expect(communitySupportApiClient.getCommunitySupportServiceProviders).toHaveBeenCalledWith('user1')
     })
   })
 

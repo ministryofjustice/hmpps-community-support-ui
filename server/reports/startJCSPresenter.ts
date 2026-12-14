@@ -1,0 +1,35 @@
+import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
+import { StartJCSContent, StartJCSViewModel } from './startJCSViewModel'
+
+export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSViewModel> {
+  constructor(
+    caseReference: string,
+    private readonly firstName: string,
+  ) {
+    super(ReferralNavigationValues.reportsTab, caseReference)
+  }
+
+  getTemplatePath(): string {
+    return 'referral/reports/jcsStart'
+  }
+
+  buildViewModel(): StartJCSViewModel {
+    const content: StartJCSContent = this.globalContent().referral.id.report.add['justice-capital-survey']
+    return {
+      pageTitle: content.pageTitle,
+      navBar: this.getMojSubNavigationArgs(),
+      title: content.title,
+      introduction: content.introduction.replace('{{ name }}', this.firstName),
+      whatHappensNext: {
+        heading: content.whatHappensNext.heading,
+        description: content.whatHappensNext.description,
+        items: content.whatHappensNext.items,
+      },
+      button: {
+        text: content.buttonText,
+        href: '#',
+        isStartButton: true,
+      },
+    }
+  }
+}

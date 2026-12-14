@@ -432,6 +432,11 @@
             "href": "/referral/{{ id }}/notes"
           },
           {
+            "id": "reports",
+            "text": "Reports",
+            "href": "/referral/{{ id }}/reports"
+          },
+          {
             "id": "changeLog",
             "text": "Change log",
             "href": "#"
@@ -911,6 +916,37 @@
           "pageHeader": "Check the details before scheduling the ICS",
           "submitButtonText": "Submit"
         }
+      },
+      "report": {
+        "page": {
+          "pageTitle": "Reports - Community Support",
+          "title": "Reports",
+          "noReportsMessage": "There are no reports or surveys",
+          "typeColumnHeader": "Report type",
+          "dateColumnHeader": "Date added",
+          "actionColumnHeader": "Action",
+          "viewLinkText": "View report",
+          "readFullNoteLinkText": "Read full note",
+          "addNoteButtonText": "Add report",
+          "subheading": "Added reports",
+          "links": {
+            "addReport": "/referral/{{ caseReference }}/report/add/justice-capital-survey",
+            "viewReport": "/referral/{{ caseReference }}/report/{{ reportId }}"
+          }
+        },
+        "add": {
+          "justice-capital-survey": {
+            "pageTitle": "Reports - Community Support",
+            "title": "Justice capital survey",
+            "introduction": "Use this survey to add {{ name }}'s answers about their quality of life, wellbeing and personal, social and community capital.",
+            "whatHappensNext": {
+              "heading": "What happens next",
+              "description": "After you submit the survey, you can view the survey report. This includes:",
+              "items": ["quality of life and wellbeing scores", "capital justice results"]
+            },
+            "buttonText": "Start"
+          }
+        }
       }
     },
     "taskList": {
@@ -1217,6 +1253,19 @@
         "bodyText2": "Sessions delivered in the community are enforceable.",
         "backLink": "/referral/task-list/service-end-date",
         "continueButton": "Save and continue"
+      },
+      "sentenceSelection": {
+        "pageTitle": "Select the sentence for this referral",
+        "heading": "Select the sentence for this referral",
+        "noSentencesHeading": "There are no sentences for this person",
+        "noSentences": "You cannot continue without a sentence.",
+        "retrievalError": "There was a problem retrieving sentences. Try again.",
+        "selectionError": "The sentence could not be selected. Review the available sentences and try again.",
+        "saveError": "There was a problem saving the sentence. Try again.",
+        "retry": "Try again",
+        "returnToTaskList": "Return to the task list",
+        "continueButton": "Save and continue",
+        "notAvailable": "Not available"
       },
       "offenceSentence": {
         "pageTitle": "Check offence and sentence information",
@@ -1621,13 +1670,13 @@
         "layout": {
           "sideNavigationLabel": "Session information side navigation",
           "sessionDetailsSideTabText": "Session details",
-          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}/details",
           "feedbackSideTabText": "Feedback",
           "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
         },
         "id": {
-          "pageTitle": "View session feedback",
-          "pageHeader": "View session feedback",
+          "pageTitle": "View ICS feedback",
+          "pageHeader": "View ICS feedback",
           "backLink": "/progress/{{ id }}",
           "noneText": "None",
           "yesText": "Yes",
@@ -1655,20 +1704,25 @@
               "informedByEmail": "Email"
             }
           },
+          "feedbackSubmissionDetails": {
+            "title": "Feedback submission details",
+            "submittedBy": "Submitted by",
+            "emailAddress": "Email address"
+          },
           "sessionDetails": {
-            "title": "Session details",
+            "title": "ICS details",
             "wasPersonLate": "Was {{ firstname }} late?",
-            "whyWereTheyLate": "Why {{ firstname }} was late",
+            "whyWereTheyLate": "Reason they were late",
             "duration": "Session duration",
             "notApplicable": "Not applicable because the session did not happen"
           },
           "recordSessionAttendance": {
-            "title": "Record session attendance",
+            "title": "ICS attendance",
             "didSessionHappen": "Did the session happen?",
             "didPersonAttend": "Did {{ firstname }} come to the appointment?"
           },
           "sessionFeedback": {
-            "title": "Session feedback",
+            "title": "ICS feedback",
             "attended": {
               "whatHappened": "What happened in the session",
               "behaviour": "How {{ firstname }} behaved",
@@ -1689,11 +1743,12 @@
           },
           "issuesAndConcerns": {
             "title": "Issues or concerns",
-            "identified": "Issues or concerns identified"
+            "identified": "Issues or concerns identified",
+            "notifyProbationPractitioner": "Do you want us to send an email to the probation practitioner about the issues or concerns?"
           },
           "additionalSupportNeeds": {
-            "title": "Needs and additional support",
-            "identified": "New support needs identified"
+            "title": "Additional support needs",
+            "didYouIdentify": "Did you identify anything else they need support with?"
           },
           "nextSteps": {
             "title": "Next steps",

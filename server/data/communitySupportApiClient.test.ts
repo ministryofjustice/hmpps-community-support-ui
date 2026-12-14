@@ -62,7 +62,6 @@ describe('CommunitySupportApiClient tests', () => {
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(mockAuthClient, mockApiConfig)
   })
-
   describe('getCaseNote', () => {
     const caseReference = 'AB1234CD'
     const caseNoteId = '11111111-1111-4111-8111-111111111111'
@@ -92,6 +91,13 @@ describe('CommunitySupportApiClient tests', () => {
       await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).rejects.toMatchObject({
         responseStatus: 404,
       })
+    })
+
+    it('encodes both referral and note identifiers as path segments', async () => {
+      const scope = nock('http://localhost:8080').get('/bff/referral/AB%2F12/case-note/note%3F1').reply(200, {})
+
+      await communitySupportApiClient.getCaseNote('AB/12', 'note?1', 'user1')
+      expect(scope.isDone()).toBe(true)
     })
   })
 
@@ -172,10 +178,10 @@ describe('CommunitySupportApiClient tests', () => {
       nock('http://localhost:8080', {
         reqheaders: { authorization: 'Bearer dummy-token' },
       })
-        .get('/bff/referral-select-a-service?personDetailsId=provider123')
+        .get('/bff/referral-select-a-service')
         .reply(200, mockCommunityServiceProviderData)
 
-      const result = communitySupportApiClient.getCommunitySupportServiceProviders('provider123', 'user1')
+      const result = communitySupportApiClient.getCommunitySupportServiceProviders('user1')
 
       return expect(result).resolves.toEqual(mockCommunityServiceProviderData)
     })
@@ -705,6 +711,15 @@ describe('CommunitySupportApiClient tests', () => {
       )
     })
 
+    it('encodes the attendance ICS identifier only once', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/ics-feedback/${caseRefId}/ics/ics%2F1%3F/attendance`)
+        .reply(200, {})
+
+      await communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics/1?', username)
+      expect(scope.isDone()).toBe(true)
+    })
+
     it('loads the appointment method using the selected ICS ID in the request body', async () => {
       const icsId = randomUUID()
       const response = {
@@ -876,6 +891,25 @@ describe('CommunitySupportApiClient tests', () => {
       const result = communitySupportApiClient.getOffenceSentencePage(referralId, 'user1')
 
       return expect(result).resolves.toEqual(response)
+    })
+
+    it('encodes an optional sentence identifier as a query value', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/draft-referral/${referralId}/offence-sentence`)
+        .query({ sentenceId: 'sentence & 1' })
+        .reply(200, {})
+
+      await communitySupportApiClient.getOffenceSentencePage(referralId, 'user1', 'sentence & 1')
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('omits an empty sentence identifier', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/draft-referral/${referralId}/offence-sentence`)
+        .reply(200, {})
+
+      await communitySupportApiClient.getOffenceSentencePage(referralId, 'user1', '')
+      expect(scope.isDone()).toBe(true)
     })
   })
 

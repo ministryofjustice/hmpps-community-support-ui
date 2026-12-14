@@ -106,6 +106,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/referral/{referralReference}/dtt/submissions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Submit Distance Travelled Tool answers for a referral */
+    post: operations['submit']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/referral/{referralReference}/case-note': {
     parameters: {
       query?: never
@@ -713,6 +730,40 @@ export interface paths {
     }
     /** Get the confirm service end date questions and saved answers of the service delivery details */
     get: operations['getConfirmServiceEndDate']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/referral/{caseReference}/report/add/jcs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the referral person's first name for the JCS report page */
+    get: operations['getStartJcsReportPageDetails']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/referral/{caseReference}/report/jcs/questions/{ordinal}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get stub JCS question group */
+    get: operations['getJcsQuestions']
     put?: never
     post?: never
     delete?: never
@@ -1694,6 +1745,24 @@ export interface components {
       success: boolean
       message: string
     }
+    DttAnswerRequest: {
+      /** Format: uuid */
+      questionId: string
+      /** Format: uuid */
+      possibleAnswerId?: string | null
+      freeText?: string | null
+    }
+    DttSubmissionRequest: {
+      /** Format: uuid */
+      versionId: string
+      answers: components['schemas']['DttAnswerRequest'][]
+    }
+    DttSubmissionResponse: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      versionId: string
+    }
     SubmitCaseNoteRequest: {
       title: string
       details: string
@@ -2232,6 +2301,39 @@ export interface components {
       heading: string
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
+    }
+    JcsStartBffDto: {
+      firstName: string
+    }
+    PossibleAnswer: {
+      /** Format: uuid */
+      id: string
+      value: string
+      /** Format: int32 */
+      orderNumber: number
+    }
+    Question: {
+      text: string
+      hint?: string | null
+      errorMessage?: string | null
+      /** Format: int32 */
+      orderNumber: number
+      /** @enum {string} */
+      answerType: 'CHOICE' | 'FREE_TEXT'
+      /** Format: uuid */
+      questionId: string
+      possibleAnswers: components['schemas']['PossibleAnswer'][]
+    }
+    QuestionGroupBffDto: {
+      /** Format: uuid */
+      id: string
+      /** Format: int32 */
+      ordinal: number
+      /** Format: int32 */
+      size: number
+      groupName: string
+      description?: string | null
+      questions: components['schemas']['Question'][]
     }
     JcsStartBffDto: {
       firstName: string
@@ -3026,6 +3128,32 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+    }
+  }
+  submit: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralReference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DttSubmissionRequest']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DttSubmissionResponse']
         }
       }
     }
@@ -4373,6 +4501,69 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getJcsQuestions: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        ordinal: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description JCS questionnaire structure retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QuestionGroupBffDto']
+        }
+      }
+      /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getStartJcsReportPageDetails: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Referral person's first name retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['JcsStartBffDto']
+        }
+      }
+      /** @description Referral or person not found */
       404: {
         headers: {
           [name: string]: unknown

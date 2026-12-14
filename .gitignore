@@ -127,3 +127,5 @@ integration_tests/screenshots/
 **/.DS_Store
 .pre-commit-config.yaml
 .env.dev
+
+wiremock_mappings/crn-*.json

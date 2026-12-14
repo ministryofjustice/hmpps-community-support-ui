@@ -13,6 +13,7 @@ import LandingController from '../landing/landingController'
 import ReferralController from '../referral/referralController'
 import NotesController from '../referral/notes/notesController'
 import WithdrawalController from '../referral/withdrawal/withdrawalController'
+import ReportController from '../reports/reportController'
 
 export default function routes({
   auditService,
@@ -23,6 +24,7 @@ export default function routes({
   referenceDataService,
   communityServiceProviderService,
   withdrawalService,
+  reportService,
 }: Services): Router {
   const router = Router()
   const get = (path: string | string[], handler: RequestHandler) => router.get(path, asyncMiddleware(handler))
@@ -42,6 +44,7 @@ export default function routes({
   const landingController = new LandingController()
   const actionPlanController = new ActionPlanController(referralService)
   const withdrawalController = new WithdrawalController(referralService, withdrawalService)
+  const reportController = new ReportController(reportService)
 
   router.get('/', async (req, res, next) => {
     await auditService.logPageView(Page.INDEX_PAGE, { who: res.locals.user.username, correlationId: req.id })
@@ -229,6 +232,10 @@ export default function routes({
   get('/ics-feedback/:caseRefId/check-answers', (req, res) => appointmentController.checkIcsFeedback(req, res))
 
   post('/ics-feedback/:caseRefId/submit', (req, res) => appointmentController.submitFeedback(req, res))
+
+  get('/ics-feedback/:caseRefId/session/:icsFeedbackId/details', (req, res) =>
+    icsFeedbackController.viewSessionDetails(req, res),
+  )
 
   get('/ics-feedback/:caseRefId/session/:icsFeedbackId', (req, res) => icsFeedbackController.viewFeedback(req, res))
 
@@ -452,6 +459,10 @@ export default function routes({
 
   post('/referral/task-list/service-days', (req, res) => draftReferralController.updateServiceDaysPage(req, res))
 
+  get('/referral/task-list/select-sentence', (req, res) => draftReferralController.showSelectSentence(req, res))
+
+  post('/referral/task-list/select-sentence', (req, res) => draftReferralController.selectSentence(req, res))
+
   get('/referral/task-list/offence-sentence', (req, res) => draftReferralController.showOffenceSentencePage(req, res))
 
   post('/referral/task-list/offence-sentence', (req, res) =>
@@ -478,6 +489,11 @@ export default function routes({
 
   getOrPost('/referral/new/confirm-contact-details', (req, res) =>
     referralController.confirmAddContactDetails(req, res),
+  )
+
+  get('/referral/:caseReference/reports', (req, res) => reportController.showLanding(req, res))
+  get('/referral/:caseReference/report/add/justice-capital-survey', (req, res) =>
+    reportController.startJCSReport(req, res),
   )
 
   get('/referral/:id', (req, res, next) => referralController.showReferralPage(req, res, next))

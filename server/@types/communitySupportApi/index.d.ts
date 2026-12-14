@@ -79,7 +79,7 @@ type AdditionalSupportNeedsRequest = components['schemas']['AdditionalSupportNee
 type NeedsInterpreterRequest = components['schemas']['NeedsInterpreterRequest']
 type OffenceSentenceRequest = components['schemas']['UpdateOffenceSentenceRequest']
 type OffenceSentenceInfoBffResponseDto = components['schemas']['OffenceSentenceInfoBffResponseDto']
-type OffenceSentenceDto = components['schemas']['OffenceSentenceDto']
+type OffenceSentenceDto = components['schemas']['OffenceSentenceInfoBffResponseDtoInfo']
 type ProbationPractitionerDetails = components['schemas']['ProbationPractitionerDetailsBffResponseDto']
 type CheckDraftReferralDetailsDto = components['schemas']['CheckDraftReferralDetailsBffResponseDto']
 type CreateAppointmentReferenceDataBffDto = components['schemas']['CreateAppointmentReferenceDataBffDto']
@@ -111,6 +111,10 @@ type IcsFeedbackSessionDetailsBffDto = components['schemas']['IcsFeedbackSession
 type IcsViewOrChangeBffDto = components['schemas']['IcsViewOrChangeBffDto']
 type IcsChangeDetailsBffDto = components['schemas']['IcsChangeDetailsBffDto']
 type IcsChangeReasonBffDto = components['schemas']['IcsChangeReasonBffDto']
+type ActionPlanSummaryNeed = components['schemas']['ActionPlanSummaryNeed']
+type SentenceCandidates = components['schemas']['SentenceCandidatesDto']
+type SentenceCandidate = components['schemas']['SentenceCandidateDto']
+type JcsStartBffDto = components['schemas']['JcsStartBffDto']
 
 export type {
   Referral,
@@ -217,4 +221,8 @@ export type {
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
   IcsFeedbackHowSessionTookPlaceBffDto,
+  SentenceCandidate,
+  SentenceCandidates,
+  ActionPlanSummaryNeed,
+  JcsStartBffDto,
 }

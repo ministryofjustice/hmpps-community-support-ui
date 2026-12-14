@@ -11,22 +11,22 @@
     </div>
     <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
       <h1 class="govuk-heading-xl">{{ content.pageHeader }}</h1>
-      {{ govukSummaryList(content.appointmentDetailsSummary) }}
-      {% if content.sessionDetailsSummary %}
-          {{ govukSummaryList(content.sessionDetailsSummary) }}
-      {% endif %}
+      {{ govukSummaryList(content.feedbackSubmissionDetailsSummary) }}
       {% if content.recordSessionAttendanceSummary %}
-          {{ govukSummaryList(content.recordSessionAttendanceSummary) }}
+        {{ govukSummaryList(content.recordSessionAttendanceSummary) }}
+      {% endif %}
+      {% if content.sessionDetailsSummary %}
+        {{ govukSummaryList(content.sessionDetailsSummary) }}
       {% endif %}
       {{ govukSummaryList(content.sessionFeedbackSummary) }}
       {% if content.issuesAndConcernsSummary %}
-          {{ govukSummaryList(content.issuesAndConcernsSummary) }}
+        {{ govukSummaryList(content.issuesAndConcernsSummary) }}
       {% endif %}
       {% if content.additionalSupportNeedsSummary %}
-          {{ govukSummaryList(content.additionalSupportNeedsSummary) }}
+        {{ govukSummaryList(content.additionalSupportNeedsSummary) }}
       {% endif %}
       {% if content.nextStepsSummary %}
-          {{ govukSummaryList(content.nextStepsSummary) }}
+        {{ govukSummaryList(content.nextStepsSummary) }}
       {% endif %}
     </div>
   </div>

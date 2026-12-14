@@ -1,4 +1,4 @@
-import { GovukFrontendPagination } from '@govuk-frontend'
+import { GovukFrontendPagination, GovukFrontendTable } from '@govuk-frontend'
 
 export type MojSubNavigation = {
   label: string
@@ -54,4 +54,10 @@ export interface MojAlert {
   html?: string
   dismissible?: boolean
   showTitleAsHeading?: boolean
+}
+
+export type MojSortableTable = GovukFrontendTable & {
+  attributes: {
+    'data-module': 'moj-sortable-table'
+  }
 }
