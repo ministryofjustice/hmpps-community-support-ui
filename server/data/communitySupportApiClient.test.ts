@@ -62,7 +62,6 @@ describe('CommunitySupportApiClient tests', () => {
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(mockAuthClient, mockApiConfig)
   })
-
   describe('getCaseNote', () => {
     const caseReference = 'AB1234CD'
     const caseNoteId = '11111111-1111-4111-8111-111111111111'
