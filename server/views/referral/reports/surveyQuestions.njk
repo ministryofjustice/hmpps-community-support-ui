@@ -1,0 +1,28 @@
+{% extends "../../partials/layout.njk" %}
+
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set pageTitle = content.pageTitle %}
+{% set mainClasses = "govuk-body" %}
+
+{% block content %}
+{{ mojSubNavigation(content.navBar) }}
+<h1 class="govuk-heading-l">{{ content.title }}</h1>
+{% if question.description %}
+<p>{{ content.description }}</p>
+{% endif %}
+{% for question in content.questions %}
+{% if question.questionType === "dropdown" %}
+I am hungry
+{% elif question.questionType === "radios" %}
+I am tired
+{% else %}
+{{ govukTextarea(question) }}
+{% endif %}
+{% else %}
+<li>There are no questions</li>
+{% endfor %}
+{{ govukButton(content.button) }}
+{% endblock %}
