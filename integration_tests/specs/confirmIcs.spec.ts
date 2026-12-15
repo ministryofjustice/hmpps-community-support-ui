@@ -314,6 +314,8 @@ test.describe('Confirm ICS Page', () => {
       await expect(recordSessionAttendancePage.subheading).toContainText(
         'The date and time of the session are a permanent record of where this person was.',
       )
+      await recordSessionAttendancePage.backLink.click()
+      await expect(page).toHaveURL(ConfirmIcsPage.url(CASE_REF_ID))
     })
   })
 
@@ -472,6 +474,8 @@ test.describe('Confirm ICS Page', () => {
     await expect(recordSessionAttendancePage.subheading).toContainText(
       'The date and time of the session are a permanent record of where this person was.',
     )
+    await recordSessionAttendancePage.backLink.click()
+    await expect(page).toHaveURL(ConfirmIcsPage.rescheduleUrl(CASE_REF_ID))
   })
 
   enum RequestedBy {
