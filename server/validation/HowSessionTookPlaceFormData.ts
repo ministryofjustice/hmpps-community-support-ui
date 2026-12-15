@@ -26,7 +26,9 @@ const inProbationOfficeSchema = z.object({
 const inSomewhereElseSchema = z.object({
   sessionTakePlace: z.literal('InSomewhereElse'),
   addressLine1: z.string().nonempty({ error: 'Enter address line 1' }),
+  addressLine2: z.string(),
   addressTown: z.string().nonempty({ error: 'Enter a town or city' }),
+  addressCounty: z.string(),
   addressPostcode: z
     .string()
     .nonempty({ error: 'Enter a postcode' })
