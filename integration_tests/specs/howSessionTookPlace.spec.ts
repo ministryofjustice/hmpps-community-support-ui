@@ -92,11 +92,11 @@ test.describe('ICS Feedback - How did the ICS take place', () => {
     await howPage.verifyErrorMessageForField('ByPhone', 'Enter the reason the session is not in person')
   })
 
-  test('shows an error when the video call reason has invalid characters', async ({ page }) => {
+  test('accepts a video call reason containing special characters', async ({ page }) => {
     const howPage = await HowSessionTookPlacePage.verifyOnPage(page)
-    await howPage.fillVideoCallDetails('<script>')
+    await howPage.fillVideoCallDetails('Person is unwell (flu) & cannot travel!')
     await howPage.clickContinue()
-    await howPage.verifyErrorMessageForField('ByVideo', 'must only include letters a to z')
+    await expect(page).toHaveURL(HowSessionTookPlacePage.icsFeedbackSessionDetailsUrl(caseRefId))
   })
 
   test('shows an error when no probation office is selected', async ({ page }) => {
@@ -125,11 +125,17 @@ test.describe('ICS Feedback - How did the ICS take place', () => {
     expect(await howPage.getPostcodeValue()).toBe('ZZZ')
   })
 
-  test('shows an error when the county is over 100 characters', async ({ page }) => {
+  test('accepts a town and county containing special characters', async ({ page }) => {
     const howPage = await HowSessionTookPlacePage.verifyOnPage(page)
-    await howPage.fillAnotherAddressDetails('1 High Street', 'Derby', 'DE1 2EQ', undefined, 'a'.repeat(101))
+    await howPage.fillAnotherAddressDetails(
+      '1 High Street',
+      "St. John's (North)",
+      'DE1 2EQ',
+      undefined,
+      'a'.repeat(150),
+    )
     await howPage.clickContinue()
-    await howPage.verifyErrorMessageForField('addressCounty', 'County must be 100 characters or less')
+    await expect(page).toHaveURL(HowSessionTookPlacePage.icsFeedbackSessionDetailsUrl(caseRefId))
   })
 
   test('session details page is shown after a successful submission', async ({ page }) => {
