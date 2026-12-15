@@ -22,6 +22,7 @@ export type ConditionalHowSessionTookPlaceHtml = {
 }
 
 export interface HowSessionTookPlaceViewModel {
+  pageHeader: string
   submitButton: GovukFrontendButton
   backLink: GovukFrontendBackLink
   probationOfficeSelectArgs: GovukFrontendSelect

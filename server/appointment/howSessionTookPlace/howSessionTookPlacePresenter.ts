@@ -105,6 +105,7 @@ export default class HowSessionTookPlacePresenter extends PresenterBase<HowSessi
     const content = this.globalContent().icsFeedback.id.howSessionTookPlace
     const { radioItems } = content
     return {
+      pageHeader: content.pageHeader,
       submitButton: { text: content.submitButtonText, classes: 'govuk-!-margin-top-6' },
       backLink: { href: content.backLink.replace('{{ caseRef }}', this.caseReference) },
       probationOfficeSelectArgs: this.buildProbationOfficeSelect(radioItems),
