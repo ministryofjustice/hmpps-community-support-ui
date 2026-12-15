@@ -4,8 +4,6 @@ import AbstractPage from './abstractPage'
 export default class HowSessionTookPlacePage extends AbstractPage {
   readonly header: Locator
 
-  readonly pageHeader: Locator
-
   readonly backLink: Locator
 
   readonly sessionTakePlaceFieldset: Locator
@@ -37,7 +35,7 @@ export default class HowSessionTookPlacePage extends AbstractPage {
   readonly continueButton: Locator
 
   static url(caseRefId: string) {
-    return `/referral/${caseRefId}/appointment/how-session-took-place`
+    return `/ics-feedback/${caseRefId}/how-session-took-place`
   }
 
   static icsFeedbackSessionDetailsUrl(caseRefId: string) {
@@ -47,7 +45,6 @@ export default class HowSessionTookPlacePage extends AbstractPage {
   private constructor(page: Page) {
     super(page)
     this.header = page.locator('h1')
-    this.pageHeader = page.locator('h1')
     this.backLink = page.getByRole('link', { name: 'Back', exact: true })
     this.sessionTakePlaceFieldset = page.locator('[data-testid="sessionTakePlace-fieldset"]')
     this.phoneCallRadio = page.locator('input[type="radio"][name="sessionTakePlace"][value="ByPhone"]')
@@ -174,14 +171,6 @@ export default class HowSessionTookPlacePage extends AbstractPage {
     await this.continueButton.click()
   }
 
-  async getPhoneCallReasonValue(): Promise<string> {
-    return this.phoneCallReasonInput.inputValue()
-  }
-
-  async getVideoCallReasonValue(): Promise<string> {
-    return this.videoCallReasonInput.inputValue()
-  }
-
   async getAddressLine1Value(): Promise<string> {
     return this.addressLine1Input.inputValue()
   }
@@ -190,56 +179,12 @@ export default class HowSessionTookPlacePage extends AbstractPage {
     return this.addressLine2Input.inputValue()
   }
 
-  async getTownOrCityValue(): Promise<string> {
-    return this.addressTownInput.inputValue()
-  }
-
-  async getCountyValue(): Promise<string> {
-    return this.addressCountyInput.inputValue()
-  }
-
   async getPostcodeValue(): Promise<string> {
     return this.addressPostcodeInput.inputValue()
   }
 
-  async getProbationOfficeValue(): Promise<string> {
-    return this.probationOfficeSelect.inputValue()
-  }
-
-  async isPhoneCallRadioChecked(): Promise<boolean> {
-    return this.phoneCallRadio.isChecked()
-  }
-
-  async isVideoCallRadioChecked(): Promise<boolean> {
-    return this.videoCallRadio.isChecked()
-  }
-
-  async isProbationOfficeRadioChecked(): Promise<boolean> {
-    return this.probationOfficeRadio.isChecked()
-  }
-
   async isAnotherAddressRadioChecked(): Promise<boolean> {
     return this.anotherAddressRadio.isChecked()
-  }
-
-  async clearPhoneCallReason() {
-    await this.phoneCallReasonInput.clear()
-  }
-
-  async clearVideoCallReason() {
-    await this.videoCallReasonInput.clear()
-  }
-
-  async clearAddressFields() {
-    await this.addressLine1Input.clear()
-    await this.addressLine2Input.clear()
-    await this.addressTownInput.clear()
-    await this.addressCountyInput.clear()
-    await this.addressPostcodeInput.clear()
-  }
-
-  async getPageHeader(): Promise<string | null> {
-    return this.pageHeader.textContent()
   }
 
   async verifyPhoneCallOptionVisible() {
@@ -288,10 +233,6 @@ export default class HowSessionTookPlacePage extends AbstractPage {
   }
 
   async verifyPageHeaderContains(expectedText: string) {
-    await expect(this.pageHeader).toContainText(expectedText)
-  }
-
-  async navigateBack() {
-    await this.backLink.click()
+    await expect(this.header).toContainText(expectedText)
   }
 }

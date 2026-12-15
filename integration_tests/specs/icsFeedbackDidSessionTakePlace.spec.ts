@@ -4,7 +4,8 @@ import { AppointmentIcsResponse } from '@community-support-api'
 import { login, resetStubs, seedSessionFeedbackSession } from '../testUtils'
 import communitySupport from '../mockApis/communitySupport'
 import prisonApi from '../mockApis/prisonApi'
-import IcsFeedbackPage from '../pages/icsFeedbackHowSessionTookPlacePage'
+import IcsFeedbackPage from '../pages/icsFeedbackDidSessionTakePlacePage'
+import HowSessionTookPlacePage from '../pages/HowSessionTookPlacePage'
 import SessionDetailsPage from '../pages/SessionDetailsPage'
 import { probationOfficesData } from '../mockData/referenceData'
 
@@ -71,12 +72,14 @@ test.describe('ICS Feedback - Did session take place (virtual)', () => {
     await SessionDetailsPage.verifyOnPage(page)
   })
 
-  test('selecting no keeps user on same page', async ({ page }) => {
+  test('selecting no continues to how the session took place', async ({ page }) => {
+    await communitySupport.stubGetIcsFeedbackHowSessionTookPlace(icsId, icsId, probationOfficesData)
     await page.goto(IcsFeedbackPage.url(icsId))
     const icsFeedbackPage = await IcsFeedbackPage.verifyOnPage(page)
     await icsFeedbackPage.didSessionTakePlaceAsPlannedNoRadio.click()
     await icsFeedbackPage.continueButton.click()
     await expect(page).toHaveURL(IcsFeedbackPage.howSessionTookPlaceUrl(icsId))
+    await HowSessionTookPlacePage.verifyOnPage(page)
   })
 
   test('shows validation error when no option selected', async ({ page }) => {
