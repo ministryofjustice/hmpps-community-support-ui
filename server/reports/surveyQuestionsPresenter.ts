@@ -1,6 +1,13 @@
 import { MojSubNavigation } from '@moj-frontend'
-import { GovukFrontendButton, GovukFrontendRadios, GovukFrontendSelect, GovukFrontendTextarea } from '@govuk-frontend'
-import { QuestionGroupBffDto, SurveyQuestion } from '@community-support-api'
+import {
+  GovukFrontendButton,
+  GovukFrontendRadios,
+  GovukFrontendRadiosItem,
+  GovukFrontendSelect,
+  GovukFrontendSelectItem,
+  GovukFrontendTextarea,
+} from '@govuk-frontend'
+import { PossibleAnswer, QuestionGroupBffDto, SurveyQuestion } from '@community-support-api'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
 
 type DropDown = GovukFrontendSelect & { questionType: 'dropdown' }
@@ -24,6 +31,7 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
     private readonly questions: QuestionGroupBffDto,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
+    // console.log(JSON.stringify(this.questions, null, 2))
   }
 
   getTemplatePath(): string {
@@ -42,15 +50,40 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
       button: {
         text: content.buttonText,
         href: '#',
-        isStartButton: true,
       },
     }
   }
 }
 
+const buildRadioItems = (answers: PossibleAnswer[]): GovukFrontendRadiosItem[] =>
+  answers.toSorted((a, b) => a.orderNumber - b.orderNumber).map(answer => ({ value: answer.id, text: answer.value }))
+
+const buildRadioQuestion = (question: SurveyQuestion, error: boolean = false): Radio => ({
+  questionType: 'radios',
+  name: question.id,
+  fieldset: {
+    legend: { text: question.text },
+  },
+  hint: question.hint ? { text: question.hint } : null,
+  items: buildRadioItems(question.possibleAnswers),
+  errorMessage: error ? { text: question.errorMessage } : null,
+})
+
+const buildDropDownItems = (answers: PossibleAnswer[]): GovukFrontendSelectItem[] =>
+  answers.toSorted((a, b) => a.orderNumber - b.orderNumber).map(answer => ({ value: answer.id, text: answer.value }))
+
+const buildDropDownQuestion = (question: SurveyQuestion, error: boolean = false): DropDown => ({
+  questionType: 'dropdown',
+  name: question.id,
+  label: { text: question.text },
+  hint: question.hint ? { text: question.hint } : null,
+  items: buildDropDownItems(question.possibleAnswers),
+  errorMessage: error ? { text: question.errorMessage } : null,
+})
+
 const buildFreeTextQuestion = (question: SurveyQuestion, error: boolean = false): TextEntry => ({
   questionType: 'text',
-  name: question.questionId,
+  name: question.id,
   spellcheck: true,
   rows: '5',
   label: { text: question.text },
@@ -60,7 +93,10 @@ const buildFreeTextQuestion = (question: SurveyQuestion, error: boolean = false)
 
 const buildQuestion = (question: SurveyQuestion): QuestionViewModel => {
   switch (question.answerType) {
-    case 'CHOICE':
+    case 'RADIO':
+      return buildRadioQuestion(question)
+    case 'DROPDOWN':
+      return buildDropDownQuestion(question)
     case 'FREE_TEXT':
     default:
       return buildFreeTextQuestion(question)

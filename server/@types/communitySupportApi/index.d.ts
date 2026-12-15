@@ -117,6 +117,7 @@ type SentenceCandidate = components['schemas']['SentenceCandidateDto']
 type JcsStartBffDto = components['schemas']['JcsStartBffDto']
 type QuestionGroupBffDto = components['schemas']['QuestionGroupBffDto']
 type SurveyQuestion = components['schemas']['Question']
+type PossibleAnswer = components['schemas']['PossibleAnswer']
 
 export type {
   Referral,
@@ -229,4 +230,5 @@ export type {
   JcsStartBffDto,
   QuestionGroupBffDto,
   SurveyQuestion,
+  PossibleAnswer,
 }

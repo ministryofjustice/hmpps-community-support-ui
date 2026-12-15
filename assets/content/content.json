@@ -944,7 +944,10 @@
               "description": "After you submit the survey, you can view the survey report. This includes:",
               "items": ["quality of life and wellbeing scores", "capital justice results"]
             },
-            "buttonText": "Start"
+            "buttonText": "Start",
+            "links": {
+              "start": "/referral/{{ caseReference }}/report/{{ survey }}/{{ group }}"
+            }
           }
         }
       }
