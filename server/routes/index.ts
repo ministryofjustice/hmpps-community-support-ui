@@ -108,15 +108,14 @@ export default function routes({
 
   get(pageRoutes.appointment.changedIcsDetails.pattern, (req, res) => appointmentController.viewIcsDetails(req, res))
 
-  get('/ics-feedback/:caseRefId/how-session-took-place', (req, res) =>
+  get(pageRoutes.appointment.howSessionTookPlace.pattern, (req, res) =>
     appointmentController.showHowSessionTookPlace(req, res),
   )
 
-  post('/ics-feedback/:caseRefId/how-session-took-place', async (req, res) =>
+  post(pageRoutes.appointment.howSessionTookPlace.pattern, async (req, res) =>
     appointmentController.recordHowSessionTookPlace(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/did-session-take-place', async (req, res) =>
   get(pageRoutes.icsFeedback.didSessionTakePlace.pattern, async (req, res) =>
     appointmentController.didSessionTakePlace(req, res),
   )
