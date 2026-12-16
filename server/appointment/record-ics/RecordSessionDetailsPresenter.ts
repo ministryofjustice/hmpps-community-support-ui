@@ -31,7 +31,7 @@ export default class RecordSessionDetailsPresenter extends PresenterBase<RecordS
     private readonly caseRefId: string,
     private readonly data: RecordSessionAttendancePresenterData,
     private readonly session: components['schemas']['SessionDetailsRequest'],
-    private readonly didSessionHappen: boolean,
+    private readonly didSessionTakePlaceAsPlanned: boolean | undefined,
     private readonly validationErrors?: ErrorMiddlewareErrors,
   ) {
     super()
@@ -171,7 +171,7 @@ export default class RecordSessionDetailsPresenter extends PresenterBase<RecordS
 
   private buildBackLink(href: RecordSessionDetailsContent): GovukFrontendBackLink {
     let backLink = href.backLinkDidSessionTakePlaceHref.replace('{{ id }}', this.caseRefId)
-    if (!this.didSessionHappen) {
+    if (this.didSessionTakePlaceAsPlanned === false) {
       backLink = href.backLinkHowSessionTookPlaceHref.replace('{{ id }}', this.caseRefId)
     }
     return {

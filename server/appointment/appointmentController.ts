@@ -744,10 +744,7 @@ class AppointmentController {
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      icsFeedbackSubmission.record = {
-        ...icsFeedbackSubmission.record,
-        didSessionHappen: false,
-      }
+      icsFeedbackSubmission.didSessionTakePlaceAsPlanned = false
       req.session.icsFeedbackSubmission = icsFeedbackSubmission
       res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
       return
@@ -755,9 +752,9 @@ class AppointmentController {
 
     req.body.sessionMethodType = sessionMethod.type
     await validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
+      icsFeedbackSubmission.didSessionTakePlaceAsPlanned = true
       icsFeedbackSubmission.record = {
         ...icsFeedbackSubmission.record,
-        didSessionHappen: true,
         howSessionTookPlace: buildPlannedSessionMethod(sessionMethod),
       }
 
@@ -1295,7 +1292,7 @@ class AppointmentController {
 
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
-    const { sessionDetails, appointmentId, record } = req.session.icsFeedbackSubmission
+    const { sessionDetails, appointmentId, didSessionTakePlaceAsPlanned } = req.session.icsFeedbackSubmission
     const appointmentData = await this.appointmentService.getIcsFeedbackSessionDetails(
       caseRefId,
       appointmentId,
@@ -1317,7 +1314,7 @@ class AppointmentController {
         appointmentTime: appointmentData.time,
       },
       sessionDetails,
-      record.didSessionHappen,
+      didSessionTakePlaceAsPlanned,
       validationErrors,
     )
     presenter.renderPage(res)

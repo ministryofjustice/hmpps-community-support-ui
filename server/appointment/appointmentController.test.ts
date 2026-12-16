@@ -1930,6 +1930,36 @@ describe('AppointmentController', () => {
       expect(icsFeedbackRes.redirect).toHaveBeenCalledWith('/ics-feedback/ics-123/how-session-took-place')
     })
 
+    it('keeps the attendance answer and records the as-planned answer separately when No is selected', async () => {
+      icsFeedbackReq.method = 'POST'
+      icsFeedbackReq.body = { didSessionTakePlaceAsPlanned: 'no' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true, didPersonAttend: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
+
+      await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
+
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.didSessionHappen).toBe(true)
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.didSessionTakePlaceAsPlanned).toBe(false)
+    })
+
+    it('records the as-planned answer without changing attendance when Yes is selected', async () => {
+      icsFeedbackReq.method = 'POST'
+      icsFeedbackReq.body = { didSessionTakePlaceAsPlanned: 'yes' }
+      icsFeedbackReq.session.icsFeedbackSubmission = {
+        record: { didSessionHappen: true },
+        caseReferenceId: 'ics-123',
+        appointmentId: 'ics-1',
+      }
+
+      await appointmentController.recordDidSessionTakePlace(icsFeedbackReq, icsFeedbackRes)
+
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.record.didSessionHappen).toBe(true)
+      expect(icsFeedbackReq.session.icsFeedbackSubmission.didSessionTakePlaceAsPlanned).toBe(true)
+    })
+
     it('does not save howSessionTookPlace when No is selected with VIDEO details', async () => {
       icsFeedbackReq.method = 'POST'
       icsFeedbackReq.body = {

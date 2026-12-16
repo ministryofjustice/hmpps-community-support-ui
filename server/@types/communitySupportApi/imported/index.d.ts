@@ -2293,19 +2293,24 @@ export interface components {
       orderNumber: number
     }
     Question: {
-      /** Format: uuid */
-      id: string
       text: string
       hint?: string | null
       errorMessage?: string | null
       /** Format: int32 */
       orderNumber: number
       /** @enum {string} */
-      answerType: 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
+      answerType: 'CHOICE' | 'FREE_TEXT'
+      /** Format: uuid */
+      questionId: string
       possibleAnswers: components['schemas']['PossibleAnswer'][]
     }
     QuestionGroupBffDto: {
-      next?: string | null
+      /** Format: uuid */
+      id: string
+      /** Format: int32 */
+      ordinal: number
+      /** Format: int32 */
+      size: number
       groupName: string
       description?: string | null
       questions: components['schemas']['Question'][]

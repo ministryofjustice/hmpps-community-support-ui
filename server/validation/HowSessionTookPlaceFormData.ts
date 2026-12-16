@@ -25,14 +25,15 @@ const inProbationOfficeSchema = z.object({
 
 const inSomewhereElseSchema = z.object({
   sessionTakePlace: z.literal('InSomewhereElse'),
-  addressLine1: z.string().nonempty({ error: 'Enter address line 1' }),
-  addressLine2: z.string(),
-  addressTown: z.string().nonempty({ error: 'Enter a town or city' }),
-  addressCounty: z.string(),
+  addressLine1: z.string().trim().nonempty({ error: 'Enter address line 1' }),
+  addressLine2: z.string().trim(),
+  addressTown: z.string().trim().nonempty({ error: 'Enter a town or city' }),
+  addressCounty: z.string().trim(),
   addressPostcode: z
     .string()
-    .nonempty({ error: 'Enter a postcode' })
-    .refine(addressPostcode => ukPostcodeRegex.test(addressPostcode.trim()), { error: 'Enter a real postcode' }),
+    .trim()
+    .nonempty({ error: 'Enter a postcode', abort: true })
+    .refine(addressPostcode => ukPostcodeRegex.test(addressPostcode), { error: 'Enter a real postcode' }),
 })
 
 export const HowSessionTookPlaceSchema = z.discriminatedUnion(
