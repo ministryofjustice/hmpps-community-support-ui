@@ -8,6 +8,7 @@ import {
   AdditionalInformationForTheDeliveryPartnerViewModel,
   Details,
 } from './AdditionalInformationForTheDeliveryPartnerViewModelModel'
+import pageRoutes from '../../routes/pageRoutes'
 
 const buildRadiosWithSelection = (
   content: AdditionalInformationForTheDeliveryPartnerContent,
@@ -50,7 +51,7 @@ export default class AdditionalInformationForTheDeliveryPartnerPresenter extends
     return {
       pageTitle: content.pageTitle,
       backLink: {
-        href: content.backlink,
+        href: pageRoutes.draftReferral.offenceSentence.url(),
       },
       heading: content.pageHeader.replace('{{ firstName }}', firstName),
       details: buildDetails(content, firstName),

@@ -8,6 +8,7 @@ import { formatIsoDateOrNull } from '../../utils/dateFormat'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import type { OffenceSentenceFormInput } from '../../validation/OffenceSentenceFormData'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 const buildDateRows = (
   content: OffenceSentencePageContent,
@@ -108,9 +109,11 @@ export default class OffenceSentencePresenter extends PresenterBase<OffenceSente
       pageSubHeader: content.pageSubHeader,
       bodyText: content.bodyText,
       backLink: {
-        href: this.canChangeSentence ? '/referral/task-list/select-sentence' : content.backLink,
+        href: this.canChangeSentence
+          ? pageRoutes.draftReferral.selectSentence.url()
+          : pageRoutes.draftReferral.serviceDays.url(),
       },
-      submitHref: content.submitHref,
+      submitHref: pageRoutes.draftReferral.offenceSentence.url(),
       sentenceId: this.sentenceId,
       canChangeSentence: this.canChangeSentence,
       button: {

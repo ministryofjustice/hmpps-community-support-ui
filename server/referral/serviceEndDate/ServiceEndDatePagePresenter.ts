@@ -1,6 +1,7 @@
 import { ServiceEndDatePageDto } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { ServiceEndDatePageViewModel, ServiceEndDateFormValues } from './ServiceEndDatePageModel'
+import pageRoutes from '../../routes/pageRoutes'
 
 const toFormValues = (
   targetServiceCompletionDate?: string,
@@ -42,7 +43,7 @@ export default class ServiceEndDatePagePresenter extends PresenterBase<ServiceEn
       reasonLabel: content.reasonLabel,
       continueButton: content.continueButton,
       backLink: {
-        href: content.backLink,
+        href: pageRoutes.draftReferral.taskList.url(),
       },
       formValues:
         this.formValues ??
