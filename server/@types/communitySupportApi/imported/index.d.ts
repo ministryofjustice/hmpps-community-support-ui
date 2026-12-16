@@ -745,7 +745,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Get a JCS question group by ordinal from the current DTT version */
+    /** Get stub JCS question group */
     get: operations['getJcsQuestions']
     put?: never
     post?: never
@@ -4503,7 +4503,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description JCS questionnaire group retrieved */
+      /** @description JCS questionnaire structure retrieved */
       200: {
         headers: {
           [name: string]: unknown
@@ -4512,7 +4512,7 @@ export interface operations {
           'application/json': components['schemas']['QuestionGroupBffDto']
         }
       }
-      /** @description Referral or question group not found */
+      /** @description Referral not found */
       404: {
         headers: {
           [name: string]: unknown

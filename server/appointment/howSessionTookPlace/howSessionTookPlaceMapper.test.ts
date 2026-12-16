@@ -1,7 +1,10 @@
+import { Request } from 'express'
+import { SessionMethod } from '@community-support-api'
 import {
   buildFormDataFromSession,
   buildHowSessionTookPlace,
-  buildPlannedSessionMethod,
+  buildHowSessionTookPlaceInitially,
+  buildIcsFeedbackSubmission,
 } from './howSessionTookPlaceMapper'
 
 describe('buildFormDataFromSession', () => {
@@ -73,7 +76,7 @@ describe('buildHowSessionTookPlace', () => {
 describe('buildPlannedSessionMethod', () => {
   it('maps a probation office to pdu', () => {
     expect(
-      buildPlannedSessionMethod({
+      buildHowSessionTookPlaceInitially({
         type: 'IN_PERSON_PROBATION_OFFICE',
         appointmentCategory: 'IN_PERSON',
         probationOfficeName: 'Derby: Derwent Centre',
@@ -82,6 +85,35 @@ describe('buildPlannedSessionMethod', () => {
   })
 
   it('returns only the type for a phone appointment', () => {
-    expect(buildPlannedSessionMethod({ type: 'PHONE', appointmentCategory: 'VIRTUAL' })).toEqual({ type: 'PHONE' })
+    expect(buildHowSessionTookPlaceInitially({ type: 'PHONE', appointmentCategory: 'VIRTUAL' })).toEqual({
+      type: 'PHONE',
+    })
+  })
+})
+
+describe('buildIcsFeedbackSubmission', () => {
+  const submission = {
+    caseReferenceId: 'case-1',
+    appointmentId: 'appt-1',
+    record: { didSessionHappen: true },
+  } as Request['session']['icsFeedbackSubmission']
+  const planned = { type: 'PHONE', appointmentCategory: 'VIRTUAL' } as SessionMethod
+
+  it('keeps the record and flags the session as not as planned', () => {
+    expect(buildIcsFeedbackSubmission(false, submission, planned)).toEqual({
+      ...submission,
+      didSessionTakePlaceAsPlanned: false,
+    })
+  })
+
+  it('sets the planned method on the record when as planned', () => {
+    const result = buildIcsFeedbackSubmission(true, submission, planned)
+    expect(result.didSessionTakePlaceAsPlanned).toBe(true)
+    expect(result.record).toEqual({ didSessionHappen: true, howSessionTookPlace: { type: 'PHONE' } })
+  })
+
+  it('does not mutate the original submission', () => {
+    buildIcsFeedbackSubmission(true, submission, planned)
+    expect(submission.didSessionTakePlaceAsPlanned).toBeUndefined()
   })
 })
