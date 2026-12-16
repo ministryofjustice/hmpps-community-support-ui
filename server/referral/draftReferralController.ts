@@ -38,21 +38,21 @@ import {
 import OffenceSentencePresenter from './OffenceSentence/OffenceSentencePresenter'
 import { OffenceSentenceFormData, OffenceSentenceSchema } from '../validation/OffenceSentenceFormData'
 import SentenceSelectionPresenter from './OffenceSentence/SentenceSelectionPresenter'
+import pageRoutes from '../routes/pageRoutes'
 
-const findAPersonURL = '/referral/new/find-a-person' as const
-const taskListURL = '/referral/task-list' as const
-const additionalSupportNeedsURL = '/referral/task-list/additional-support-needs' as const
-const needsInterpreterURL = '/referral/task-list/needs-an-interpreter' as const
-const serviceEndDateURL = '/referral/task-list/service-end-date' as const
-const serviceDaysURL = '/referral/task-list/service-days' as const
-const offenceSentenceURL = '/referral/task-list/offence-sentence' as const
-const selectSentenceURL = '/referral/task-list/select-sentence' as const
+const findAPersonURL = pageRoutes.draftReferral.findPerson.url()
+const taskListURL = pageRoutes.draftReferral.taskList.url()
+const additionalSupportNeedsURL = pageRoutes.draftReferral.additionalSupportNeeds.url()
+const needsInterpreterURL = pageRoutes.draftReferral.needsInterpreter.url()
+const serviceEndDateURL = pageRoutes.draftReferral.serviceEndDate.url()
+const serviceDaysURL = pageRoutes.draftReferral.serviceDays.url()
+const offenceSentenceURL = pageRoutes.draftReferral.offenceSentence.url()
+const selectSentenceURL = pageRoutes.draftReferral.selectSentence.url()
 const sentenceSaveError = (error: unknown): string =>
   typeof error === 'object' && error !== null && 'responseStatus' in error && error.responseStatus === 400
     ? globalContent.referral.taskList.sentenceSelection.selectionError
     : globalContent.referral.taskList.sentenceSelection.saveError
-const additionalInformationForDeliveryPartnerURL =
-  '/referral/task-list/additional-information-for-the-delivery-partner' as const
+const additionalInformationForDeliveryPartnerURL = pageRoutes.draftReferral.additionalInformation.url()
 
 const additionalSupportNeedsBodyLookup: Record<string, keyof AdditionalSupportNeedsRequest> = {
   Anything: 'anythingElse',
