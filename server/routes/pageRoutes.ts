@@ -97,7 +97,6 @@ const pageRoutes = Object.freeze({
     appointmentDetails: route('/referral/:caseRefId/create-an-appointment/appointment-details'),
     viewOrChangeIcs: route('/referral-details/:caseRefId/ics-view-or-change'),
     changedIcsDetails: route('/referral-details/:caseRefId/changed-ics-details/:icsId'),
-    howSessionTookPlace: route('/referral-details/:caseRefId/changed-ics-details/:icsId'),
     viewSessionDetails: route('/referral/:referralId/ics/:icsId/view-session-details'),
     submitIcs: route('/referral/:caseRefId/appointment/submit-ics'),
     selectType: route('/referral/:caseReference/appointment/select-type'),
@@ -110,6 +109,7 @@ const pageRoutes = Object.freeze({
   }),
   icsFeedback: Object.freeze({
     didSessionTakePlace: route('/ics-feedback/:caseRefId/did-session-take-place'),
+    howSessionTookPlace: route('/ics-feedback/:caseRefId/how-session-took-place'),
     attendance: route('/ics-feedback/:caseId/:appointmentId/attendance'),
     didAttend: route('/ics-feedback/:caseRefId/did-attend'),
     sessionFeedback: route('/ics-feedback/:caseRefId/session-feedback'),
