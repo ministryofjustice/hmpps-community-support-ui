@@ -7,6 +7,7 @@ import {
   IcsFeedbackSummaryListContent,
 } from './icsFeedbackCheckYourAnswersViewModel'
 import getSessionTypeLabel from '../ics-feedback/sessionTypeLabel'
+import { escapeHtml } from '../../utils/utils'
 
 const HTML_VALUE_LABELS = ['Location', 'Did you identify anything else they need support with?']
 
@@ -141,7 +142,7 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
         content.summaryLists.filter(item => item.summaryTitle === 'Additional support needs')[0],
         [
           `<p>${newlyIdentifiedAdditionalSupportNeeds ? 'Yes' : 'No'}</p>`.concat(
-            newlyIdentifiedAdditionalSupportNeeds ? `<p>${newlyIdentifiedAdditionalSupportNeeds}</p>` : '',
+            newlyIdentifiedAdditionalSupportNeeds ? `<p>${escapeHtml(newlyIdentifiedAdditionalSupportNeeds)}</p>` : '',
           ),
         ],
         record.didSessionHappen,
@@ -212,9 +213,9 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
             reasonText = content.didNotHappenReasonLabels.serviceProviderIssue
             break
           default:
-            reasonText = sessionNotHappenReason?.reason || ''
+            reasonText = escapeHtml(sessionNotHappenReason?.reason) || ''
         }
-        return details ? `${reasonText}<br /><br /> ${details}` : reasonText
+        return details ? `${reasonText}<br /><br /> ${escapeHtml(details)}` : reasonText
       }
       return null
     }
@@ -256,11 +257,13 @@ export default class IcsFeedbackCheckYourAnswersPresenter extends PresenterBase<
 
   private formatAddress(addressDetails: IcsFeedbackSubmission['record']['howSessionTookPlace']): string {
     if (addressDetails.pdu) {
-      return addressDetails.pdu
+      return escapeHtml(addressDetails.pdu)
     }
     const { addressLine1, addressLine2, townOrCity, county, postcode } = addressDetails
     const addressLines = { addressLine1, addressLine2, townOrCity, county, postcode }
-    return Object.values(addressLines).join('<br />')
+    return Object.values(addressLines)
+      .map(line => escapeHtml(line))
+      .join('<br />')
   }
 
   private replacePlaceholders(text: string, capitaliseSessionLabel = false): string {

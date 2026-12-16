@@ -100,6 +100,10 @@ export default class AppointmentService {
     return this.communitySupportApiClient.getIcsFeedbackDidSessionTakePlace(caseRefId, icsId, username)
   }
 
+  getIcsFeedbackHowSessionTookPlace(caseRefId: string, icsId: string, username: string) {
+    return this.communitySupportApiClient.getIcsFeedbackHowSessionTookPlace(caseRefId, icsId, username)
+  }
+
   getIcsFeedbackSessionDetails(caseRefId: string, icsId: string, username: string) {
     return this.communitySupportApiClient.getIcsFeedbackSessionDetails(caseRefId, icsId, username)
   }

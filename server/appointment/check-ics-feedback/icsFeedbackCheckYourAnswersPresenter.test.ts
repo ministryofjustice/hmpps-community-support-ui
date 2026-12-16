@@ -67,6 +67,23 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         expect(row.actions.items[0].href).toContain('/ics-feedback/AB1234CD/identified-additional-needs')
       })
 
+      it('escapes HTML in the support needs text', () => {
+        const presenter = new IcsFeedbackCheckYourAnswersPresenter(
+          { ...baseIcsFeedbackSubmission, newlyIdentifiedAdditionalSupportNeeds: '<img src=x onerror=alert(1)>' },
+          caseRefId,
+          firstName,
+        )
+
+        const row = presenter
+          .buildViewModel()
+          .feedbackSummaries.find(
+            (summary: GovukFrontendSummaryList) => summary.card?.title?.text === 'Additional support needs',
+          ).rows[0]
+
+        expect(row.value.html).toContain('<p>&lt;img src=x onerror=alert(1)&gt;</p>')
+        expect(row.value.html).not.toContain('<img')
+      })
+
       it('should include the change action with correct href for Additional support needs', () => {
         const presenter = new IcsFeedbackCheckYourAnswersPresenter(baseIcsFeedbackSubmission, caseRefId, firstName)
 
@@ -174,7 +191,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
     })
 
     describe('AC5: Handle special characters and HTML escaping', () => {
-      it('should preserve HTML structure for support needs content', () => {
+      it('should escape special characters in support needs content', () => {
         const submission: IcsFeedbackSubmission = {
           ...baseIcsFeedbackSubmission,
           newlyIdentifiedAdditionalSupportNeeds: 'Literacy & numeracy support',
@@ -188,7 +205,7 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
         )
 
         const row = additionalSupportSummary.rows[0]
-        expect(row.value.html).toContain('Literacy & numeracy support')
+        expect(row.value.html).toContain('<p>Literacy &amp; numeracy support</p>')
       })
     })
 
@@ -411,6 +428,22 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
       expect(row.actions.items[0].href).toBe('/ics-feedback/AB1234CD/why-did-the-session-not-happen')
     })
 
+    it('escapes HTML in the details and an unrecognised reason', () => {
+      const { attendanceRows } = buildSummaryRows({
+        didSessionHappen: false,
+        didPersonAttend: true,
+        sessionNotHappenReason: {
+          reason: '<i>Other</i>' as never,
+          details: '<a href="https://evil.example">click</a>',
+        },
+      })
+
+      const row = attendanceRows.find(r => r.key.text === 'Why did the session not happen?')
+      expect(row.value.html).toBe(
+        '&lt;i&gt;Other&lt;/i&gt;<br /><br /> &lt;a href=&quot;https://evil.example&quot;&gt;click&lt;/a&gt;',
+      )
+    })
+
     it('does not show the row when the session happened', () => {
       const { attendanceRows } = buildSummaryRows({ didSessionHappen: true, didPersonAttend: true })
 
@@ -529,6 +562,57 @@ describe('IcsFeedbackCheckYourAnswersPresenter', () => {
       const row = attendanceRowsFor('IN_PERSON_PROBATION_OFFICE', 'Croydon PDU').find(r => r.key.text === 'Location')
 
       expect(row.value.html).toBe('Croydon PDU')
+    })
+
+    describe('escaping user-supplied location values', () => {
+      const payload = '<a href="https://evil.example">click</a>'
+      const escapedPayload = '&lt;a href=&quot;https://evil.example&quot;&gt;click&lt;/a&gt;'
+
+      const locationRowFor = (howSessionTookPlace: object) =>
+        new IcsFeedbackCheckYourAnswersPresenter(
+          {
+            ...baseIcsFeedbackSubmission,
+            record: {
+              didSessionHappen: true,
+              didPersonAttend: true,
+              howSessionTookPlace: howSessionTookPlace as IcsFeedbackSubmission['record']['howSessionTookPlace'],
+            },
+          },
+          caseRefId,
+          firstName,
+        )
+          .buildViewModel()
+          .feedbackSummaries.find(item => item.card?.title?.text === 'Session attendance')
+          .rows.find(r => r.key.text === 'Location')
+
+      it('escapes HTML in every address component and keeps the line breaks', () => {
+        const row = locationRowFor({
+          type: 'IN_PERSON_OTHER_LOCATION',
+          addressLine1: payload,
+          addressLine2: '<b>Flat 2</b>',
+          townOrCity: '<script>alert(1)</script>',
+          county: "O'Brien & Sons",
+          postcode: 'DE1 2EQ',
+        })
+
+        expect(row.value.html).toBe(
+          [
+            escapedPayload,
+            '&lt;b&gt;Flat 2&lt;/b&gt;',
+            '&lt;script&gt;alert(1)&lt;/script&gt;',
+            'O&apos;Brien &amp; Sons',
+            'DE1 2EQ',
+          ].join('<br />'),
+        )
+        expect(row.value.html).not.toContain('<a ')
+        expect(row.value.html).not.toContain('<script')
+      })
+
+      it('escapes HTML in the probation office name', () => {
+        const row = locationRowFor({ type: 'IN_PERSON_PROBATION_OFFICE', pdu: payload })
+
+        expect(row.value.html).toBe(escapedPayload)
+      })
     })
   })
 
