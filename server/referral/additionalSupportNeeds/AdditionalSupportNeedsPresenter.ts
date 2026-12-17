@@ -10,6 +10,7 @@ import { GovukFrontendCheckboxesWithConditional, WithConditional } from '../../@
 import { buildTextarea, not } from '../../utils/utils'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 type FieldData = Omit<AdditionalSupportNeedsDto, 'refereeName' | 'needsAdditionalSupport'>
 type TriState = boolean | null
@@ -112,7 +113,7 @@ export default class AdditionalSuportNeedsPresenter extends PresenterBase<Additi
         this.validationErrors.messages,
       ),
       button: { text: content.button },
-      backLink: { href: content.backlink },
+      backLink: { href: pageRoutes.draftReferral.taskList.url() },
     }
   }
 
