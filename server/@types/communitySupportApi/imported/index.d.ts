@@ -1285,6 +1285,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/ics-feedback/{caseReference}/ics/{icsId}/how-session-took-place': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Reference data for describing how an ICS took place */
+    get: operations['getIcsFeedbackHowSessionTookPlace']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/ics-feedback/{caseReference}/ics/{icsId}/attendance': {
     parameters: {
       query?: never
@@ -2318,7 +2335,7 @@ export interface components {
       /** Format: int32 */
       orderNumber: number
       /** @enum {string} */
-      answerType: 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
+      answerType: 'CHOICE' | 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
       possibleAnswers: components['schemas']['PossibleAnswer'][]
     }
     QuestionGroupBffDto: {
@@ -2658,6 +2675,11 @@ export interface components {
     }
     IcsFeedbackIdentifiedAdditionalNeedsBffDto: {
       referralFirstName: string
+    }
+    HowIcsTookPlaceBffDto: {
+      /** @enum {string} */
+      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
+      probationOffices: components['schemas']['ProbationOffice'][]
     }
     IcsFeedbackAttendanceBffDto: {
       referralFirstName: string
@@ -5486,6 +5508,38 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsFeedbackHowSessionTookPlace: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        icsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Get ICS feedback how session took place details */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HowIcsTookPlaceBffDto']
+        }
+      }
+      /** @description ICS feedback how session took place details not found */
       404: {
         headers: {
           [name: string]: unknown
