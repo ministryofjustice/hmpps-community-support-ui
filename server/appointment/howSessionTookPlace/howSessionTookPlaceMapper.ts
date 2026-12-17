@@ -1,3 +1,4 @@
+import { Request } from 'express'
 import { SessionMethod, SessionMethodRequest } from '@community-support-api'
 import HowSessionTookPlaceSchemaData from '../../validation/HowSessionTookPlaceFormData'
 import { HowSessionTookPlaceFormData } from './howSessionTookPlaceViewModel'
@@ -39,6 +40,24 @@ export const buildPlannedSessionMethod = (planned: SessionMethod): SessionMethod
       }
     default:
       return { type: planned.type } as SessionMethodRequest
+  }
+}
+
+type IcsFeedbackSession = Request['session']['icsFeedbackSubmission']
+
+export const buildIcsFeedbackSubmission = (
+  didSessionTakePlaceAsPlanned: boolean,
+  submission: IcsFeedbackSession,
+  plannedMethod: SessionMethod,
+): IcsFeedbackSession => {
+  if (!didSessionTakePlaceAsPlanned) {
+    return { ...submission, didSessionTakePlaceAsPlanned }
+  }
+
+  return {
+    ...submission,
+    didSessionTakePlaceAsPlanned,
+    record: { ...submission.record, howSessionTookPlace: buildPlannedSessionMethod(plannedMethod) },
   }
 }
 
