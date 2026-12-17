@@ -18,6 +18,7 @@
 
 <form method="post" action="{{ content.continueButtonLink }}">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <input type="hidden" name="next" value="{{ content.next }}">
     {% for question in content.questions %}
     {% if question.questionType === "dropdown" %}
     {{ govukSelect(question) }}

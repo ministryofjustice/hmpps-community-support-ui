@@ -20,6 +20,7 @@ export interface SurveyQuestionsViewModel {
   pageTitle: string
   title: string
   description?: string
+  next: number | null
   navBar: MojSubNavigation
   questions: QuestionViewModel[]
   button: GovukFrontendButton
@@ -40,11 +41,12 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
 
   buildViewModel(): SurveyQuestionsViewModel {
     const content = this.globalContent().referral.id.report.add['justice-capital-survey']
-    const { groupName, description, questions } = this.questions
+    const { groupName, description, questions, next } = this.questions
     return {
       pageTitle: content.pageTitle,
       title: groupName,
       description,
+      next: next || null,
       navBar: this.getMojSubNavigationArgs(),
       questions: buildQuestions(questions),
       button: {
