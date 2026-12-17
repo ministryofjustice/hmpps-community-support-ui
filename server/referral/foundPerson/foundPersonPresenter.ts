@@ -7,6 +7,7 @@ import ViewUtils from '../../utils/viewUtils'
 import { resolveIdentifierRow } from '../personIdentifierUtils'
 import { components } from '../../@types/communitySupportApi/imported'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 const resolveName = (person: Person): string => formatFullName(person.firstName, person.lastName, person.middleNames)
 
@@ -93,7 +94,12 @@ export default class FoundPersonPresenter extends PresenterBase<FoundPersonViewM
     const disabilitiesLastUpdated = getLatestUpdatedAt(foundPerson.personDetailsAndCircumstances?.disabilities)
 
     const viewModel = {} as FoundPersonViewModel
-    viewModel.staticContent = this.globalContent().referral.new.findAPerson
+    viewModel.staticContent = {
+      ...this.globalContent().referral.new.findAPerson,
+      continueButtonLink: pageRoutes.draftReferral.confirmPerson.url(),
+      backLink: pageRoutes.draftReferral.findPerson.url(),
+      enterDifferentIdentifierLinkHref: pageRoutes.draftReferral.findPerson.url(),
+    }
     viewModel.pageTitle = viewModel.staticContent.pageTitle
     viewModel.backLink = { href: viewModel.staticContent.backLink }
 

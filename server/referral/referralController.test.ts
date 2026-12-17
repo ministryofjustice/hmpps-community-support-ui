@@ -417,6 +417,99 @@ describe('ReferralController', () => {
     })
   })
 
+  describe('assignment redirects and appointment links', () => {
+    beforeEach(() => {
+      req = {
+        params: { identifier: 'case/one ?#%' },
+        body: { caseworkers: [{ email_address: 'worker@example.com' }] },
+        flash: jest.fn(),
+        session: {},
+      } as unknown as Request
+      referralService.submitReferralUserAssignments = jest.fn()
+    })
+
+    it.each([
+      [true, '/referral-details/case%2Fone%20%3F%23%25'],
+      [false, '/referral/case%2Fone%20%3F%23%25/assign'],
+    ])('encodes the identifier when assignment success is %s', async (success, expectedUrl) => {
+      referralService.submitReferralUserAssignments.mockResolvedValue({ success } as never)
+
+      await referralController.submitReferralUserAssignments(req, res)
+
+      expect(res.redirect).toHaveBeenCalledWith(expectedUrl)
+      expect(req.session.assignmentResults).toEqual({ success })
+      expect(referralService.submitReferralUserAssignments).toHaveBeenCalledWith(
+        'case/one ?#%',
+        { emails: ['worker@example.com'] },
+        'user1',
+      )
+    })
+
+    it.each([
+      [true, '/referral-details/CASE-1'],
+      [false, '/referral/CASE-1/assign'],
+    ])('redirects with a normal case identifier when success is %s', async (success, expectedUrl) => {
+      req.params.identifier = 'CASE-1'
+      referralService.submitReferralUserAssignments.mockResolvedValue({ success } as never)
+
+      await referralController.submitReferralUserAssignments(req, res)
+
+      expect(res.redirect).toHaveBeenCalledWith(expectedUrl)
+    })
+
+    it('preserves the relative redirect on an assignment error', async () => {
+      referralService.submitReferralUserAssignments.mockRejectedValue({ responseStatus: 404 })
+
+      await referralController.submitReferralUserAssignments(req, res)
+
+      expect(res.redirect).toHaveBeenCalledWith('referral/case%2Fone%20%3F%23%25/assign')
+    })
+
+    it('encodes the case reference in the appointments back link', () => {
+      req.params = { caseReference: 'case/one ?#%' }
+
+      referralController.showSelectAppointmentType(req, res)
+
+      expect(res.render).toHaveBeenCalledWith(
+        'referral/selectAppointmentType',
+        expect.objectContaining({
+          content: expect.objectContaining({
+            backLink: expect.objectContaining({ href: '/referral/case%2Fone%20%3F%23%25/appointments' }),
+          }),
+        }),
+      )
+    })
+
+    it('encodes the identifier in the assignment back link', async () => {
+      await referralController.showAssignCaseWorkersPage(req, res)
+
+      expect(res.render).toHaveBeenCalledWith(
+        'referral/assign',
+        expect.objectContaining({
+          content: expect.objectContaining({ backLink: { href: '/referral-details/case%2Fone%20%3F%23%25' } }),
+        }),
+      )
+      expect(referralService.getReferralUserAssignments).toHaveBeenCalledWith('case/one ?#%', 'user1')
+    })
+
+    it('encodes the identifier in the assignment validation error back link', async () => {
+      referralService.submitReferralUserAssignments.mockRejectedValue({
+        responseStatus: 400,
+        data: { failureList: [], message: 'Invalid assignment' },
+      })
+
+      await referralController.submitReferralUserAssignments(req, res)
+
+      expect(res.render).toHaveBeenCalledWith(
+        'referral/assign',
+        expect.objectContaining({
+          content: expect.objectContaining({ backLink: { href: '/referral-details/case%2Fone%20%3F%23%25' } }),
+          errors: expect.objectContaining({ messages: { generalError: { text: 'Invalid assignment' } } }),
+        }),
+      )
+    })
+  })
+
   describe('showConfirmPersonalDetails', () => {
     it('should redirect to find a person page when there is no draft referral in session', async () => {
       req = { session: {} } as unknown as Request
@@ -1664,6 +1757,31 @@ describe('ReferralController', () => {
         }),
       )
       expect(res.redirect).toHaveBeenCalledWith('/referral/new/confirm-contact-details?fromPP=false')
+    })
+
+    it('preserves the fromPP query parameter when confirming contact details', async () => {
+      req = {
+        method: 'POST',
+        query: { fromPP: 'true' },
+        url: '/referral/new/add-contact-details?fromPP=true',
+        body: {
+          name: 'John Doe',
+          emailAddress: 'john.doe@example.com',
+          pdu: JSON.stringify({ id: 'pdu-1', name: 'London PDU' }),
+          probationOffice: JSON.stringify({ id: 1, name: 'London Probation Office' }),
+        },
+        flash: jest.fn(),
+        session: {
+          draftReferralId: 'referral-uuid-1',
+          referralCreationDetails: { personDetails: mockPersonDetails },
+        },
+      } as unknown as Request
+      referralService.getProbationOffices.mockResolvedValue(mockProbationOffices)
+      referralService.getPDUs.mockResolvedValue(mockPdus)
+
+      await referralController.showAddContactDetails(req, res)
+
+      expect(res.redirect).toHaveBeenCalledWith('/referral/new/confirm-contact-details?fromPP=true')
     })
 
     it('should propagate the error when probation offices cannot be retrieved', async () => {

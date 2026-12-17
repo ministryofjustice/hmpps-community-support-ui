@@ -9,6 +9,7 @@ import { PDU, Person, type ProbationOffice } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { AddContactDetailsContent, AddContactDetailsViewModel } from './addContactDetailsViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class AddContactDetailsPresenter extends PresenterBase<AddContactDetailsViewModel> {
   buildViewModel() {
@@ -59,7 +60,9 @@ export default class AddContactDetailsPresenter extends PresenterBase<AddContact
   generateBackLink(content: AddContactDetailsContent): GovukFrontendBackLink {
     return {
       text: content.backLinkText,
-      href: this.isFromPP ? content.ppBackLinkHref : content.backLinkHref,
+      href: this.isFromPP
+        ? pageRoutes.draftReferral.checkProbationPractitionerDetails.url()
+        : pageRoutes.draftReferral.taskList.url(),
     }
   }
 

@@ -9,6 +9,7 @@ import PresenterBase from '../../presenter/presenterBase'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { SelectAreaContent, SelectAreaViewModel } from './SelectAreaViewModel'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class SelectAreaPresenter extends PresenterBase<SelectAreaViewModel> {
   buildViewModel() {
@@ -44,7 +45,7 @@ export default class SelectAreaPresenter extends PresenterBase<SelectAreaViewMod
   generateBackLink(content: SelectAreaContent): GovukFrontendBackLink {
     return {
       text: content.backLinkText,
-      href: content.backLinkHref,
+      href: pageRoutes.draftReferral.taskList.url(),
     }
   }
 

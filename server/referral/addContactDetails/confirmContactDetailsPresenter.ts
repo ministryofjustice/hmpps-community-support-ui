@@ -2,6 +2,7 @@ import { GovukFrontendBackLink, GovukFrontendButton, GovukFrontendSummaryList } 
 import { Person, UpdateProbationPractitionerDetailsRequest } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { ConfirmContactDetailsContent, ConfirmContactDetailsViewModel } from './confirmContactDetailsViewModel'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class ConfirmContactDetailsPresenter extends PresenterBase<ConfirmContactDetailsViewModel> {
   buildViewModel() {
@@ -40,8 +41,12 @@ export default class ConfirmContactDetailsPresenter extends PresenterBase<Confir
   generateBackLink(content: ConfirmContactDetailsContent): GovukFrontendBackLink {
     return {
       text: content.backLinkText,
-      href: this.isFromPP ? `${content.backLinkHref}?fromPP=true` : content.backLinkHref,
+      href: this.addContactDetailsUrl(),
     }
+  }
+
+  private addContactDetailsUrl(): string {
+    return pageRoutes.draftReferral.addContactDetails.url(this.isFromPP ? { fromPP: true } : undefined)
   }
 
   generateButton(content: ConfirmContactDetailsContent): GovukFrontendButton {
@@ -57,7 +62,7 @@ export default class ConfirmContactDetailsPresenter extends PresenterBase<Confir
         actions: {
           items: [
             {
-              href: this.isFromPP ? `${content.backLinkHref}?fromPP=true` : content.backLinkHref,
+              href: this.addContactDetailsUrl(),
               text: content.changeLabel,
             },
           ],
