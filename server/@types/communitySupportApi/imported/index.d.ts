@@ -755,6 +755,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/report/jcs/check-answers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the current DTT check-your-answers structure for a referral */
+    get: operations['getCheckAnswers']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/report/add/jcs': {
     parameters: {
       query?: never
@@ -2314,6 +2331,20 @@ export interface components {
       groupName: string
       description?: string | null
       questions: components['schemas']['Question'][]
+    }
+    DttCheckAnswersBffDto: {
+      /** Format: uuid */
+      versionId: string
+      summaryLists: components['schemas']['DttSummaryList'][]
+    }
+    DttSummaryList: {
+      title: string
+      rows: components['schemas']['DttSummaryListRow'][]
+    }
+    DttSummaryListRow: {
+      key: components['schemas']['GovukFrontendSummaryListContent']
+      /** Format: uuid */
+      questionId: string
     }
     JcsStartBffDto: {
       firstName: string
@@ -4513,6 +4544,37 @@ export interface operations {
         }
       }
       /** @description Referral or question group not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getCheckAnswers: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description DTT check-your-answers structure retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DttCheckAnswersBffDto']
+        }
+      }
+      /** @description Referral not found */
       404: {
         headers: {
           [name: string]: unknown
