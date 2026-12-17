@@ -40,7 +40,7 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
   }
 
   buildViewModel(): SurveyQuestionsViewModel {
-    const content = this.globalContent().referral.id.report.add['justice-capital-survey']
+    const content = this.globalContent().referral.id.report.id.id
     const { groupName, description, questions, next } = this.questions
     return {
       pageTitle: content.pageTitle,

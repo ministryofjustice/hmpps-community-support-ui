@@ -949,6 +949,12 @@
               "start": "/referral/{{ caseReference }}/report/{{ survey }}/{{ group }}"
             }
           }
+        },
+        "id": {
+          "id": {
+            "pageTitle": "Reports - Community Support",
+            "buttonText": "Continue"
+          }
         }
       }
     },
