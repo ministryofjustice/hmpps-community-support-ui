@@ -7,6 +7,7 @@ import config from '../config'
 import { HmppsUser } from '../interfaces/hmppsUser'
 import generateOauthClientToken from '../utils/clientCredentials'
 import logger from '../../logger'
+import pageRoutes from '../routes/pageRoutes'
 
 passport.serializeUser((user, done) => {
   // Not used but required for Passport
@@ -25,7 +26,7 @@ passport.use(
       tokenURL: `${config.apis.hmppsAuth.url}/oauth/token`,
       clientID: config.apis.hmppsAuth.authClientId,
       clientSecret: config.apis.hmppsAuth.authClientSecret,
-      callbackURL: `${config.ingressUrl}/sign-in/callback`,
+      callbackURL: `${config.ingressUrl}${pageRoutes.auth.callback.url()}`,
       state: true,
       customHeaders: { Authorization: generateOauthClientToken() },
     },
@@ -43,24 +44,24 @@ export default function setupAuthentication() {
   router.use(passport.session())
   router.use(flash())
 
-  router.get('/autherror', (req, res) => {
+  router.get(pageRoutes.auth.error.pattern, (req, res) => {
     res.status(401)
     return res.render('autherror')
   })
 
-  router.get('/sign-in', passport.authenticate('oauth2'))
+  router.get(pageRoutes.auth.signIn.pattern, passport.authenticate('oauth2'))
 
-  router.get('/sign-in/callback', (req, res, next) =>
+  router.get(pageRoutes.auth.callback.pattern, (req, res, next) =>
     passport.authenticate('oauth2', {
-      successReturnToOrRedirect: req.session.returnTo || '/',
-      failureRedirect: '/autherror',
+      successReturnToOrRedirect: req.session.returnTo || pageRoutes.landing.index.url(),
+      failureRedirect: pageRoutes.auth.error.url(),
     })(req, res, next),
   )
 
   const authUrl = config.apis.hmppsAuth.externalUrl
   const authParameters = `client_id=${config.apis.hmppsAuth.authClientId}&redirect_uri=${config.ingressUrl}`
 
-  router.use('/sign-out', (req, res, next) => {
+  router.use(pageRoutes.auth.signOut.pattern, (req, res, next) => {
     const authSignOutUrl = `${authUrl}/sign-out?${authParameters}`
     if (req.user) {
       req.logout(err => {
@@ -70,7 +71,7 @@ export default function setupAuthentication() {
     } else res.redirect(authSignOutUrl)
   })
 
-  router.use('/account-details', (req, res) => {
+  router.use(pageRoutes.auth.accountDetails.pattern, (req, res) => {
     res.redirect(`${authUrl}/account-details?${authParameters}`)
   })
 
@@ -84,12 +85,12 @@ export default function setupAuthentication() {
         if (err) return next(err)
 
         req.session.returnTo = req.originalUrl
-        return res.redirect('/sign-in')
+        return res.redirect(pageRoutes.auth.signIn.url())
       })
     }
 
     req.session.returnTo = req.originalUrl
-    return res.redirect('/sign-in')
+    return res.redirect(pageRoutes.auth.signIn.url())
   })
 
   router.use((req, res, next) => {

@@ -14,6 +14,7 @@ import ReferralController from '../referral/referralController'
 import NotesController from '../referral/notes/notesController'
 import WithdrawalController from '../referral/withdrawal/withdrawalController'
 import ReportController from '../reports/reportController'
+import pageRoutes from './pageRoutes'
 
 export default function routes({
   auditService,
@@ -46,449 +47,465 @@ export default function routes({
   const withdrawalController = new WithdrawalController(referralService, withdrawalService)
   const reportController = new ReportController(reportService)
 
-  router.get('/', async (req, res, next) => {
+  router.get(pageRoutes.landing.index.pattern, async (req, res, next) => {
     await auditService.logPageView(Page.INDEX_PAGE, { who: res.locals.user.username, correlationId: req.id })
     next()
   })
 
-  get('/', (req, res) => landingController.showLandingPage(req, res))
+  get(pageRoutes.landing.index.pattern, (req, res) => landingController.showLandingPage(req, res))
 
   // NOTE: Generic `:id` route is declared after more-specific `/referral/*` routes
 
-  get('/referral-details/:id', (req, res) => referralController.showReferralDetailsPage(req, res))
+  get(pageRoutes.referral.details.pattern, (req, res) => referralController.showReferralDetailsPage(req, res))
 
-  get('/referral/new/find-a-person', (req, res, next) => referralController.handleGetFindPersonRequest(req, res, next))
+  get(pageRoutes.draftReferral.findPerson.pattern, (req, res, next) =>
+    referralController.handleGetFindPersonRequest(req, res, next),
+  )
 
-  post('/referral/new/find-a-person', (req, res) => referralController.handlePostFindPersonRequest(req, res))
+  post(pageRoutes.draftReferral.findPerson.pattern, (req, res) =>
+    referralController.handlePostFindPersonRequest(req, res),
+  )
 
-  post('/referral/new/confirm-person', (req, res) => referralController.communityServiceProviderPage(req, res))
+  post(pageRoutes.draftReferral.confirmPerson.pattern, (req, res) =>
+    referralController.communityServiceProviderPage(req, res),
+  )
 
-  get('/referral/:id/confirmation', (req, res) => referralController.viewConfirmation(req, res))
+  get(pageRoutes.referral.confirmation.pattern, (req, res) => referralController.viewConfirmation(req, res))
 
-  get('/referral/check-referral-information', (req, res) => draftReferralController.checkReferralInformation(req, res))
+  get(pageRoutes.draftReferral.checkReferralInformation.pattern, (req, res) =>
+    draftReferralController.checkReferralInformation(req, res),
+  )
 
-  post('/referral/:referralId/submit-referral-information', (req, res) =>
+  post(pageRoutes.draftReferral.submitReferralInformation.pattern, (req, res) =>
     draftReferralController.submitReferralInformation(req, res),
   )
 
-  get('/unassigned-cases', (req, res) => caseListController.showCaseList(req, res))
+  get(pageRoutes.cases.unassigned.pattern, (req, res) => caseListController.showCaseList(req, res))
 
-  get('/cases-in-progress', (req, res) => caseListController.showCaseList(req, res))
+  get(pageRoutes.cases.inProgress.pattern, (req, res) => caseListController.showCaseList(req, res))
 
-  get('/referral/:identifier/assign', (req, res) => referralController.showAssignCaseWorkersPage(req, res))
+  get(pageRoutes.referral.assign.pattern, (req, res) => referralController.showAssignCaseWorkersPage(req, res))
 
-  post('/referral/:identifier/assign', (req, res) => referralController.submitReferralUserAssignments(req, res))
+  post(pageRoutes.referral.assign.pattern, (req, res) => referralController.submitReferralUserAssignments(req, res))
 
-  get('/referral/referral-assignments/:identifier', (req, res) =>
-    referralController.showAssignCaseWorkersPage(req, res),
-  )
+  get(pageRoutes.referral.assignments.pattern, (req, res) => referralController.showAssignCaseWorkersPage(req, res))
 
-  get('/referral/:caseRefId/appointment/confirm-ics', (req, res) => appointmentController.checkIcs(req, res))
+  get(pageRoutes.appointment.confirmIcs.pattern, (req, res) => appointmentController.checkIcs(req, res))
 
-  get('/referral/:caseRefId/appointment/schedule-ics', (req, res) => appointmentController.showScheduleIcs(req, res))
+  get(pageRoutes.appointment.scheduleIcs.pattern, (req, res) => appointmentController.showScheduleIcs(req, res))
 
-  post('/referral/:caseRefId/appointment/schedule-ics', (req, res) => appointmentController.scheduleIcs(req, res))
+  post(pageRoutes.appointment.scheduleIcs.pattern, (req, res) => appointmentController.scheduleIcs(req, res))
 
-  get('/referral/:caseRefId/create-an-appointment/appointment-details', (req, res) =>
+  get(pageRoutes.appointment.appointmentDetails.pattern, (req, res) =>
     appointmentController.showCreateAppointmentDetails(req, res),
   )
 
-  post('/referral/:caseRefId/create-an-appointment/appointment-details', (req, res) =>
+  post(pageRoutes.appointment.appointmentDetails.pattern, (req, res) =>
     appointmentController.createAppointmentDetails(req, res),
   )
 
-  get('/referral-details/:caseRefId/ics-view-or-change', (req, res) => appointmentController.viewOrChangeIcs(req, res))
+  get(pageRoutes.appointment.viewOrChangeIcs.pattern, (req, res) => appointmentController.viewOrChangeIcs(req, res))
 
-  get('/referral-details/:caseRefId/changed-ics-details/:icsId', (req, res) =>
-    appointmentController.viewIcsDetails(req, res),
+  get(pageRoutes.appointment.changedIcsDetails.pattern, (req, res) => appointmentController.viewIcsDetails(req, res))
+
+  get(pageRoutes.icsFeedback.howSessionTookPlace.pattern, (req, res) =>
+    appointmentController.showHowSessionTookPlace(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/did-session-take-place', async (req, res) =>
+  post(pageRoutes.icsFeedback.howSessionTookPlace.pattern, async (req, res) =>
+    appointmentController.recordHowSessionTookPlace(req, res),
+  )
+
+  get(pageRoutes.icsFeedback.didSessionTakePlace.pattern, async (req, res) =>
     appointmentController.didSessionTakePlace(req, res),
   )
 
-  post('/ics-feedback/:caseRefId/did-session-take-place', async (req, res) =>
+  post(pageRoutes.icsFeedback.didSessionTakePlace.pattern, async (req, res) =>
     appointmentController.recordDidSessionTakePlace(req, res),
   )
 
-  get('/referral/:referralId/ics/:icsId/view-session-details', async (req, res) =>
+  get(pageRoutes.appointment.viewSessionDetails.pattern, async (req, res) =>
     appointmentController.viewChangeSessionDetails(req, res),
   )
 
-  post('/referral/:caseRefId/appointment/submit-ics', async (req, res) => appointmentController.submitIcs(req, res))
+  post(pageRoutes.appointment.submitIcs.pattern, async (req, res) => appointmentController.submitIcs(req, res))
 
-  get('/progress/:caseReference', (req, res) => referralController.showReferralProgressDetails(req, res))
+  get(pageRoutes.referral.progress.pattern, (req, res) => referralController.showReferralProgressDetails(req, res))
 
-  get('/referral/:caseReference/appointments', (req, res) => referralController.showReferralAppointments(req, res))
+  get(pageRoutes.referral.appointments.pattern, (req, res) => referralController.showReferralAppointments(req, res))
 
-  get('/referral/:caseReference/notes', (req, res) => notesController.showReferralNotes(req, res))
+  get(pageRoutes.notes.list.pattern, (req, res) => notesController.showReferralNotes(req, res))
 
-  get('/referral/:caseReference/notes/type', (req, res) => notesController.showNotesType(req, res))
+  get(pageRoutes.notes.type.pattern, (req, res) => notesController.showNotesType(req, res))
 
-  post('/referral/:caseReference/notes/type', (req, res) => notesController.submitNotesType(req, res))
+  post(pageRoutes.notes.type.pattern, (req, res) => notesController.submitNotesType(req, res))
 
-  get('/referral/:caseReference/notes/pathways', (req, res) => notesController.showPathways(req, res))
+  get(pageRoutes.notes.pathways.pattern, (req, res) => notesController.showPathways(req, res))
 
-  post('/referral/:caseReference/notes/pathways', (req, res) => notesController.submitPathways(req, res))
+  post(pageRoutes.notes.pathways.pattern, (req, res) => notesController.submitPathways(req, res))
 
-  get('/referral/:caseReference/notes/case-note-details', (req, res) => notesController.showCaseNoteDetails(req, res))
+  get(pageRoutes.notes.caseNoteDetails.pattern, (req, res) => notesController.showCaseNoteDetails(req, res))
 
-  post('/referral/:caseReference/notes/case-note-details', (req, res) =>
-    notesController.submitCaseNoteDetails(req, res),
-  )
+  post(pageRoutes.notes.caseNoteDetails.pattern, (req, res) => notesController.submitCaseNoteDetails(req, res))
 
-  get('/referral/:caseReference/notes/non-contact-session-details', (req, res) =>
+  get(pageRoutes.notes.nonContactSessionDetails.pattern, (req, res) =>
     notesController.showNonContactSessionDetails(req, res),
   )
 
-  post('/referral/:caseReference/notes/non-contact-session-details', (req, res) =>
+  post(pageRoutes.notes.nonContactSessionDetails.pattern, (req, res) =>
     notesController.submitNonContactSessionDetails(req, res),
   )
 
-  get('/referral/:caseReference/notes/check-your-answers', (req, res) => notesController.showCheckYourAnswers(req, res))
+  get(pageRoutes.notes.checkAnswers.pattern, (req, res) => notesController.showCheckYourAnswers(req, res))
 
-  post('/referral/:caseReference/notes/check-your-answers', (req, res) =>
-    notesController.submitCheckYourAnswers(req, res),
-  )
+  post(pageRoutes.notes.checkAnswers.pattern, (req, res) => notesController.submitCheckYourAnswers(req, res))
 
-  get('/referral/:caseReference/notes/non-contact-session/:sessionId', (req, res) =>
-    notesController.showNonContactSession(req, res),
-  )
+  get(pageRoutes.notes.nonContactSession.pattern, (req, res) => notesController.showNonContactSession(req, res))
 
-  get('/referral/:caseReference/notes/:caseNoteId', (req, res) => notesController.showCaseNote(req, res))
+  get(pageRoutes.notes.caseNote.pattern, (req, res) => notesController.showCaseNote(req, res))
 
-  get('/referral/:caseReference/appointment/select-type', (req, res) =>
-    referralController.showSelectAppointmentType(req, res),
-  )
+  get(pageRoutes.appointment.selectType.pattern, (req, res) => referralController.showSelectAppointmentType(req, res))
 
-  get('/referral/:caseReference/create-an-appointment/appointment-type', (req, res) =>
-    appointmentController.showAppointmentType(req, res),
-  )
+  get(pageRoutes.appointment.appointmentType.pattern, (req, res) => appointmentController.showAppointmentType(req, res))
 
-  post('/referral/:caseReference/create-an-appointment/appointment-type', (req, res) =>
+  post(pageRoutes.appointment.appointmentType.pattern, (req, res) =>
     appointmentController.submitAppointmentType(req, res),
   )
 
-  get('/referral/:caseReference/appointments', (req, res) => referralController.showReferralAppointments(req, res))
+  get(pageRoutes.referral.appointments.pattern, (req, res) => referralController.showReferralAppointments(req, res))
 
-  get('/referral/:caseReference/appointment/select-type', (req, res) =>
-    referralController.showSelectAppointmentType(req, res),
-  )
+  get(pageRoutes.appointment.selectType.pattern, (req, res) => referralController.showSelectAppointmentType(req, res))
 
-  get('/referral/:caseReference/create-an-appointment/check-your-answers', (req, res) =>
+  get(pageRoutes.appointment.checkAnswers.pattern, (req, res) =>
     appointmentController.showAppointmentCheckYourAnswers(req, res),
   )
 
-  post('/referral/:caseReference/create-an-appointment/check-your-answers', (req, res) =>
-    appointmentController.submitAppointment(req, res),
-  )
+  post(pageRoutes.appointment.checkAnswers.pattern, (req, res) => appointmentController.submitAppointment(req, res))
 
-  get('/ics-feedback/:caseId/:appointmentId/attendance', async (req, res) =>
+  get(pageRoutes.icsFeedback.attendance.pattern, async (req, res) =>
     appointmentController.icsAppointmentAttendance(req, res),
   )
 
-  post('/ics-feedback/:caseId/:appointmentId/attendance', async (req, res) =>
+  post(pageRoutes.icsFeedback.attendance.pattern, async (req, res) =>
     appointmentController.recordIcsAppointmentAttendance(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/did-attend', async (req, res) => appointmentController.getDidAttend(req, res))
+  get(pageRoutes.icsFeedback.didAttend.pattern, async (req, res) => appointmentController.getDidAttend(req, res))
 
-  post('/ics-feedback/:caseRefId/did-attend', async (req, res) => appointmentController.recordDidAttend(req, res))
+  post(pageRoutes.icsFeedback.didAttend.pattern, async (req, res) => appointmentController.recordDidAttend(req, res))
 
-  get('/ics-feedback/:caseRefId/session-feedback', (req, res) => appointmentController.getSessionFeedback(req, res))
+  get(pageRoutes.icsFeedback.sessionFeedback.pattern, (req, res) => appointmentController.getSessionFeedback(req, res))
 
-  post('/ics-feedback/:caseRefId/session-feedback', (req, res) => appointmentController.submitSessionFeedback(req, res))
+  post(pageRoutes.icsFeedback.sessionFeedback.pattern, (req, res) =>
+    appointmentController.submitSessionFeedback(req, res),
+  )
 
-  get('/ics-feedback/:caseRefId/issues-or-concerns', (req, res) => appointmentController.getIssuesOrConcerns(req, res))
+  get(pageRoutes.icsFeedback.issuesOrConcerns.pattern, (req, res) =>
+    appointmentController.getIssuesOrConcerns(req, res),
+  )
 
-  post('/ics-feedback/:caseRefId/issues-or-concerns', (req, res) =>
+  post(pageRoutes.icsFeedback.issuesOrConcerns.pattern, (req, res) =>
     appointmentController.submitIssuesOrConcerns(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/identified-additional-needs', (req, res) =>
+  get(pageRoutes.icsFeedback.identifiedAdditionalNeeds.pattern, (req, res) =>
     appointmentController.getIdentifiedAdditionalNeeds(req, res),
   )
 
-  post('/ics-feedback/:caseRefId/identified-additional-needs', (req, res) =>
+  post(pageRoutes.icsFeedback.identifiedAdditionalNeeds.pattern, (req, res) =>
     appointmentController.submitIdentifiedAdditionalNeeds(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/next-steps', (req, res) => appointmentController.getNextSteps(req, res))
+  get(pageRoutes.icsFeedback.nextSteps.pattern, (req, res) => appointmentController.getNextSteps(req, res))
 
-  post('/ics-feedback/:caseRefId/next-steps', (req, res) => appointmentController.submitNextSteps(req, res))
+  post(pageRoutes.icsFeedback.nextSteps.pattern, (req, res) => appointmentController.submitNextSteps(req, res))
 
-  get('/ics-feedback/:caseRefId/session-details', (req, res) => appointmentController.sessionDetails(req, res))
+  get(pageRoutes.icsFeedback.sessionDetails.pattern, (req, res) => appointmentController.sessionDetails(req, res))
 
-  post('/ics-feedback/:caseRefId/session-details', (req, res) => appointmentController.recordSessionDetails(req, res))
+  post(pageRoutes.icsFeedback.sessionDetails.pattern, (req, res) =>
+    appointmentController.recordSessionDetails(req, res),
+  )
 
-  get('/ics-feedback/:caseRefId/check-answers', (req, res) => appointmentController.checkIcsFeedback(req, res))
+  get(pageRoutes.icsFeedback.checkAnswers.pattern, (req, res) => appointmentController.checkIcsFeedback(req, res))
 
-  post('/ics-feedback/:caseRefId/submit', (req, res) => appointmentController.submitFeedback(req, res))
+  post(pageRoutes.icsFeedback.submit.pattern, (req, res) => appointmentController.submitFeedback(req, res))
 
-  get('/ics-feedback/:caseRefId/session/:icsFeedbackId/details', (req, res) =>
+  get(pageRoutes.icsFeedback.viewSessionDetails.pattern, (req, res) =>
     icsFeedbackController.viewSessionDetails(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/session/:icsFeedbackId', (req, res) => icsFeedbackController.viewFeedback(req, res))
+  get(pageRoutes.icsFeedback.viewFeedback.pattern, (req, res) => icsFeedbackController.viewFeedback(req, res))
 
-  get('/ics-feedback/:caseRefId/why-did-the-session-not-happen', (req, res) =>
+  get(pageRoutes.icsFeedback.whySessionDidNotHappen.pattern, (req, res) =>
     appointmentController.whyDidSessionNotHappen(req, res),
   )
 
-  post('/ics-feedback/:caseRefId/why-did-the-session-not-happen', (req, res) =>
+  post(pageRoutes.icsFeedback.whySessionDidNotHappen.pattern, (req, res) =>
     appointmentController.recordWhySessionDidNotHappen(req, res),
   )
 
-  get('/ics-feedback/:caseRefId/how-they-tried-to-contact-the-person', (req, res) =>
+  get(pageRoutes.icsFeedback.howTriedToContact.pattern, (req, res) =>
     appointmentController.howTheyTriedToContactThePerson(req, res),
   )
 
-  post('/ics-feedback/:caseRefId/how-they-tried-to-contact-the-person', (req, res) =>
+  post(pageRoutes.icsFeedback.howTriedToContact.pattern, (req, res) =>
     appointmentController.recordHowTheyTriedToContactThePerson(req, res),
   )
 
-  get('/referral/:caseRefId/ics-change-details/reason', (req, res) =>
+  get(pageRoutes.appointment.changeIcsReason.pattern, (req, res) =>
     appointmentController.changeIcsDetailsReason(req, res),
   )
 
-  post('/referral/:caseRefId/ics-change-details/reason', (req, res) =>
+  post(pageRoutes.appointment.changeIcsReason.pattern, (req, res) =>
     appointmentController.recordChangeIcsDetailsReason(req, res),
   )
 
-  get('/referral/:caseRefId/ics-change-details/check-answers', (req, res) =>
+  get(pageRoutes.appointment.changeIcsCheckAnswers.pattern, (req, res) =>
     appointmentController.changeIcsDetailsCYA(req, res),
   )
 
-  post('/referral/:caseRefId/ics-change-details/submit-ics', (req, res) =>
+  post(pageRoutes.appointment.submitChangeIcs.pattern, (req, res) =>
     appointmentController.submitChangeIcsDetails(req, res),
   )
 
-  get('/referral/:caseRefId/ics-change-details', (req, res) => appointmentController.showRescheduleIcs(req, res))
+  get(pageRoutes.appointment.changeIcs.pattern, (req, res) => appointmentController.showRescheduleIcs(req, res))
 
-  post('/referral/:caseRefId/ics-change-details', (req, res) => appointmentController.rescheduleIcs(req, res))
+  post(pageRoutes.appointment.changeIcs.pattern, (req, res) => appointmentController.rescheduleIcs(req, res))
 
-  get('/referral/task-list/confirm-personal-details', (req, res) =>
+  get(pageRoutes.draftReferral.confirmPersonalDetails.pattern, (req, res) =>
     referralController.showConfirmPersonalDetails(req, res),
   )
 
-  get('/referral/task-list/additional-support-needs', (req, res) =>
+  get(pageRoutes.draftReferral.additionalSupportNeeds.pattern, (req, res) =>
     draftReferralController.showAdditionalSupportNeeds(req, res),
   )
 
-  post('/referral/task-list/additional-support-needs', (req, res) =>
+  post(pageRoutes.draftReferral.additionalSupportNeeds.pattern, (req, res) =>
     draftReferralController.additionalSupportNeeds(req, res),
   )
 
-  get('/referral/task-list/needs-an-interpreter', (req, res) =>
+  get(pageRoutes.draftReferral.needsInterpreter.pattern, (req, res) =>
     draftReferralController.showNeedsAnInterpreter(req, res),
   )
 
-  post('/referral/task-list/needs-an-interpreter', (req, res) => draftReferralController.needsAnInterpreter(req, res))
+  post(pageRoutes.draftReferral.needsInterpreter.pattern, (req, res) =>
+    draftReferralController.needsAnInterpreter(req, res),
+  )
 
-  get('/referral/task-list/view-risk-summary', (req, res) => referralController.showRiskSummary(req, res))
+  get(pageRoutes.draftReferral.riskSummary.pattern, (req, res) => referralController.showRiskSummary(req, res))
 
-  post('/referral/task-list/view-risk-summary', (req, res) => referralController.confirmRiskSummary(req, res))
+  post(pageRoutes.draftReferral.riskSummary.pattern, (req, res) => referralController.confirmRiskSummary(req, res))
 
-  get('/referral/task-list/edit-risk-summary', (req, res) => referralController.showEditRiskSummary(req, res))
+  get(pageRoutes.draftReferral.editRiskSummary.pattern, (req, res) => referralController.showEditRiskSummary(req, res))
 
-  post('/referral/task-list/edit-risk-summary', (req, res) => referralController.submitEditRiskSummary(req, res))
+  post(pageRoutes.draftReferral.editRiskSummary.pattern, (req, res) =>
+    referralController.submitEditRiskSummary(req, res),
+  )
 
-  get('/referral/task-list/confirm-an-area-for-referral', (req, res) =>
+  get(pageRoutes.draftReferral.confirmArea.pattern, (req, res) =>
     referralController.showConfirmAnAreaForReferral(req, res),
   )
 
-  post('/referral/task-list/confirm-an-area-for-referral', (req, res) =>
+  post(pageRoutes.draftReferral.confirmArea.pattern, (req, res) =>
     referralController.submitConfirmAnAreaForReferral(req, res),
   )
 
-  post('/referral/task-list/confirm-personal-details', (req, res) =>
+  post(pageRoutes.draftReferral.confirmPersonalDetails.pattern, (req, res) =>
     referralController.confirmPersonalDetails(req, res),
   )
 
-  get('/referral/task-list', (req, res) => referralController.showTaskList(req, res))
+  get(pageRoutes.draftReferral.taskList.pattern, (req, res) => referralController.showTaskList(req, res))
 
-  get('/referral/:id/action-plan', (req, res) => actionPlanController.showActionPlanPage(req, res))
+  get(pageRoutes.actionPlan.show.pattern, (req, res) => actionPlanController.showActionPlanPage(req, res))
 
-  get('/referral/:id/service-delivery', (req, res) => actionPlanController.showServiceDeliveryPage(req, res))
-
-  get('/referral/:id/action-plan/remove-outcome', (req, res) => actionPlanController.showRemoveOutcomePage(req, res))
-
-  post('/referral/:id/action-plan/remove-outcome', (req, res) => actionPlanController.removeOutcome(req, res))
-
-  post('/referral/:id/action-plan/create', (req, res) => actionPlanController.createActionPlan(req, res))
-
-  get('/referral/:id/action-plan/select-a-need', (req, res) => actionPlanController.showSelectANeedPage(req, res))
-
-  post('/referral/:id/action-plan/select-a-need', (req, res) => actionPlanController.submitSelectedNeed(req, res))
-
-  get('/referral/:id/action-plan/select-an-outcome', (req, res) => actionPlanController.showSelectOutcomePage(req, res))
-
-  post('/referral/:id/action-plan/select-an-outcome', (req, res) => actionPlanController.submitOutcome(req, res))
-
-  get('/referral/:id/action-plan/header/:outcomeId/move/:action', (req, res) => actionPlanController.moveNeed(req, res))
-
-  get('/referral/:id/action-plan/activities', (req, res) => actionPlanController.showViewActivitiesPage(req, res))
-
-  get('/referral/:id/action-plan/activities/add', (req, res) => actionPlanController.showAddActivityPage(req, res))
-
-  post('/referral/:id/action-plan/activities/add', (req, res) => actionPlanController.addActivity(req, res))
-
-  get('/referral/:id/action-plan/activities/remove', (req, res) =>
-    actionPlanController.showRemoveActivityPage(req, res),
+  get(pageRoutes.actionPlan.serviceDelivery.pattern, (req, res) =>
+    actionPlanController.showServiceDeliveryPage(req, res),
   )
 
-  post('/referral/:id/action-plan/activities/remove', (req, res) => actionPlanController.removeActivity(req, res))
+  get(pageRoutes.actionPlan.removeOutcome.pattern, (req, res) => actionPlanController.showRemoveOutcomePage(req, res))
 
-  post('/referral/:id/action-plan/save-activities', (req, res) => actionPlanController.saveActivities(req, res))
+  post(pageRoutes.actionPlan.removeOutcome.pattern, (req, res) => actionPlanController.removeOutcome(req, res))
 
-  get('/referral/:id/action-plan/session-delivery-details', (req, res) =>
+  post(pageRoutes.actionPlan.create.pattern, (req, res) => actionPlanController.createActionPlan(req, res))
+
+  get(pageRoutes.actionPlan.selectNeed.pattern, (req, res) => actionPlanController.showSelectANeedPage(req, res))
+
+  post(pageRoutes.actionPlan.selectNeed.pattern, (req, res) => actionPlanController.submitSelectedNeed(req, res))
+
+  get(pageRoutes.actionPlan.selectOutcome.pattern, (req, res) => actionPlanController.showSelectOutcomePage(req, res))
+
+  post(pageRoutes.actionPlan.selectOutcome.pattern, (req, res) => actionPlanController.submitOutcome(req, res))
+
+  get(pageRoutes.actionPlan.moveNeed.pattern, (req, res) => actionPlanController.moveNeed(req, res))
+
+  get(pageRoutes.actionPlan.activities.pattern, (req, res) => actionPlanController.showViewActivitiesPage(req, res))
+
+  get(pageRoutes.actionPlan.addActivity.pattern, (req, res) => actionPlanController.showAddActivityPage(req, res))
+
+  post(pageRoutes.actionPlan.addActivity.pattern, (req, res) => actionPlanController.addActivity(req, res))
+
+  get(pageRoutes.actionPlan.removeActivity.pattern, (req, res) => actionPlanController.showRemoveActivityPage(req, res))
+
+  post(pageRoutes.actionPlan.removeActivity.pattern, (req, res) => actionPlanController.removeActivity(req, res))
+
+  post(pageRoutes.actionPlan.saveActivities.pattern, (req, res) => actionPlanController.saveActivities(req, res))
+
+  get(pageRoutes.actionPlan.sessionDeliveryDetails.pattern, (req, res) =>
     actionPlanController.showSessionDeliveryDetailsPage(req, res),
   )
 
-  get('/referral/:id/action-plan/change-session-delivery-details', (req, res) =>
+  get(pageRoutes.actionPlan.changeSessionDeliveryDetails.pattern, (req, res) =>
     actionPlanController.showSessionDeliveryDetailsPage(req, res, true),
   )
 
-  post('/referral/:id/action-plan/session-delivery-details', (req, res) =>
+  post(pageRoutes.actionPlan.sessionDeliveryDetails.pattern, (req, res) =>
     actionPlanController.submitSessionDeliveryDetailsPage(req, res),
   )
 
-  post('/referral/:id/action-plan/change-session-delivery-details', (req, res) =>
+  post(pageRoutes.actionPlan.changeSessionDeliveryDetails.pattern, (req, res) =>
     actionPlanController.submitSessionDeliveryDetailsPage(req, res, true),
   )
 
-  get('/referral/:id/action-plan/risks-and-adjustments', (req, res) =>
+  get(pageRoutes.actionPlan.risksAndAdjustments.pattern, (req, res) =>
     actionPlanController.showRisksAndAdjustmentsPage(req, res),
   )
 
-  get('/referral/:id/action-plan/change-risks-and-adjustments', (req, res) =>
+  get(pageRoutes.actionPlan.changeRisksAndAdjustments.pattern, (req, res) =>
     actionPlanController.showRisksAndAdjustmentsPage(req, res, true),
   )
 
-  post('/referral/:id/action-plan/risks-and-adjustments', (req, res) =>
+  post(pageRoutes.actionPlan.risksAndAdjustments.pattern, (req, res) =>
     actionPlanController.submitRisksAndAdjustmentsPage(req, res),
   )
 
-  post('/referral/:id/action-plan/change-risks-and-adjustments', (req, res) =>
+  post(pageRoutes.actionPlan.changeRisksAndAdjustments.pattern, (req, res) =>
     actionPlanController.submitRisksAndAdjustmentsPage(req, res, true),
   )
 
-  get('/referral/:id/action-plan/service-end-date-check', (req, res) =>
+  get(pageRoutes.actionPlan.serviceEndDateCheck.pattern, (req, res) =>
     actionPlanController.showServiceEndDateCheckPage(req, res),
   )
 
-  get('/referral/:id/action-plan/change-service-end-date-check', (req, res) =>
+  get(pageRoutes.actionPlan.changeServiceEndDateCheck.pattern, (req, res) =>
     actionPlanController.showServiceEndDateCheckPage(req, res, true),
   )
 
-  post('/referral/:id/action-plan/service-end-date-check', (req, res) =>
+  post(pageRoutes.actionPlan.serviceEndDateCheck.pattern, (req, res) =>
     actionPlanController.submitServiceEndDateCheckPage(req, res),
   )
 
-  post('/referral/:id/action-plan/change-service-end-date-check', (req, res) =>
+  post(pageRoutes.actionPlan.changeServiceEndDateCheck.pattern, (req, res) =>
     actionPlanController.submitServiceEndDateCheckPage(req, res, true),
   )
 
-  get('/referral/:id/action-plan/update-service-end-date', (req, res) =>
+  get(pageRoutes.actionPlan.updateServiceEndDate.pattern, (req, res) =>
     actionPlanController.showUpdateServiceEndDatePage(req, res),
   )
 
-  get('/referral/:id/action-plan/change-update-service-end-date', (req, res) =>
+  get(pageRoutes.actionPlan.changeUpdateServiceEndDate.pattern, (req, res) =>
     actionPlanController.showUpdateServiceEndDatePage(req, res, true),
   )
 
-  post('/referral/:id/action-plan/update-service-end-date', (req, res) =>
+  post(pageRoutes.actionPlan.updateServiceEndDate.pattern, (req, res) =>
     actionPlanController.submitUpdateServiceEndDatePage(req, res),
   )
 
-  post('/referral/:id/action-plan/change-update-service-end-date', (req, res) =>
+  post(pageRoutes.actionPlan.changeUpdateServiceEndDate.pattern, (req, res) =>
     actionPlanController.submitUpdateServiceEndDatePage(req, res, true),
   )
 
-  get('/referral/:id/action-plan/person-involvement', (req, res) =>
+  get(pageRoutes.actionPlan.personInvolvement.pattern, (req, res) =>
     actionPlanController.showUserInvolvementPage(req, res),
   )
 
-  get('/referral/:id/action-plan/change-person-involvement', (req, res) =>
+  get(pageRoutes.actionPlan.changePersonInvolvement.pattern, (req, res) =>
     actionPlanController.showUserInvolvementPage(req, res, true),
   )
 
-  post('/referral/:id/action-plan/person-involvement', (req, res) =>
+  post(pageRoutes.actionPlan.personInvolvement.pattern, (req, res) =>
     actionPlanController.submitUserInvolvementPage(req, res),
   )
 
-  post('/referral/:id/action-plan/change-person-involvement', (req, res) =>
+  post(pageRoutes.actionPlan.changePersonInvolvement.pattern, (req, res) =>
     actionPlanController.submitUserInvolvementPage(req, res),
   )
 
-  get('/referral/:id/action-plan/service-delivery-check-your-answers', (req, res) =>
+  get(pageRoutes.actionPlan.serviceDeliveryCheckAnswers.pattern, (req, res) =>
     actionPlanController.showServiceDeliveryCheckYourAnswersPage(req, res),
   )
 
-  post('/referral/:id/action-plan/service-delivery-check-your-answers', (req, res) =>
+  post(pageRoutes.actionPlan.serviceDeliveryCheckAnswers.pattern, (req, res) =>
     actionPlanController.submitServiceDeliveryCheckYourAnswersPage(req, res),
   )
 
-  get('/referral/:caseIdentifier/withdraw', (req, res) => withdrawalController.showReason(req, res))
+  get(pageRoutes.withdrawal.reason.pattern, (req, res) => withdrawalController.showReason(req, res))
 
-  post('/referral/:caseIdentifier/withdraw', (req, res) => withdrawalController.submitReason(req, res))
+  post(pageRoutes.withdrawal.reason.pattern, (req, res) => withdrawalController.submitReason(req, res))
 
-  get('/referral/:caseIdentifier/withdraw/confirm', (req, res) => withdrawalController.showConfirmation(req, res))
+  get(pageRoutes.withdrawal.confirmation.pattern, (req, res) => withdrawalController.showConfirmation(req, res))
 
-  post('/referral/:caseIdentifier/withdraw/confirm', (req, res) => withdrawalController.submitConfirmation(req, res))
+  post(pageRoutes.withdrawal.confirmation.pattern, (req, res) => withdrawalController.submitConfirmation(req, res))
 
-  get('/referral/:caseIdentifier/withdraw/service-error', (req, res) => withdrawalController.showServiceError(req, res))
+  get(pageRoutes.withdrawal.serviceError.pattern, (req, res) => withdrawalController.showServiceError(req, res))
 
-  get('/referral/task-list/select-person-needs', (req, res) => referralController.showPersonNeeds(req, res))
+  get(pageRoutes.draftReferral.selectPersonNeeds.pattern, (req, res) => referralController.showPersonNeeds(req, res))
 
-  post('/referral/task-list/select-person-needs', (req, res) => referralController.recordPersonNeeds(req, res))
+  post(pageRoutes.draftReferral.selectPersonNeeds.pattern, (req, res) => referralController.recordPersonNeeds(req, res))
 
-  get('/referral/task-list/service-end-date', (req, res) => draftReferralController.showServiceEndDatePage(req, res))
+  get(pageRoutes.draftReferral.serviceEndDate.pattern, (req, res) =>
+    draftReferralController.showServiceEndDatePage(req, res),
+  )
 
-  post('/referral/task-list/service-end-date', (req, res) => draftReferralController.updateServiceEndDatePage(req, res))
+  post(pageRoutes.draftReferral.serviceEndDate.pattern, (req, res) =>
+    draftReferralController.updateServiceEndDatePage(req, res),
+  )
 
-  get('/referral/task-list/service-days', (req, res) => draftReferralController.showServiceDaysPage(req, res))
+  get(pageRoutes.draftReferral.serviceDays.pattern, (req, res) => draftReferralController.showServiceDaysPage(req, res))
 
-  post('/referral/task-list/service-days', (req, res) => draftReferralController.updateServiceDaysPage(req, res))
+  post(pageRoutes.draftReferral.serviceDays.pattern, (req, res) =>
+    draftReferralController.updateServiceDaysPage(req, res),
+  )
 
-  get('/referral/task-list/select-sentence', (req, res) => draftReferralController.showSelectSentence(req, res))
+  get(pageRoutes.draftReferral.selectSentence.pattern, (req, res) =>
+    draftReferralController.showSelectSentence(req, res),
+  )
 
-  post('/referral/task-list/select-sentence', (req, res) => draftReferralController.selectSentence(req, res))
+  post(pageRoutes.draftReferral.selectSentence.pattern, (req, res) => draftReferralController.selectSentence(req, res))
 
-  get('/referral/task-list/offence-sentence', (req, res) => draftReferralController.showOffenceSentencePage(req, res))
+  get(pageRoutes.draftReferral.offenceSentence.pattern, (req, res) =>
+    draftReferralController.showOffenceSentencePage(req, res),
+  )
 
-  post('/referral/task-list/offence-sentence', (req, res) =>
+  post(pageRoutes.draftReferral.offenceSentence.pattern, (req, res) =>
     draftReferralController.updateOffenceSentencePage(req, res),
   )
 
-  get('/referral/task-list/additional-information-for-the-delivery-partner', (req, res) =>
+  get(pageRoutes.draftReferral.additionalInformation.pattern, (req, res) =>
     draftReferralController.showAdditionalInformationForDeliveryPartner(req, res),
   )
 
-  post('/referral/task-list/additional-information-for-the-delivery-partner', (req, res) =>
+  post(pageRoutes.draftReferral.additionalInformation.pattern, (req, res) =>
     draftReferralController.additionalInformationForDeliveryPartner(req, res),
   )
 
-  getOrPost('/referral/task-list/select-an-area-for-referral', (req, res) =>
-    referralController.showSelectArea(req, res),
-  )
+  getOrPost(pageRoutes.draftReferral.selectArea.pattern, (req, res) => referralController.showSelectArea(req, res))
 
-  getOrPost('/referral/task-list/check-probation-practitioner-details', (req, res) =>
+  getOrPost(pageRoutes.draftReferral.checkProbationPractitionerDetails.pattern, (req, res) =>
     referralController.showCheckPPDetails(req, res),
   )
 
-  getOrPost('/referral/new/add-contact-details', (req, res) => referralController.showAddContactDetails(req, res))
+  getOrPost(pageRoutes.draftReferral.addContactDetails.pattern, (req, res) =>
+    referralController.showAddContactDetails(req, res),
+  )
 
-  getOrPost('/referral/new/confirm-contact-details', (req, res) =>
+  getOrPost(pageRoutes.draftReferral.confirmContactDetails.pattern, (req, res) =>
     referralController.confirmAddContactDetails(req, res),
   )
 
-  get('/referral/:caseReference/reports', (req, res) => reportController.showLanding(req, res))
-  get('/referral/:caseReference/report/add/justice-capital-survey', (req, res) =>
-    reportController.startJCSReport(req, res),
-  )
+  get(pageRoutes.reports.landing.pattern, (req, res) => reportController.showLanding(req, res))
+  get(pageRoutes.reports.justiceCapitalSurvey.pattern, (req, res) => reportController.startJCSReport(req, res))
 
-  get('/referral/:id', (req, res, next) => referralController.showReferralPage(req, res, next))
+  get(pageRoutes.referral.show.pattern, (req, res, next) => referralController.showReferralPage(req, res, next))
 
   return router
 }

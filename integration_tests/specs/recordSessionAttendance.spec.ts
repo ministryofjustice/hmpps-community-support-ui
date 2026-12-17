@@ -8,7 +8,7 @@ import initialContactSessionDetailsPageData from '../mockData/initialContactSess
 import RecordSessionAttendancePage from '../pages/RecordSessionAttendancePage'
 import ReferralProgressPage from '../pages/referralProgressPage'
 import buildReferralProgress from '../../server/testutils/buildReferralProgress'
-import IcsFeedbackHowSessionTookPlacePage from '../pages/icsFeedbackHowSessionTookPlacePage'
+import IcsFeedbackDidSessionTakePlacePage from '../pages/icsFeedbackDidSessionTakePlacePage'
 import DidAttendPage from '../pages/DidAttendPage'
 import { probationOfficesData } from '../mockData/referenceData'
 
@@ -273,8 +273,8 @@ test.describe('RecordSessionAttendancePage', () => {
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.sessionHappenedRadios.items[0].input.click()
     await recordSessionAttendancePage.continueButton.click()
-    await expect(page).toHaveURL(IcsFeedbackHowSessionTookPlacePage.url(pastMeeting.caseRefId))
-    await IcsFeedbackHowSessionTookPlacePage.verifyOnPage(page)
+    await expect(page).toHaveURL(IcsFeedbackDidSessionTakePlacePage.url(pastMeeting.caseRefId))
+    await IcsFeedbackDidSessionTakePlacePage.verifyOnPage(page)
   })
 
   // IPB-2208:AC14
