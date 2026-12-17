@@ -12,10 +12,10 @@
 {% block content %}
 {{ mojSubNavigation(content.navBar) }}
 <h1 class="govuk-heading-l">{{ content.title }}</h1>
-{% if question.description %}
+{% if content.description %}
 <p>{{ content.description }}</p>
 {% endif %}
-
+<p> Questions : {{ content.questions | dump(2) }} </p>
 <form method="post" action="{{ content.continueButtonLink }}">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
     <input type="hidden" name="next" value="{{ content.next }}">
