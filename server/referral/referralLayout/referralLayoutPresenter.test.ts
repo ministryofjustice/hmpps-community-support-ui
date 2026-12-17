@@ -50,6 +50,40 @@ describe('ReferralLayoutPresenter', () => {
       expect(args.items[0].href).toBe('/custom/AB1234CD/path')
     })
 
+    it('encodes reserved characters, preserves empty identifiers and does not mutate shared navigation', () => {
+      const before = structuredClone(content)
+      const raw = new TestReferralLayoutPresenter(ReferralNavigationValues.progressTab, 'ref /%$&')
+      const empty = new TestReferralLayoutPresenter(ReferralNavigationValues.progressTab, '')
+
+      expect(raw.getMojSubNavigationArgs().items.map(item => item.href)).toEqual([
+        '/referral-details/ref%20%2F%25%24%26',
+        '/progress/ref%20%2F%25%24%26',
+        '/referral/ref%20%2F%25%24%26/action-plan',
+        '/referral/ref%20%2F%25%24%26/appointments',
+        '/referral/ref%20%2F%25%24%26/notes',
+        '/referral/ref%20%2F%25%24%26/reports',
+        '#',
+      ])
+      expect(empty.getMojSubNavigationArgs().items[1].href).toBe('/progress/')
+      expect(
+        new TestReferralLayoutPresenter(ReferralNavigationValues.progressTab, 'OTHER').getMojSubNavigationArgs()
+          .items[1].href,
+      ).toBe('/progress/OTHER')
+      expect(content).toEqual(before)
+    })
+
+    it('uses registry routes for copied default items but preserves explicit customized items', () => {
+      const presenter = new TestReferralLayoutPresenter(ReferralNavigationValues.progressTab, 'CASE/1')
+      const customContent = structuredClone(content)
+      customContent.subNavItems[2].href = '/custom/{{ id }}/path'
+
+      const { items } = presenter.getMojSubNavigationArgs(customContent)
+
+      expect(items[1].href).toBe('/progress/CASE%2F1')
+      expect(items[2].href).toBe('/custom/CASE/1/path')
+      expect(content.subNavItems[2].href).toBe('/referral/{{ id }}/action-plan')
+    })
+
     it('marks the action plan item as inactive when another page is active', () => {
       const presenter = new TestReferralLayoutPresenter('somethingElse' as ReferralNavigationValues, 'AB1234CD')
 

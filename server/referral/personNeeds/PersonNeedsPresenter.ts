@@ -7,6 +7,7 @@ import { buildTextarea } from '../../utils/utils'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import { checkboxItemNames } from './buildPersonNeedsRequest'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 export type personNeedsFormData = Omit<ReferralCriminogenicNeedsDto, 'id' | 'updatedAt' | 'updatedBy'>
 
@@ -103,13 +104,13 @@ export default class PersonNeedsPresenter extends PresenterBase<PersonNeedsViewM
       pageTitle: content.pageTitle,
       heading: formatFullName(this.data.refereeName.firstName, this.data.refereeName.lastName),
       backLink: {
-        href: content.backLink,
+        href: pageRoutes.draftReferral.taskList.url(),
       },
       checkboxes: this.buildCheckboxes(content),
       submitButton: {
         text: content.submitButton,
       },
-      submitHref: '/referral/task-list/select-person-needs',
+      submitHref: pageRoutes.draftReferral.selectPersonNeeds.url(),
     }
   }
 
