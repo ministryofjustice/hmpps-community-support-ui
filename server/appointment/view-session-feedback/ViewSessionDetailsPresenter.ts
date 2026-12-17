@@ -25,7 +25,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       subNavigationArgs: this.getSubNavArgs(this.globalContent().icsFeedback.id.session.layout),
       sessionDetailsSummary: this.buildDetails(),
       historyContainer: this.buildHistoryContainer(),
-      historyTable: this.buildAppointmentHistoryTable()
+      historyTable: this.buildAppointmentHistoryTable(),
     }
   }
 
@@ -81,7 +81,6 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       ],
     ]
   }
-
 
   getTemplatePath(): string {
     return 'appointment/viewSessionDetails'

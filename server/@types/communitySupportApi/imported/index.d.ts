@@ -106,6 +106,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/referral/{referralReference}/dtt/submissions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Submit Distance Travelled Tool answers for a referral */
+    post: operations['submit']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/referral/{referralReference}/case-note': {
     parameters: {
       query?: never
@@ -721,6 +738,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/report/jcs/questions/{ordinal}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get a JCS question group by ordinal from the current DTT version */
+    get: operations['getJcsQuestions']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/referral/{caseReference}/report/jcs/check-answers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the current DTT check-your-answers structure for a referral */
+    get: operations['getCheckAnswers']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/report/add/jcs': {
     parameters: {
       query?: never
@@ -1234,6 +1285,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/ics-feedback/{caseReference}/ics/{icsId}/how-session-took-place': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Reference data for describing how an ICS took place */
+    get: operations['getIcsFeedbackHowSessionTookPlace']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/ics-feedback/{caseReference}/ics/{icsId}/attendance': {
     parameters: {
       query?: never
@@ -1693,6 +1761,24 @@ export interface components {
     SuccessMessageResponse: {
       success: boolean
       message: string
+    }
+    DttAnswerRequest: {
+      /** Format: uuid */
+      questionId: string
+      /** Format: uuid */
+      possibleAnswerId?: string | null
+      freeText?: string | null
+    }
+    DttSubmissionRequest: {
+      /** Format: uuid */
+      versionId: string
+      answers: components['schemas']['DttAnswerRequest'][]
+    }
+    DttSubmissionResponse: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      versionId: string
     }
     SubmitCaseNoteRequest: {
       title: string
@@ -2233,6 +2319,46 @@ export interface components {
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
     }
+    PossibleAnswer: {
+      /** Format: uuid */
+      id: string
+      value: string
+      /** Format: int32 */
+      orderNumber: number
+    }
+    Question: {
+      /** Format: uuid */
+      id: string
+      text: string
+      hint?: string | null
+      errorMessage?: string | null
+      /** Format: int32 */
+      orderNumber: number
+      /** @enum {string} */
+      answerType: 'CHOICE' | 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
+      possibleAnswers: components['schemas']['PossibleAnswer'][]
+    }
+    QuestionGroupBffDto: {
+      /** Format: int32 */
+      next?: number | null
+      groupName: string
+      description?: string | null
+      questions: components['schemas']['Question'][]
+    }
+    DttCheckAnswersBffDto: {
+      /** Format: uuid */
+      versionId: string
+      summaryLists: components['schemas']['DttSummaryList'][]
+    }
+    DttSummaryList: {
+      title: string
+      rows: components['schemas']['DttSummaryListRow'][]
+    }
+    DttSummaryListRow: {
+      key: components['schemas']['GovukFrontendSummaryListContent']
+      /** Format: uuid */
+      questionId: string
+    }
     JcsStartBffDto: {
       firstName: string
     }
@@ -2549,6 +2675,11 @@ export interface components {
     }
     IcsFeedbackIdentifiedAdditionalNeedsBffDto: {
       referralFirstName: string
+    }
+    HowIcsTookPlaceBffDto: {
+      /** @enum {string} */
+      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
+      probationOffices: components['schemas']['ProbationOffice'][]
     }
     IcsFeedbackAttendanceBffDto: {
       referralFirstName: string
@@ -3026,6 +3157,32 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+    }
+  }
+  submit: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        referralReference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DttSubmissionRequest']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DttSubmissionResponse']
         }
       }
     }
@@ -4383,6 +4540,69 @@ export interface operations {
       }
     }
   }
+  getJcsQuestions: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        ordinal: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description JCS questionnaire group retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QuestionGroupBffDto']
+        }
+      }
+      /** @description Referral or question group not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getCheckAnswers: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description DTT check-your-answers structure retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DttCheckAnswersBffDto']
+        }
+      }
+      /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
   getStartJcsReportPageDetails: {
     parameters: {
       query?: never
@@ -5288,6 +5508,38 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsFeedbackHowSessionTookPlace: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        icsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Get ICS feedback how session took place details */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HowIcsTookPlaceBffDto']
+        }
+      }
+      /** @description ICS feedback how session took place details not found */
       404: {
         headers: {
           [name: string]: unknown

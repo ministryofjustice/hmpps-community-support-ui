@@ -65,6 +65,10 @@ export default class AppointmentService {
     return this.communitySupportApiClient.getIcsSessionFeedback(icsFeedbackId, username)
   }
 
+  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsFeedbackSubmissionResponse> {
+    return this.communitySupportApiClient.getIcsSessionDetails(caseReference, icsId, username)
+  }
+
   getExistingSupportNeeds(
     caseRefId: string,
     username: string,

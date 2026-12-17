@@ -225,7 +225,7 @@ export default function routes({
 
   post('/ics-feedback/:caseRefId/submit', (req, res) => appointmentController.submitFeedback(req, res))
 
-  get('/ics-feedback/:caseRefId/session/:icsFeedbackId/details', (req, res) =>
+  get('/ics-feedback/:caseRefId/session/:icsId/details', (req, res) =>
     icsFeedbackController.viewSessionDetails(req, res),
   )
 
