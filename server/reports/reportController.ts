@@ -60,7 +60,8 @@ export default class ReportController {
       questionsGroup.questions.map(question => [question.id, question.errorMessage]),
     )
 
-    req.flash('questions', JSON.stringify(questionIdsInGroup))
+    req.flash('questions') // clear flash
+    req.flash('questions', JSON.stringify(questionIdsInGroup)) // populate the flash
 
     const resolveError = (questionId: string, text: string) =>
       text === EmptyValueError ? questionErrors[questionId] : text
@@ -87,9 +88,7 @@ export default class ReportController {
           questionId,
           response: value,
         }))
-
       req.session.reportData = (req.session.reportData || []).concat(submittedAnswers)
-
       if (!data.next) {
         // CYA page link here -- Francis
         return res.redirect(`/`)

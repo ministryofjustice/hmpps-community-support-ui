@@ -1,5 +1,6 @@
 import { MojSubNavigation } from '@moj-frontend'
 import {
+  GovukFrontendBackLink,
   GovukFrontendButton,
   GovukFrontendRadios,
   GovukFrontendRadiosItem,
@@ -9,6 +10,7 @@ import {
 } from '@govuk-frontend'
 import { PossibleAnswer, QuestionGroupBffDto, SurveyQuestion } from '@community-support-api'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
+import pageRoutes from '../routes/pageRoutes'
 
 type DropDown = GovukFrontendSelect & { questionType: 'dropdown' }
 type Radio = GovukFrontendRadios & { questionType: 'radios' }
@@ -18,6 +20,7 @@ export type QuestionViewModel = DropDown | Radio | TextEntry
 
 export interface SurveyQuestionsViewModel {
   pageTitle: string
+  backLink: GovukFrontendBackLink
   title: string
   description?: string
   next: number | null
@@ -28,7 +31,7 @@ export interface SurveyQuestionsViewModel {
 
 export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<SurveyQuestionsViewModel> {
   constructor(
-    caseReference: string,
+    private readonly caseReference: string,
     private readonly questions: QuestionGroupBffDto,
     private readonly answers: Record<string, string>,
     private readonly errorMessages: Record<string, string>,
@@ -42,9 +45,10 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
 
   buildViewModel(): SurveyQuestionsViewModel {
     const content = this.globalContent().referral.id.report.id.id
-    const { groupName, description, questions, next } = this.questions
+    const { groupName, description, questions, next, previous } = this.questions
     return {
       pageTitle: content.pageTitle,
+      backLink: { href: getBackLinkUrl(this.caseReference, previous) },
       title: groupName,
       description,
       next: next || null,
@@ -153,3 +157,13 @@ const buildQuestions = (
   errorMessages: Record<string, string>,
 ): QuestionViewModel[] =>
   questions.toSorted((a, b) => a.orderNumber - b.orderNumber).map(buildQuestion(content, answers, errorMessages))
+
+const getBackLinkUrl = (caseReference: string, previous: number | undefined | null) => {
+  if (previous === undefined || previous === null) {
+    return pageRoutes.reports.justiceCapitalSurveyStart.pattern.replace(':caseReference', caseReference)
+  }
+  return pageRoutes.reports.justiceCapitalSurvey.pattern
+    .replace(':caseReference', caseReference)
+    .replace(':survey', 'jcs')
+    .replace(':group', previous.toLocaleString())
+}
