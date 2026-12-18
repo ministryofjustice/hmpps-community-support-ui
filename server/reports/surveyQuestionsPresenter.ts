@@ -1,5 +1,6 @@
 import { MojSubNavigation } from '@moj-frontend'
 import {
+  GovukFrontendBackLink,
   GovukFrontendButton,
   GovukFrontendRadios,
   GovukFrontendRadiosItem,
@@ -9,6 +10,7 @@ import {
 } from '@govuk-frontend'
 import { PossibleAnswer, QuestionGroupBffDto, SurveyQuestion } from '@community-support-api'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
+import pageRoutes from '../routes/pageRoutes'
 
 type DropDown = GovukFrontendSelect & { questionType: 'dropdown' }
 type Radio = GovukFrontendRadios & { questionType: 'radios' }
@@ -18,6 +20,7 @@ export type QuestionViewModel = DropDown | Radio | TextEntry
 
 export interface SurveyQuestionsViewModel {
   pageTitle: string
+  backLink: GovukFrontendBackLink
   title: string
   description?: string
   next: number | null
@@ -28,8 +31,10 @@ export interface SurveyQuestionsViewModel {
 
 export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<SurveyQuestionsViewModel> {
   constructor(
-    caseReference: string,
+    private readonly caseReference: string,
     private readonly questions: QuestionGroupBffDto,
+    private readonly answers: Record<string, string>,
+    private readonly errorMessages: Record<string, string>,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
   }
@@ -40,14 +45,15 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
 
   buildViewModel(): SurveyQuestionsViewModel {
     const content = this.globalContent().referral.id.report.id.id
-    const { groupName, description, questions, next } = this.questions
+    const { groupName, description, questions, next, previous } = this.questions
     return {
       pageTitle: content.pageTitle,
+      backLink: { href: getBackLinkUrl(this.caseReference, previous) },
       title: groupName,
       description,
       next: next || null,
       navBar: this.getMojSubNavigationArgs(),
-      questions: buildQuestions(content, questions),
+      questions: buildQuestions(content, questions, this.answers, this.errorMessages),
       button: {
         text: content.buttonText,
       },
@@ -55,10 +61,16 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
   }
 }
 
-const buildRadioItems = (answers: PossibleAnswer[]): GovukFrontendRadiosItem[] =>
-  answers.toSorted((a, b) => a.orderNumber - b.orderNumber).map(answer => ({ value: answer.id, text: answer.value }))
+const buildRadioItems = (answers: PossibleAnswer[], existingAnswer: string | undefined): GovukFrontendRadiosItem[] =>
+  answers
+    .toSorted((a, b) => a.orderNumber - b.orderNumber)
+    .map(answer => ({ value: answer.id, text: answer.value, selected: existingAnswer === answer.id }))
 
-const buildRadioQuestion = (question: SurveyQuestion, error: boolean = false): Radio => ({
+const buildRadioQuestion = (
+  question: SurveyQuestion,
+  existingAnswer: string | undefined,
+  error: string | undefined,
+): Radio => ({
   questionType: 'radios',
   name: question.id,
   fieldset: {
@@ -70,17 +82,20 @@ const buildRadioQuestion = (question: SurveyQuestion, error: boolean = false): R
   },
   classes: 'govuk-radios--inline',
   hint: question.hint ? { text: question.hint } : null,
-  items: buildRadioItems(question.possibleAnswers),
-  errorMessage: error ? { text: question.errorMessage } : null,
+  items: buildRadioItems(question.possibleAnswers, existingAnswer),
+  errorMessage: error ? { text: error } : null,
 })
 
-const buildDropDownItems = (answers: PossibleAnswer[]): GovukFrontendSelectItem[] =>
-  answers.toSorted((a, b) => a.orderNumber - b.orderNumber).map(answer => ({ value: answer.id, text: answer.value }))
+const buildDropDownItems = (answers: PossibleAnswer[], existingAnswer: string | undefined): GovukFrontendSelectItem[] =>
+  answers
+    .toSorted((a, b) => a.orderNumber - b.orderNumber)
+    .map(answer => ({ value: answer.id, text: answer.value, selected: existingAnswer === answer.id }))
 
 const buildDropDownQuestion = (
   defaultOptionValue: string,
   question: SurveyQuestion,
-  error: boolean = false,
+  existingAnswer: string | undefined,
+  error: string | undefined,
 ): DropDown => ({
   questionType: 'dropdown',
   name: question.id,
@@ -96,11 +111,15 @@ const buildDropDownQuestion = (
       text: defaultOptionValue,
       selected: true,
     } as GovukFrontendSelectItem,
-  ].concat(buildDropDownItems(question.possibleAnswers)),
-  errorMessage: error ? { text: question.errorMessage } : null,
+  ].concat(buildDropDownItems(question.possibleAnswers, existingAnswer)),
+  errorMessage: error ? { text: error } : null,
 })
 
-const buildFreeTextQuestion = (question: SurveyQuestion, error: boolean = false): TextEntry => ({
+const buildFreeTextQuestion = (
+  question: SurveyQuestion,
+  existingAnswer: string | undefined,
+  error: string | undefined,
+): TextEntry => ({
   questionType: 'text',
   name: question.id,
   spellcheck: true,
@@ -110,23 +129,41 @@ const buildFreeTextQuestion = (question: SurveyQuestion, error: boolean = false)
     isPageHeading: true,
     classes: 'govuk-fieldset__legend--m',
   },
+  value: existingAnswer,
   hint: question.hint ? { text: question.hint } : null,
-  errorMessage: error ? { text: question.errorMessage } : null,
+  errorMessage: error ? { text: error } : null,
 })
 
 const buildQuestion =
-  (content: Record<string, string>) =>
+  (content: Record<string, string>, answers: Record<string, string>, errorMessages: Record<string, string>) =>
   (question: SurveyQuestion): QuestionViewModel => {
+    const existingAnswer = answers[question.id]
+    const errorMessage = errorMessages[question.id]
     switch (question.answerType) {
       case 'RADIO':
-        return buildRadioQuestion(question)
+        return buildRadioQuestion(question, existingAnswer, errorMessage)
       case 'DROPDOWN':
-        return buildDropDownQuestion(content.dropDownDefault, question)
+        return buildDropDownQuestion(content.dropDownDefault, question, existingAnswer, errorMessage)
       case 'FREE_TEXT':
       default:
-        return buildFreeTextQuestion(question)
+        return buildFreeTextQuestion(question, existingAnswer, errorMessage)
     }
   }
 
-const buildQuestions = (content: Record<string, string>, questions: SurveyQuestion[]): QuestionViewModel[] =>
-  questions.toSorted((a, b) => a.orderNumber - b.orderNumber).map(buildQuestion(content))
+const buildQuestions = (
+  content: Record<string, string>,
+  questions: SurveyQuestion[],
+  answers: Record<string, string>,
+  errorMessages: Record<string, string>,
+): QuestionViewModel[] =>
+  questions.toSorted((a, b) => a.orderNumber - b.orderNumber).map(buildQuestion(content, answers, errorMessages))
+
+const getBackLinkUrl = (caseReference: string, previous: number | undefined | null) => {
+  if (previous === undefined || previous === null) {
+    return pageRoutes.reports.justiceCapitalSurveyStart.pattern.replace(':caseReference', caseReference)
+  }
+  return pageRoutes.reports.justiceCapitalSurvey.pattern
+    .replace(':caseReference', caseReference)
+    .replace(':survey', 'jcs')
+    .replace(':group', previous.toLocaleString())
+}
