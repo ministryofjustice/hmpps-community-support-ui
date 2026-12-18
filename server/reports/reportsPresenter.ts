@@ -23,9 +23,9 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
 
     const tableData: TableData =
       reports.length === 0
-        ? { hasNotes: false, noReportsMessage: content.noReportsMessage }
+        ? { hasReports: false, noReportsMessage: content.noReportsMessage }
         : {
-            hasNotes: true,
+            hasReports: true,
             table: buildTable(reports, this.caseReference, content),
           }
     return {

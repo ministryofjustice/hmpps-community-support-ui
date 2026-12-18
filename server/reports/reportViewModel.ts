@@ -5,12 +5,12 @@ import { GlobalContent } from '../../assets/content/GlobalContent'
 export type ReportsContent = GlobalContent['referral']['id']['report']['page']
 
 interface NoReportContent {
-  hasNotes: false
+  hasReports: false
   noReportsMessage: string
 }
 
 interface ReportTableContent {
-  hasNotes: true
+  hasReports: true
   table: MojSortableTable
 }
 
