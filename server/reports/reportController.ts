@@ -26,7 +26,8 @@ export default class ReportController {
   async runSurvey(req: Request, res: Response) {
     const { caseReference, survey, group } = req.params as { caseReference: string; survey: string; group: string }
     const { username } = res.locals.user
-    const questions = await this.reportService.getSurveyQuestions(caseReference, survey, group, username)
+    const groupId = parseInt(group, 10)
+    const questions = await this.reportService.getSurveyQuestions(caseReference, survey, groupId, username)
     const presenter = new SurveyQuestionsPresenter(caseReference, questions)
     return presenter.renderPage(res)
   }

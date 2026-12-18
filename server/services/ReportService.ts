@@ -47,7 +47,7 @@ export default class ReportService {
   getSurveyQuestions(
     caseReference: string,
     survey: string,
-    group: string,
+    group: number,
     username: string,
   ): Promise<QuestionGroupBffDto> {
     return this.communitySupportApiClient.getSurveyQuestions(caseReference, survey, group, username)

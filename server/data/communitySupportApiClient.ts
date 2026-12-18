@@ -902,7 +902,7 @@ export default class CommunitySupportApiClient extends RestClient {
   getSurveyQuestions(
     caseReference: string,
     survey: string,
-    group: string,
+    ordinal: number,
     username: string,
   ): Promise<QuestionGroupBffDto> {
     switch (survey) {
@@ -910,7 +910,7 @@ export default class CommunitySupportApiClient extends RestClient {
         return this.get(
           {
             ...this.makeUrl('/bff/referral/{caseReference}/report/jcs/questions/{ordinal}', {
-              params: { ordinal: parseInt(group, 10), caseReference },
+              params: { ordinal, caseReference },
             }),
           },
           asSystem(username),
