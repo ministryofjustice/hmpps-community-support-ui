@@ -32,11 +32,10 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
     private readonly questions: QuestionGroupBffDto,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
-    // console.log(JSON.stringify(this.questions, null, 2))
   }
 
   getTemplatePath(): string {
-    return 'referral/reports/jcsStart'
+    return 'referral/reports/surveyQuestions'
   }
 
   buildViewModel(): SurveyQuestionsViewModel {
@@ -48,10 +47,9 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
       description,
       next: next || null,
       navBar: this.getMojSubNavigationArgs(),
-      questions: buildQuestions(questions),
+      questions: buildQuestions(content, questions),
       button: {
         text: content.buttonText,
-        href: '#',
       },
     }
   }
@@ -64,8 +62,13 @@ const buildRadioQuestion = (question: SurveyQuestion, error: boolean = false): R
   questionType: 'radios',
   name: question.id,
   fieldset: {
-    legend: { text: question.text },
+    legend: {
+      text: question.text,
+      isPageHeading: true,
+      classes: 'govuk-fieldset__legend--m',
+    },
   },
+  classes: 'govuk-radios--inline',
   hint: question.hint ? { text: question.hint } : null,
   items: buildRadioItems(question.possibleAnswers),
   errorMessage: error ? { text: question.errorMessage } : null,
@@ -74,12 +77,26 @@ const buildRadioQuestion = (question: SurveyQuestion, error: boolean = false): R
 const buildDropDownItems = (answers: PossibleAnswer[]): GovukFrontendSelectItem[] =>
   answers.toSorted((a, b) => a.orderNumber - b.orderNumber).map(answer => ({ value: answer.id, text: answer.value }))
 
-const buildDropDownQuestion = (question: SurveyQuestion, error: boolean = false): DropDown => ({
+const buildDropDownQuestion = (
+  defaultOptionValue: string,
+  question: SurveyQuestion,
+  error: boolean = false,
+): DropDown => ({
   questionType: 'dropdown',
   name: question.id,
-  label: { text: question.text },
+  label: {
+    text: question.text,
+    isPageHeading: true,
+    classes: 'govuk-fieldset__legend--m',
+  },
   hint: question.hint ? { text: question.hint } : null,
-  items: buildDropDownItems(question.possibleAnswers),
+  items: [
+    {
+      value: '',
+      text: defaultOptionValue,
+      selected: true,
+    } as GovukFrontendSelectItem,
+  ].concat(buildDropDownItems(question.possibleAnswers)),
   errorMessage: error ? { text: question.errorMessage } : null,
 })
 
@@ -88,22 +105,28 @@ const buildFreeTextQuestion = (question: SurveyQuestion, error: boolean = false)
   name: question.id,
   spellcheck: true,
   rows: '5',
-  label: { text: question.text },
+  label: {
+    text: question.text,
+    isPageHeading: true,
+    classes: 'govuk-fieldset__legend--m',
+  },
   hint: question.hint ? { text: question.hint } : null,
   errorMessage: error ? { text: question.errorMessage } : null,
 })
 
-const buildQuestion = (question: SurveyQuestion): QuestionViewModel => {
-  switch (question.answerType) {
-    case 'RADIO':
-      return buildRadioQuestion(question)
-    case 'DROPDOWN':
-      return buildDropDownQuestion(question)
-    case 'FREE_TEXT':
-    default:
-      return buildFreeTextQuestion(question)
+const buildQuestion =
+  (content: Record<string, string>) =>
+  (question: SurveyQuestion): QuestionViewModel => {
+    switch (question.answerType) {
+      case 'RADIO':
+        return buildRadioQuestion(question)
+      case 'DROPDOWN':
+        return buildDropDownQuestion(content.dropDownDefault, question)
+      case 'FREE_TEXT':
+      default:
+        return buildFreeTextQuestion(question)
+    }
   }
-}
 
-const buildQuestions = (questions: SurveyQuestion[]): QuestionViewModel[] =>
-  questions.toSorted((a, b) => a.orderNumber - b.orderNumber).map(buildQuestion)
+const buildQuestions = (content: Record<string, string>, questions: SurveyQuestion[]): QuestionViewModel[] =>
+  questions.toSorted((a, b) => a.orderNumber - b.orderNumber).map(buildQuestion(content))

@@ -953,6 +953,7 @@
         "id": {
           "id": {
             "pageTitle": "Reports - Community Support",
+            "dropDownDefault": "Choose a score",
             "buttonText": "Continue"
           }
         }
