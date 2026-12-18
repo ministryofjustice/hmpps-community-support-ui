@@ -2,6 +2,7 @@ import { GovukFrontendRadios } from '@govuk-frontend'
 import { SentenceCandidate, SentenceCandidates } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class SentenceSelectionPresenter extends PresenterBase<object> {
   constructor(
@@ -27,7 +28,7 @@ export default class SentenceSelectionPresenter extends PresenterBase<object> {
     }
     return {
       ...content,
-      backLink: { href: '/referral/task-list/service-days' },
+      backLink: { href: pageRoutes.draftReferral.serviceDays.url() },
       radios,
       hasCandidates: Boolean(this.data?.candidates.length),
       error: this.error,

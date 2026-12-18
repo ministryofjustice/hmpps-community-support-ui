@@ -5,6 +5,7 @@ import { NeedsAnInterpreterContent, NeedsAnInterpreterViewModel } from './NeedsA
 import { GovukFrontendRadiosWithConditional } from '../../@types/govukFrontend/derived'
 import { buildTextarea, not, TriState, yesNoSelectionToTriState } from '../../utils/utils'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import pageRoutes from '../../routes/pageRoutes'
 
 type LanguageSelection = NeedsInterpreterBffResponseDto['language']
 
@@ -89,7 +90,7 @@ export default class NeedsAnInterpreterPresenter extends PresenterBase<NeedsAnIn
     return {
       pageTitle: content.pageTitle,
       backLink: {
-        href: content.backlink,
+        href: pageRoutes.draftReferral.additionalSupportNeeds.url(),
       },
       radios: buildRadiosWithSelection(content, this.data.language, firstName, this.validationErrors.messages),
       button: {
