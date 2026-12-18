@@ -79,6 +79,7 @@ import type {
   IcsFeedbackHowSessionTookPlaceBffDto,
   SentenceCandidates,
   JcsStartBffDto,
+  QuestionGroupBffDto,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
@@ -896,5 +897,26 @@ export default class CommunitySupportApiClient extends RestClient {
       },
       asSystem(username),
     )
+  }
+
+  getSurveyQuestions(
+    caseReference: string,
+    survey: string,
+    ordinal: number,
+    username: string,
+  ): Promise<QuestionGroupBffDto> {
+    switch (survey) {
+      case 'jcs':
+        return this.get(
+          {
+            ...this.makeUrl('/bff/referral/{caseReference}/report/jcs/questions/{ordinal}', {
+              params: { ordinal, caseReference },
+            }),
+          },
+          asSystem(username),
+        )
+      default:
+        return Promise.reject(new Error('unknown survey type'))
+    }
   }
 }
