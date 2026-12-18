@@ -2341,6 +2341,8 @@ export interface components {
     QuestionGroupBffDto: {
       /** Format: int32 */
       next?: number | null
+      /** Format: int32 */
+      previous?: number | null
       groupName: string
       description?: string | null
       questions: components['schemas']['Question'][]
