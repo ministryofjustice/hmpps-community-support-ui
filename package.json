@@ -71,7 +71,7 @@
   "overrides": {
     "moment": "^2.31.0",
     "@opentelemetry/instrumentation-http": "^0.222.0",
-    "cross-spawn": "^7.0.7",
+    "cross-spawn": "^8.0.0",
     "tar": "^8.0.0",
     "glob": "^14.0.7",
     "jest": {
