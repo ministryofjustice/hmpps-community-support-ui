@@ -153,6 +153,7 @@ describe('ReferralAppointmentsPresenter', () => {
       upcomingAppointments: [
         {
           id: 'appointment-id',
+          icsFeedbackId: 'feedback-id',
           label: 'Contact session',
           appointmentDate: '2026-10-09',
           appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
@@ -172,10 +173,13 @@ describe('ReferralAppointmentsPresenter', () => {
     expect(row[4]).toEqual({
       classes: 'govuk-table__cell--numeric',
       html: actions
-        .map(
-          action =>
-            `<a href="${status === 'NEEDS_FEEDBACK' ? `/ics-feedback/${caseReference}/appointment-id/attendance` : '#'}">${action}</a>`,
-        )
+        .map(action => {
+          let href = '#'
+          if (status === 'NEEDS_FEEDBACK') href = `/ics-feedback/${caseReference}/appointment-id/attendance`
+          if (action === 'View feedback') href = `/ics-feedback/${caseReference}/session/feedback-id`
+          if (action === 'View session details') href = `/ics-feedback/${caseReference}/session/feedback-id/details`
+          return `<a href="${href}">${action}</a>`
+        })
         .join('<br> '),
       attributes: { 'data-sort-value': text },
     })
@@ -192,6 +196,7 @@ describe('ReferralAppointmentsPresenter', () => {
             pastAppointments: [
               {
                 id: 'appointment-id',
+                icsFeedbackId: 'feedback-id',
                 label,
                 appointmentDate: '2026-10-09',
                 appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
@@ -203,9 +208,35 @@ describe('ReferralAppointmentsPresenter', () => {
         ).buildViewModel().pastAppointmentsTable.rows
 
       expect(buildRows('Initial contact session')[0][4]).toMatchObject({
-        html: '<a href="#">Reschedule</a><br> <a href="#">View feedback</a>',
+        html: `<a href="#">Reschedule</a><br> <a href="/ics-feedback/${caseReference}/session/feedback-id">View feedback</a>`,
       })
-      expect(buildRows('Contact session')[0][4]).toMatchObject({ html: '<a href="#">View feedback</a>' })
+      expect(buildRows('Contact session')[0][4]).toMatchObject({
+        html: `<a href="/ics-feedback/${caseReference}/session/feedback-id">View feedback</a>`,
+      })
+    },
+  )
+
+  it.each(['COMPLETED', 'DID_NOT_ATTEND', 'DID_NOT_HAPPEN', 'CHANGED'] as const)(
+    'does not show a feedback link for %s without a feedback ID',
+    status => {
+      const response: ReferralAppointmentsBffResponseDto = {
+        personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+        upcomingAppointments: [],
+        pastAppointments: [
+          {
+            id: 'appointment-id',
+            icsFeedbackId: null,
+            label: 'Contact session',
+            appointmentDate: '2026-10-09',
+            appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
+            appointmentStatus: status,
+          },
+        ],
+      }
+
+      const [row] = new ReferralAppointmentsPresenter(response, caseReference).buildViewModel().pastAppointmentsTable
+        .rows
+      expect(row[4]).toMatchObject({ html: '' })
     },
   )
 

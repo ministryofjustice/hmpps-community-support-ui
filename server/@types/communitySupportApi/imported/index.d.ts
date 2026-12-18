@@ -2405,6 +2405,8 @@ export interface components {
     ReferralAppointmentSummaryDto: {
       /** Format: uuid */
       id: string
+      /** Format: uuid */
+      icsFeedbackId?: string | null
       label: string
       /** Format: date */
       appointmentDate: string
