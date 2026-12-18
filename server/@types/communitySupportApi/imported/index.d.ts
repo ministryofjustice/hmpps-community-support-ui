@@ -2335,7 +2335,7 @@ export interface components {
       /** Format: int32 */
       orderNumber: number
       /** @enum {string} */
-      answerType: 'CHOICE' | 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
+      answerType: 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
       possibleAnswers: components['schemas']['PossibleAnswer'][]
     }
     QuestionGroupBffDto: {
