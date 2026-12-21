@@ -5,6 +5,7 @@ import dateFormat from '../../utils/dateFormat'
 import { RiskSummaryContent, RiskSummaryRow, RiskSummaryRowCard, RiskSummaryViewModel } from './RiskSummaryViewModel'
 import { trimOrDefault } from '../../utils/utils'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class RiskSummaryPresenter extends PresenterBase<RiskSummaryViewModel> {
   constructor(
@@ -96,14 +97,17 @@ export default class RiskSummaryPresenter extends PresenterBase<RiskSummaryViewM
   }
 
   buildViewModel(): RiskSummaryViewModel {
-    const content = this.globalContent().referral.taskList.viewRiskSummary
+    const content = {
+      ...this.globalContent().referral.taskList.viewRiskSummary,
+      changeHref: pageRoutes.draftReferral.editRiskSummary.url(),
+    }
     const { crn, dateOfBirth } = this.risk
     const dobDate = new Date(dateOfBirth)
     const age = differenceInYears(new Date(), dobDate)
 
     return {
       pageTitle: content.pageTitle,
-      backLink: { href: content.backLink },
+      backLink: { href: pageRoutes.draftReferral.taskList.url() },
       heading: this.getFullName(),
       subheading: content.pageSubHeader,
       crnLabel: content.crnLabel,

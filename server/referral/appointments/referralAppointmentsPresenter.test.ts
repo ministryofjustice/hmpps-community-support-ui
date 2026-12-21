@@ -1,8 +1,100 @@
 import type { ReferralAppointmentsBffResponseDto } from '@community-support-api'
 import ReferralAppointmentsPresenter from './referralAppointmentsPresenter'
+import { globalContent } from '../../../assets/content/GlobalContent'
 
 describe('ReferralAppointmentsPresenter', () => {
   const caseReference = 'AB1234CD'
+
+  it('builds request-specific booking and feedback URLs without modifying shared content', () => {
+    const before = structuredClone(globalContent.referral.id.appointments)
+    const response: ReferralAppointmentsBffResponseDto = {
+      personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+      upcomingAppointments: [
+        {
+          id: 'APPT /?%#&',
+          label: 'Initial contact session',
+          appointmentDate: '2026-10-09',
+          appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
+          appointmentStatus: 'NEEDS_FEEDBACK',
+        },
+      ],
+      pastAppointments: [],
+    }
+    const first = new ReferralAppointmentsPresenter(response, 'CASE-1').buildViewModel()
+    const second = new ReferralAppointmentsPresenter(response, 'CASE-2').buildViewModel()
+    expect(first.createAppointmentButton.href).toBe('/referral/CASE-1/create-an-appointment/appointment-type')
+    expect(first.upcomingAppointmentsTable.rows[0][4].html).toBe(
+      '<a href="/ics-feedback/CASE-1/APPT%20%2F%3F%25%23%26/attendance">Add feedback</a>',
+    )
+    expect(second.upcomingAppointmentsTable.rows[0][4].html).toBe(
+      '<a href="/ics-feedback/CASE-2/APPT%20%2F%3F%25%23%26/attendance">Add feedback</a>',
+    )
+    const raw = new ReferralAppointmentsPresenter(response, 'CASE /?%#&').buildViewModel()
+    expect(raw.createAppointmentButton.href).toBe(
+      '/referral/CASE%20%2F%3F%25%23%26/create-an-appointment/appointment-type',
+    )
+    expect(raw.upcomingAppointmentsTable.rows[0][4].html).toContain(
+      '/ics-feedback/CASE%20%2F%3F%25%23%26/APPT%20%2F%3F%25%23%26/attendance',
+    )
+    expect(globalContent.referral.id.appointments).toEqual(before)
+  })
+
+  it('preserves empty or undefined segments while encoding other segments', () => {
+    const response: ReferralAppointmentsBffResponseDto = {
+      personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+      upcomingAppointments: [
+        {
+          id: '',
+          label: 'Initial contact session',
+          appointmentDate: '2026-10-09',
+          appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
+          appointmentStatus: 'NEEDS_FEEDBACK',
+        },
+      ],
+      pastAppointments: [],
+    }
+    const model = new ReferralAppointmentsPresenter(response, 'CASE/1').buildViewModel()
+    expect(model.upcomingAppointmentsTable.rows[0][4].html).toBe(
+      '<a href="/ics-feedback/CASE%2F1//attendance">Add feedback</a>',
+    )
+    const missingCase = new ReferralAppointmentsPresenter(response, undefined as unknown as string).buildViewModel()
+    expect(missingCase.createAppointmentButton.href).toBe('/referral/undefined/create-an-appointment/appointment-type')
+    expect(missingCase.upcomingAppointmentsTable.rows[0][4].html).toBe(
+      '<a href="/ics-feedback/undefined//attendance">Add feedback</a>',
+    )
+  })
+
+  it('uses custom appointment content without changing shared content', () => {
+    const before = structuredClone(globalContent)
+    const customContent = structuredClone(globalContent)
+    customContent.referral.id.appointments.bookAppointmentHref = '/custom/book/{{ id }}'
+    customContent.referral.id.appointments.statuses.NEEDS_FEEDBACK.actions[0].href =
+      '/custom/feedback/{{ caseId }}/{{ appointmentId }}'
+    class CustomContentPresenter extends ReferralAppointmentsPresenter {
+      protected globalContent(): typeof globalContent {
+        return customContent
+      }
+    }
+    const response: ReferralAppointmentsBffResponseDto = {
+      personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+      upcomingAppointments: [
+        {
+          id: 'APPT-1',
+          label: 'Initial contact session',
+          appointmentDate: '2026-10-09',
+          appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
+          appointmentStatus: 'NEEDS_FEEDBACK',
+        },
+      ],
+      pastAppointments: [],
+    }
+    const model = new CustomContentPresenter(response, 'CASE-1').buildViewModel()
+    expect(model.createAppointmentButton.href).toBe('/custom/book/CASE-1')
+    expect(model.upcomingAppointmentsTable.rows[0][4].html).toBe(
+      '<a href="/custom/feedback/CASE-1/APPT-1">Add feedback</a>',
+    )
+    expect(globalContent).toEqual(before)
+  })
 
   const scheduledCells = [
     {

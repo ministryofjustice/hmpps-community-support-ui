@@ -12,6 +12,7 @@ import {
 import { trimOrDefault } from '../../utils/utils'
 import { govFrontendSummaryListRow } from '../../utils/viewUtils'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 type ContactAddress = ConfirmPersonDetailsBffDto['contactDetails']['address']
 
@@ -148,7 +149,7 @@ export default class ConfirmPersonalDetailsPresenter extends PresenterBase<Confi
       personal: this.buildPersonalDetails(content.personalDetailsCard, content.defaultFieldValue),
       equality: this.buildEqualityDetails(content.equalityMonitoringCard, content.defaultFieldValue),
       contact: this.buildContactDetails(content.contactDetailsCard, content.defaultFieldValue),
-      backLink: { href: content.backLink.replace('{{ id }}', this.data.personalDetails.crn) },
+      backLink: { href: pageRoutes.draftReferral.taskList.url() },
       warning: { text: content.warningText, iconFallbackText: content.warningText },
       button: {
         text: content.buttonText,

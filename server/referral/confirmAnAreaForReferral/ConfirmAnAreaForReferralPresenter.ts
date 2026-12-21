@@ -3,6 +3,7 @@ import PresenterBase from '../../presenter/presenterBase'
 import { ConfirmAnAreaForReferralViewModel } from './ConfirmAnAreaForReferralViewModel'
 import { trimOrDefault } from '../../utils/utils'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class ConfirmAnAreaForReferralPresenter extends PresenterBase<ConfirmAnAreaForReferralViewModel> {
   constructor(
@@ -24,17 +25,17 @@ export default class ConfirmAnAreaForReferralPresenter extends PresenterBase<Con
     const areaCovered = trimOrDefault(this.providerDetails.contractArea, content.defaultFieldValue)
 
     return {
-      backLink: { href: content.backLink },
+      backLink: { href: pageRoutes.draftReferral.selectArea.url() },
       pageTitle: content.pageTitle.replace('{{ areaName }}', areaCovered),
       heading: this.getFullName(),
       pageCaption: content.pageCaption.replace('{{ CRN }}', crn).replace('{{ DOB }}', dateOfBirth),
-      submitHref: '/referral/task-list/confirm-an-area-for-referral',
+      submitHref: pageRoutes.draftReferral.confirmArea.url(),
       card: {
         heading: content.cardHeading.replace('{{ areaName }}', areaCovered),
         primaryAction: { text: content.buttonText },
         secondaryAction: {
           text: content.selectDifferentAreaText,
-          href: content.selectDifferentAreaHref,
+          href: pageRoutes.draftReferral.selectArea.url(),
           style: 'link',
         },
       },

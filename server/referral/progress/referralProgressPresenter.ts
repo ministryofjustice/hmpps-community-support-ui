@@ -10,9 +10,21 @@ import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLa
 import { ReferralProgressContent, ReferralProgressViewModel } from './referralProgressViewModel'
 import { ReferralProgressBannerContent } from './ReferralProgressBannerContent'
 import type { AuthSource } from '../../interfaces/hmppsUser'
+import pageRoutes from '../../routes/pageRoutes'
+import buildPageUrlAllowingMissingParams from '../buildPageUrlAllowingMissingParams'
 
 type StatusKey = ReferralAppointmentHistory['status'] | 'NOT_SCHEDULED'
 type StatusConfig = { label: string; tagClass: string; actions: { label: string; href: string }[] }
+
+const scheduleUrl = (caseReference: string): string =>
+  buildPageUrlAllowingMissingParams(
+    pageRoutes.appointment.appointmentDetails,
+    { caseRefId: caseReference },
+    { session: 'ICS' },
+  )
+
+const feedbackUrl = (caseReference: string, icsFeedbackId: string): string =>
+  buildPageUrlAllowingMissingParams(pageRoutes.icsFeedback.viewFeedback, { caseRefId: caseReference, icsFeedbackId })
 
 const getStatusConfig = (
   caseReference: string,
@@ -23,7 +35,7 @@ const getStatusConfig = (
 ): Record<StatusKey, StatusConfig> => {
   const isProbationPractitioner = authSource === 'delius'
   const rescheduleActions = isProbationPractitioner
-    ? [{ label: 'View feedback', href: `/ics-feedback/${caseReference}/session/${icsFeedbackId}` }]
+    ? [{ label: 'View feedback', href: feedbackUrl(caseReference, icsFeedbackId) }]
     : buildRescheduleActions(caseReference, icsFeedbackId, isCurrent, isProbationPractitioner)
   return {
     NOT_SCHEDULED: {
@@ -34,7 +46,7 @@ const getStatusConfig = (
         : [
             {
               label: 'Schedule session',
-              href: `/referral/${caseReference}/create-an-appointment/appointment-details?session=ICS`,
+              href: scheduleUrl(caseReference),
             },
           ],
     },
@@ -43,7 +55,14 @@ const getStatusConfig = (
       tagClass: 'govuk-tag--blue',
       actions: isProbationPractitioner
         ? []
-        : [{ label: 'View or change details', href: `/referral-details/${caseReference}/ics-view-or-change` }],
+        : [
+            {
+              label: 'View or change details',
+              href: buildPageUrlAllowingMissingParams(pageRoutes.appointment.viewOrChangeIcs, {
+                caseRefId: caseReference,
+              }),
+            },
+          ],
     },
     NEEDS_FEEDBACK: {
       label: 'Needs feedback',
@@ -53,7 +72,10 @@ const getStatusConfig = (
         : [
             {
               label: 'Add attendance and feedback',
-              href: `/ics-feedback/${caseReference}/${appointmentIcsId}/attendance`,
+              href: buildPageUrlAllowingMissingParams(pageRoutes.icsFeedback.attendance, {
+                caseId: caseReference,
+                appointmentId: appointmentIcsId,
+              }),
             },
           ],
     },
@@ -73,14 +95,17 @@ const getStatusConfig = (
       actions: [
         {
           label: 'View session details',
-          href: `/referral-details/${caseReference}/changed-ics-details/${appointmentIcsId}`,
+          href: buildPageUrlAllowingMissingParams(pageRoutes.appointment.changedIcsDetails, {
+            caseRefId: caseReference,
+            icsId: appointmentIcsId,
+          }),
         },
       ],
     },
     COMPLETED: {
       label: 'Completed',
       tagClass: 'govuk-tag--green',
-      actions: [{ label: 'View feedback', href: `/ics-feedback/${caseReference}/session/${icsFeedbackId}` }],
+      actions: [{ label: 'View feedback', href: feedbackUrl(caseReference, icsFeedbackId) }],
     },
   }
 }
@@ -103,11 +128,11 @@ const buildRescheduleActions = (
     ? [
         {
           label: 'Reschedule',
-          href: `/referral/${caseReference}/create-an-appointment/appointment-details?session=ICS`,
+          href: scheduleUrl(caseReference),
         },
-        { label: 'View feedback', href: `/ics-feedback/${caseReference}/session/${icsFeedbackId}` },
+        { label: 'View feedback', href: feedbackUrl(caseReference, icsFeedbackId) },
       ]
-    : [{ label: 'View feedback', href: `/ics-feedback/${caseReference}/session/${icsFeedbackId}` }]
+    : [{ label: 'View feedback', href: feedbackUrl(caseReference, icsFeedbackId) }]
 }
 
 export default class ReferralProgressPresenter extends ReferralLayoutPresenter<ReferralProgressViewModel> {
@@ -131,7 +156,7 @@ export default class ReferralProgressPresenter extends ReferralLayoutPresenter<R
       pageHeader: `${content.pageHeader} ${this.name}`,
       navBar: this.getMojSubNavigationArgs(),
       actionLinkHref: '#',
-      backLink: { href: '/cases-in-progress' },
+      backLink: { href: pageRoutes.cases.inProgress.url() },
       notificationBanner: this.getNotificationBanner(),
       icsAppointmentTable: this.buildIcsAppointmentTable(content, !!latestAppointment),
       historySummary: content.historySummary,
@@ -192,7 +217,7 @@ export default class ReferralProgressPresenter extends ReferralLayoutPresenter<R
     const statusText = this.referralProgress.actionPlanStatus?.status?.statusText ?? ''
     const statusTag = this.referralProgress.actionPlanStatus?.status?.tag
     const statusTagHtml = statusTag ? `<strong class="govuk-tag ${statusTag}">${statusText}</strong>` : statusText
-    const actionPlanLink = `/referral/${this.caseReference}/action-plan`
+    const actionPlanLink = buildPageUrlAllowingMissingParams(pageRoutes.actionPlan.show, { id: this.caseReference })
 
     return {
       attributes: {

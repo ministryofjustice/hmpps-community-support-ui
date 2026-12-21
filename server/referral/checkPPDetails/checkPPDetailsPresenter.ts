@@ -8,6 +8,7 @@ import {
 import PresenterBase from '../../presenter/presenterBase'
 import { CheckPPDetailsContent, CheckPPDetailsViewModel } from './checkPPDetailsViewModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class CheckPPDetailsPresenter extends PresenterBase<CheckPPDetailsViewModel> {
   buildViewModel() {
@@ -44,7 +45,7 @@ export default class CheckPPDetailsPresenter extends PresenterBase<CheckPPDetail
   generateBackLink(content: CheckPPDetailsContent): GovukFrontendBackLink {
     return {
       text: content.backLinkText,
-      href: content.backLinkHref,
+      href: pageRoutes.draftReferral.taskList.url(),
     }
   }
 
