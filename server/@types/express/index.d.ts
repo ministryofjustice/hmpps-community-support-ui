@@ -59,6 +59,13 @@ export interface NoteData {
   durationMinutes?: number
 }
 
+export type ReportData = DttAnswer[]
+
+export type DttAnswer = {
+  questionId: string
+  response: string
+}
+
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields
   interface SessionData {
@@ -81,7 +88,11 @@ export declare module 'express-session' {
     referralProgressBanner?: ReferralProgressBannerContent
     referralDetailsNotification?: ReferralDetailsNotification
     noteAlertType?: 'ADD_CASE_NOTE' | 'ADD_NON_CONTACT_SESSION'
-    icsFeedbackSubmission: IcsFeedbackSubmission & { caseReferenceId: string; appointmentId: string }
+    icsFeedbackSubmission: IcsFeedbackSubmission & {
+      caseReferenceId: string
+      appointmentId: string
+      didSessionTakePlaceAsPlanned?: boolean
+    }
     retrospectiveBooking?: { caseReference: string; appointmentIcsId: string }
     draftReferralId: string
     personId: string
@@ -107,6 +118,7 @@ export declare module 'express-session' {
     createdAppointmentMessage?: { title: string; message: string }
     appointmentFeedbackMessage?: { caseReference: string }
     note?: NoteData
+    reportData?: ReportData
   }
 }
 

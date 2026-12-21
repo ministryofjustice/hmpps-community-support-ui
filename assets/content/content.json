@@ -928,7 +928,34 @@
           "viewLinkText": "View report",
           "readFullNoteLinkText": "Read full note",
           "addNoteButtonText": "Add report",
-          "subheading": "Added reports"
+          "subheading": "Added reports",
+          "links": {
+            "addReport": "/referral/{{ caseReference }}/report/add/justice-capital-survey",
+            "viewReport": "/referral/{{ caseReference }}/report/{{ reportId }}"
+          }
+        },
+        "add": {
+          "justice-capital-survey": {
+            "pageTitle": "Reports - Community Support",
+            "title": "Justice capital survey",
+            "introduction": "Use this survey to add {{ name }}'s answers about their quality of life, wellbeing and personal, social and community capital.",
+            "whatHappensNext": {
+              "heading": "What happens next",
+              "description": "After you submit the survey, you can view the survey report. This includes:",
+              "items": ["quality of life and wellbeing scores", "capital justice results"]
+            },
+            "buttonText": "Start",
+            "links": {
+              "start": "/referral/{{ caseReference }}/report/{{ survey }}/{{ group }}"
+            }
+          }
+        },
+        "id": {
+          "id": {
+            "pageTitle": "Reports - Community Support",
+            "dropDownDefault": "Choose a score",
+            "buttonText": "Continue"
+          }
         }
       }
     },
@@ -1484,6 +1511,46 @@
         "yesText": "Yes",
         "noText": "No"
       },
+      "howSessionTookPlace": {
+        "pageHeader": "How did the ICS take place?",
+        "submitButtonText": "Continue",
+        "backLink": "/ics-feedback/{{ caseRef }}/did-session-take-place",
+        "groupHeadings": {
+          "inPerson": "In person",
+          "remote": "Remote"
+        },
+        "radioItems": {
+          "phone": {
+            "text": "Phone call",
+            "label": "Reason session is not in person"
+          },
+          "video": {
+            "text": "Video call",
+            "label": "Reason session is not in person"
+          },
+          "prison": {
+            "text": "Prison",
+            "label": "Select prison"
+          },
+          "probation": {
+            "text": "Probation office",
+            "label": "Select probation office"
+          },
+          "somewhereElse": {
+            "text": "Another address",
+            "addressLabels": {
+              "address1": "Address line 1",
+              "address2": "Address line 2 (optional)",
+              "townOrCity": "Town or city",
+              "county": "County (optional)",
+              "postcode": "Postcode"
+            }
+          },
+          "inPerson": {
+            "text": "In person"
+          }
+        }
+      },
       "attendance": {
         "pageHeader": "ICS attendance",
         "description": "The date and time of the session are a permanent record of where this person was. If the session started late, you must record this as part of the feedback.",
@@ -1880,7 +1947,8 @@
           }
         },
         "submitButtonText": "Continue",
-        "backLinkHref": "/ics-feedback/{{ id }}/did-session-take-place"
+        "backLinkDidSessionTakePlaceHref": "/ics-feedback/{{ id }}/did-session-take-place",
+        "backLinkHowSessionTookPlaceHref": "/ics-feedback/{{ id }}/how-session-took-place"
       },
       "whyDidTheSessionNotHappen": {
         "whyDidSessionNotHappenRadio": {

@@ -258,10 +258,6 @@ export default class ReferralService {
     return this.communitySupportApiClient.saveRiskInformation(referralId, riskInformation, username)
   }
 
-  savePersonalDetailsConfirmed(draftReferralId: string, username: string): Promise<void> {
-    return this.communitySupportApiClient.savePersonalDetailsConfirmed(draftReferralId, username)
-  }
-
   getPersonNeeds(draftReferralId: string, username: string): Promise<ReferralCriminogenicNeedsDto> {
     return this.communitySupportApiClient.getPersonNeeds(draftReferralId, username)
   }
@@ -318,11 +314,8 @@ export default class ReferralService {
     return this.communitySupportApiClient.updateServiceEndDatePage(referralId, data, username)
   }
 
-  getCommunitySupportServiceProviders(
-    personDetailsId: string,
-    username: string,
-  ): Promise<CommunitySupportServicesProvider> {
-    return this.communitySupportApiClient.getCommunitySupportServiceProviders(personDetailsId, username)
+  getCommunitySupportServiceProviders(username: string): Promise<CommunitySupportServicesProvider> {
+    return this.communitySupportApiClient.getCommunitySupportServiceProviders(username)
   }
 
   submitAdditionalSupportNeeds(data: AdditionalSupportNeedsRequest, referralId: string, username: string) {

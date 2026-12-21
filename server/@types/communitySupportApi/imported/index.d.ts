@@ -840,6 +840,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/ics/{icsId}/details': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get ICS appointment details and appointment history
+     * @description Returns details of an ICS appointment and the history of other ICS appointments for the referral
+     */
+    get: operations['getIcsAppointmentDetails']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/ics-change-details': {
     parameters: {
       query?: never
@@ -2335,12 +2355,14 @@ export interface components {
       /** Format: int32 */
       orderNumber: number
       /** @enum {string} */
-      answerType: 'CHOICE' | 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
+      answerType: 'RADIO' | 'DROPDOWN' | 'FREE_TEXT'
       possibleAnswers: components['schemas']['PossibleAnswer'][]
     }
     QuestionGroupBffDto: {
       /** Format: int32 */
       next?: number | null
+      /** Format: int32 */
+      previous?: number | null
       groupName: string
       description?: string | null
       questions: components['schemas']['Question'][]
@@ -2379,6 +2401,24 @@ export interface components {
       fullName: string
       appointmentDetails?: components['schemas']['AppointmentDetailsDto'] | null
       otherAppointmentMethods?: string[] | null
+    }
+    IcsAppointmentDetailsBffDto: {
+      bookedByName: string
+      bookedByEmailAddress: string
+      /** Format: date */
+      date: string
+      startTime: components['schemas']['AppointmentTimeResponse']
+      sessionMethod: components['schemas']['SessionMethod']
+      sessionCommunications: string[]
+      icsHistory: components['schemas']['IcsAppointmentHistoryItemDto'][]
+    }
+    IcsAppointmentHistoryItemDto: {
+      /** Format: uuid */
+      appointmentIcsId: string
+      /** Format: date-time */
+      dateAndTime: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'NEEDS_FEEDBACK' | 'COMPLETED' | 'CHANGED' | 'DID_NOT_ATTEND' | 'DID_NOT_HAPPEN'
     }
     IcsChangeDetailsBffDto: {
       firstName: string
@@ -4718,6 +4758,38 @@ export interface operations {
         }
       }
       /** @description Appointment not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsAppointmentDetails: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        icsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description ICS appointment details and history */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IcsAppointmentDetailsBffDto']
+        }
+      }
+      /** @description Referral or ICS appointment not found */
       404: {
         headers: {
           [name: string]: unknown

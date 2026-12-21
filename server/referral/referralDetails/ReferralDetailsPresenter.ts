@@ -16,6 +16,8 @@ import {
 import { trimOrDefault } from '../../utils/utils'
 import { govFrontendSummaryListRow, createMailtoLink } from '../../utils/viewUtils'
 import { ReferralDetailsNotification } from './ReferralDetailsNotification'
+import pageRoutes from '../../routes/pageRoutes'
+import buildPageUrlAllowingMissingParams from '../buildPageUrlAllowingMissingParams'
 
 export interface ReferralDetailsViewModel {
   name: string
@@ -46,7 +48,9 @@ export default class ReferralDetailsPresenter extends ReferralLayoutPresenter<Re
     private readonly notification?: ReferralDetailsNotification,
   ) {
     super(ReferralNavigationValues.caseDetailsTab, referralDetails.referenceNumber)
-    this.assignReferralHref = `/referral/${referralDetails.id}/assign`
+    this.assignReferralHref = buildPageUrlAllowingMissingParams(pageRoutes.referral.assign, {
+      identifier: referralDetails.id,
+    })
     this.age = differenceInYears(this.today, new Date(referralDetails.personDetailsTableData.dateOfBirth))
   }
 
@@ -198,10 +202,12 @@ export default class ReferralDetailsPresenter extends ReferralLayoutPresenter<Re
       equality: this.buildEqualityDetails(content.equalityMonitoringCard, content.defaultFieldValue),
       contact: this.buildContactDetails(content.contactDetailsCard, content.defaultFieldValue),
       referral: this.buildReferralDetails(content.referralDetailsCard, content.defaultFieldValue),
-      backLink: { href: '/unassigned-cases' },
+      backLink: { href: pageRoutes.cases.unassigned.url() },
       withdrawReferralHref: this.referralDetails.withdrawReferral
         ? null
-        : `/referral/${this.referralDetails.referenceNumber}/withdraw`,
+        : buildPageUrlAllowingMissingParams(pageRoutes.withdrawal.reason, {
+            caseIdentifier: this.referralDetails.referenceNumber,
+          }),
       withdrawReferralLinkText: content.withdrawReferralLinkText,
     }
   }

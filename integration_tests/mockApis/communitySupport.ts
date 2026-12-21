@@ -145,6 +145,23 @@ const stubGetIcsFeedbackExistingSupportNeeds = (caseRefId: string, referralSuppo
     referralSupportNeeds,
   })
 
+const stubGetIcsFeedbackHowSessionTookPlace = (
+  caseRefId: string,
+  icsId: string,
+  probationOffices: ProbationOffice[],
+): SuperAgentRequest =>
+  stubFor({
+    request: {
+      method: 'GET',
+      urlPath: `/community-support/bff/ics-feedback/${caseRefId}/ics/${icsId}/how-session-took-place`,
+    },
+    response: {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      jsonBody: { probationOffices },
+    },
+  })
+
 const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) =>
   stubPostIcsFeedbackPage<IcsFeedbackSessionDetailsBffDto>(caseRefId, 'session-details', appointment.appointmentIcsId, {
     referralFirstName: appointment.referralFirstName,
@@ -220,6 +237,7 @@ export default {
   stubGetIcsFeedbackAttendance,
   stubGetIcsFeedbackExistingSupportNeeds,
   stubGetIcsFeedbackSessionDetails,
+  stubGetIcsFeedbackHowSessionTookPlace,
   stubGetIcsViewOrChange,
   stubGetIcsChangeDetails,
   stubGetIcsChangeReason,

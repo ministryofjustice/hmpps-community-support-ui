@@ -127,11 +127,27 @@ describe('FoundPersonPresenter', () => {
         'Enter a different CRN or prison number',
       )
       expect(renderData.content.staticContent.enterDifferentIdentifierLinkHref).toBe('/referral/new/find-a-person')
+      expect(renderData.content.staticContent.continueButtonLink).toBe('/referral/new/confirm-person')
 
       expect(res.render).toHaveBeenCalledWith(
         'referral/foundPerson',
         expect.objectContaining({} as FoundPersonViewModel),
       )
+    })
+
+    it('creates independent content for each request without changing shared content', () => {
+      const originalContent = { ...globalContent.referral.new.findAPerson }
+      const presenter = new FoundPersonPresenter(PersonFactory.build())
+      presenter.renderPage(res)
+      presenter.renderPage(res)
+
+      const first = (res.render as jest.Mock).mock.calls[0][1].content as FoundPersonViewModel
+      const second = (res.render as jest.Mock).mock.calls[1][1].content as FoundPersonViewModel
+      expect(first.staticContent).not.toBe(globalContent.referral.new.findAPerson)
+      expect(first.staticContent).not.toBe(second.staticContent)
+      first.staticContent.continueButtonLink = '/changed-for-one-request'
+      expect(second.staticContent.continueButtonLink).toBe('/referral/new/confirm-person')
+      expect(globalContent.referral.new.findAPerson).toEqual(originalContent)
     })
 
     it('should render the CRN row when the search matches the CRN regex', () => {

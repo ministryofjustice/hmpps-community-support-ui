@@ -104,6 +104,7 @@ type IcsFeedbackIdentifiedAdditionalNeedsBffDto = components['schemas']['IcsFeed
 type IcsFeedbackHowTheyTriedToContactThePersonBffDto =
   components['schemas']['IcsFeedbackHowTheyTriedToContactThePersonBffDto']
 type IcsFeedbackDidSessionTakePlaceBffDto = components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
+type IcsFeedbackHowSessionTookPlaceBffDto = components['schemas']['IcsFeedbackHowSessionTookPlaceBffDto']
 type IcsFeedbackCheckAnswersBffDto = components['schemas']['IcsFeedbackCheckAnswersBffDto']
 type IcsFeedbackAttendanceBffDto = components['schemas']['IcsFeedbackAttendanceBffDto']
 type IcsFeedbackSessionDetailsBffDto = components['schemas']['IcsFeedbackSessionDetailsBffDto']
@@ -113,6 +114,10 @@ type IcsChangeReasonBffDto = components['schemas']['IcsChangeReasonBffDto']
 type ActionPlanSummaryNeed = components['schemas']['ActionPlanSummaryNeed']
 type SentenceCandidates = components['schemas']['SentenceCandidatesDto']
 type SentenceCandidate = components['schemas']['SentenceCandidateDto']
+type JcsStartBffDto = components['schemas']['JcsStartBffDto']
+type QuestionGroupBffDto = components['schemas']['QuestionGroupBffDto']
+type SurveyQuestion = components['schemas']['Question']
+type PossibleAnswer = components['schemas']['PossibleAnswer']
 
 export type {
   Referral,
@@ -218,7 +223,12 @@ export type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  IcsFeedbackHowSessionTookPlaceBffDto,
   SentenceCandidate,
   SentenceCandidates,
   ActionPlanSummaryNeed,
+  JcsStartBffDto,
+  QuestionGroupBffDto,
+  SurveyQuestion,
+  PossibleAnswer,
 }

@@ -21,6 +21,7 @@ import {
   ProbationPractitionerDetailsCard,
 } from './checkReferralInformationViewModel'
 import { booleanToTriState, showTriState, yesOrNo } from '../../utils/utils'
+import pageRoutes from '../../routes/pageRoutes'
 
 type IdentifierRow = {
   label: string
@@ -168,9 +169,9 @@ export default class CheckReferralInformationPresenter extends PresenterBase<Che
         content.probationPractitionerDetailsCard,
         content.notAvailable,
       ),
-      backLink: { href: content.backLink },
+      backLink: { href: pageRoutes.draftReferral.taskList.url() },
       submitButton: { text: content.submitButtonText, classes: 'govuk-!-margin-top-6' },
-      submitHref: `/referral/${this.draftReferralDetails.id}/submit-referral-information`,
+      submitHref: pageRoutes.draftReferral.submitReferralInformation.url({ referralId: this.draftReferralDetails.id }),
     }
   }
 

@@ -10,6 +10,7 @@ import {
 } from './EditRiskSummaryViewModel'
 import { trimOrDefault } from '../../utils/utils'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class EditRiskSummaryPresenter extends PresenterBase<EditRiskSummaryViewModel> {
   constructor(private readonly risk: CommunitySupportRiskDto) {
@@ -84,7 +85,7 @@ export default class EditRiskSummaryPresenter extends PresenterBase<EditRiskSumm
 
     return {
       pageTitle: content.pageTitle,
-      backLink: { href: content.backLink },
+      backLink: { href: pageRoutes.draftReferral.riskSummary.url() },
       heading: this.getFullName(),
       subheading: content.pageHeader,
       crnLabel: content.crnLabel,
@@ -101,7 +102,7 @@ export default class EditRiskSummaryPresenter extends PresenterBase<EditRiskSumm
         preventDoubleClick: true,
         type: 'submit',
       },
-      submitHref: content.submitHref,
+      submitHref: pageRoutes.draftReferral.editRiskSummary.url(),
     }
   }
 

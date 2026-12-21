@@ -72,7 +72,7 @@ describe('AddContactDetailsPresenter', () => {
       const viewModel = presenter.buildViewModel()
       expect(viewModel.backLinkArgs).toEqual({
         text: 'Back',
-        href: globalContent.referral.new.addContactDetails.ppBackLinkHref,
+        href: '/referral/task-list/check-probation-practitioner-details',
       })
     })
   })
