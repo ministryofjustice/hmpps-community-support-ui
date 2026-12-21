@@ -1,4 +1,4 @@
-import { JcsStartBffDto } from '@community-support-api'
+import { JcsStartBffDto, QuestionGroupBffDto } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 
 // TODO remove this -- Hannah
@@ -42,5 +42,14 @@ export default class ReportService {
 
   getStartJusticeCapitalSurvey(caseReference: string, username: string): Promise<JcsStartBffDto> {
     return this.communitySupportApiClient.getStartJusticeCapitalSurvey(caseReference, username)
+  }
+
+  getSurveyQuestions(
+    caseReference: string,
+    survey: string,
+    group: number,
+    username: string,
+  ): Promise<QuestionGroupBffDto> {
+    return this.communitySupportApiClient.getSurveyQuestions(caseReference, survey, group, username)
   }
 }

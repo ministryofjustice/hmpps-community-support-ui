@@ -82,8 +82,9 @@ import HowSessionTookPlacePresenter from './howSessionTookPlace/howSessionTookPl
 import {
   buildFormDataFromSession,
   buildHowSessionTookPlace,
-  buildPlannedSessionMethod,
+  buildIcsFeedbackSubmission,
 } from './howSessionTookPlace/howSessionTookPlaceMapper'
+import pageRoutes from '../routes/pageRoutes'
 
 const recordAttendanceRedirectUrl = (data: RecordSessionAttendanceFormData, caseRefId: string): string => {
   if (data.happened === 'Yes') {
@@ -99,13 +100,14 @@ const didAttendRedirectUrl = (data: DidAttendFormData, caseRefId: string): strin
   return `/ics-feedback/${caseRefId}/how-they-tried-to-contact-the-person`
 }
 
-const restartFeedback = (req: Request, res: Response, requireAppointment = false): boolean => {
+const shouldRestartFeedback = (req: Request, res: Response, requireAppointment = false): boolean => {
   const caseRefId = req.params.caseRefId as string | undefined
   if (!caseRefId) {
     return false
   }
   const icsFeedback = req.session.icsFeedbackSubmission
   if (!icsFeedback || icsFeedback.caseReferenceId !== caseRefId || (requireAppointment && !icsFeedback.appointmentId)) {
+    logger.info(`Restarting feedback for case ${caseRefId}`)
     delete req.session.icsFeedbackSubmission
     res.redirect(`/progress/${caseRefId}`)
     return true
@@ -685,7 +687,7 @@ class AppointmentController {
   }
 
   async didSessionTakePlace(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res, true)) return
+    if (shouldRestartFeedback(req, res, true)) return
 
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
@@ -710,7 +712,7 @@ class AppointmentController {
 
   async showHowSessionTookPlace(req: Request, res: Response): Promise<void> {
     const { username } = res.locals.user
-    if (restartFeedback(req, res, true)) return
+    if (shouldRestartFeedback(req, res, true)) return
 
     const caseRefId = req.params.caseRefId as string
     const { icsFeedbackSubmission } = req.session
@@ -730,7 +732,7 @@ class AppointmentController {
   }
 
   async recordDidSessionTakePlace(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res, true)) return
+    if (shouldRestartFeedback(req, res, true)) return
 
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
@@ -744,27 +746,20 @@ class AppointmentController {
     storePending(req)
 
     if (req.body.didSessionTakePlaceAsPlanned === 'no') {
-      icsFeedbackSubmission.didSessionTakePlaceAsPlanned = false
-      req.session.icsFeedbackSubmission = icsFeedbackSubmission
-      res.redirect(`/ics-feedback/${caseRefId}/how-session-took-place`)
+      req.session.icsFeedbackSubmission = buildIcsFeedbackSubmission(false, icsFeedbackSubmission, sessionMethod)
+      res.redirect(pageRoutes.icsFeedback.howSessionTookPlace.url({ caseRefId }))
       return
     }
 
     req.body.sessionMethodType = sessionMethod.type
     await validateRequestBodyAgainstSchema(IcsFeedbackFormSchema, req, res, () => {
-      icsFeedbackSubmission.didSessionTakePlaceAsPlanned = true
-      icsFeedbackSubmission.record = {
-        ...icsFeedbackSubmission.record,
-        howSessionTookPlace: buildPlannedSessionMethod(sessionMethod),
-      }
-
-      req.session.icsFeedbackSubmission = icsFeedbackSubmission
-      return res.redirect(`/ics-feedback/${caseRefId}/session-details`)
+      req.session.icsFeedbackSubmission = buildIcsFeedbackSubmission(true, icsFeedbackSubmission, sessionMethod)
+      return res.redirect(pageRoutes.icsFeedback.sessionDetails.url({ caseRefId }))
     })
   }
 
   async recordHowSessionTookPlace(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res)) return undefined
+    if (shouldRestartFeedback(req, res)) return undefined
 
     const { caseRefId } = req.params as { caseRefId: string }
 
@@ -1288,7 +1283,7 @@ class AppointmentController {
   }
 
   async sessionDetails(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res, true)) return
+    if (shouldRestartFeedback(req, res, true)) return
 
     const { caseRefId } = req.params as { caseRefId: string }
     const { username } = res.locals.user
@@ -1342,7 +1337,7 @@ class AppointmentController {
   }
 
   async howTheyTriedToContactThePerson(req: Request, res: Response): Promise<void> {
-    if (restartFeedback(req, res)) {
+    if (shouldRestartFeedback(req, res)) {
       return
     }
     const caseRefId = req.params.caseRefId as string

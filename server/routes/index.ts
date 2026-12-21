@@ -503,7 +503,9 @@ export default function routes({
   )
 
   get(pageRoutes.reports.landing.pattern, (req, res) => reportController.showLanding(req, res))
-  get(pageRoutes.reports.justiceCapitalSurvey.pattern, (req, res) => reportController.startJCSReport(req, res))
+  get(pageRoutes.reports.justiceCapitalSurveyStart.pattern, (req, res) => reportController.startJCSReport(req, res))
+  get(pageRoutes.reports.justiceCapitalSurvey.pattern, (req, res) => reportController.runSurvey(req, res))
+  post(pageRoutes.reports.justiceCapitalSurvey.pattern, (req, res) => reportController.submitSurveyAnswers(req, res))
 
   get(pageRoutes.referral.show.pattern, (req, res, next) => referralController.showReferralPage(req, res, next))
 

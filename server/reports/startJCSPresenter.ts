@@ -3,7 +3,7 @@ import { StartJCSContent, StartJCSViewModel } from './startJCSViewModel'
 
 export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSViewModel> {
   constructor(
-    caseReference: string,
+    private readonly caseReference: string,
     private readonly firstName: string,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
@@ -27,7 +27,10 @@ export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSV
       },
       button: {
         text: content.buttonText,
-        href: '#',
+        href: content.links.start
+          .replace('{{ caseReference }}', this.caseReference)
+          .replace('{{ survey }}', 'jcs')
+          .replace('{{ group }}', '1'),
         isStartButton: true,
       },
     }

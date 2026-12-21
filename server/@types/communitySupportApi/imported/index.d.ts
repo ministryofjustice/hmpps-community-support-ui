@@ -840,6 +840,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/ics/{icsId}/details': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get ICS appointment details and appointment history
+     * @description Returns details of an ICS appointment and the history of other ICS appointments for the referral
+     */
+    get: operations['getIcsAppointmentDetails']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/ics-change-details': {
     parameters: {
       query?: never
@@ -1277,6 +1297,23 @@ export interface paths {
     }
     /** Get referral first name for the ICS feedback identified additional needs page */
     get: operations['getIcsFeedbackIdentifiedAdditionalNeeds']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/bff/ics-feedback/{caseReference}/ics/{icsId}/how-session-took-place': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Reference data for describing how an ICS took place */
+    get: operations['getIcsFeedbackHowSessionTookPlace']
     put?: never
     post?: never
     delete?: never
@@ -2324,6 +2361,8 @@ export interface components {
     QuestionGroupBffDto: {
       /** Format: int32 */
       next?: number | null
+      /** Format: int32 */
+      previous?: number | null
       groupName: string
       description?: string | null
       questions: components['schemas']['Question'][]
@@ -2362,6 +2401,24 @@ export interface components {
       fullName: string
       appointmentDetails?: components['schemas']['AppointmentDetailsDto'] | null
       otherAppointmentMethods?: string[] | null
+    }
+    IcsAppointmentDetailsBffDto: {
+      bookedByName: string
+      bookedByEmailAddress: string
+      /** Format: date */
+      date: string
+      startTime: components['schemas']['AppointmentTimeResponse']
+      sessionMethod: components['schemas']['SessionMethod']
+      sessionCommunications: string[]
+      icsHistory: components['schemas']['IcsAppointmentHistoryItemDto'][]
+    }
+    IcsAppointmentHistoryItemDto: {
+      /** Format: uuid */
+      appointmentIcsId: string
+      /** Format: date-time */
+      dateAndTime: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'NEEDS_FEEDBACK' | 'COMPLETED' | 'CHANGED' | 'DID_NOT_ATTEND' | 'DID_NOT_HAPPEN'
     }
     IcsChangeDetailsBffDto: {
       firstName: string
@@ -2658,6 +2715,11 @@ export interface components {
     }
     IcsFeedbackIdentifiedAdditionalNeedsBffDto: {
       referralFirstName: string
+    }
+    HowIcsTookPlaceBffDto: {
+      /** @enum {string} */
+      appointmentType: 'ICS' | 'CONTACT_SESSION' | 'POST_RELEASE_SESSION' | 'PRE_RELEASE_SESSION' | 'HANDOVER_SESSION'
+      probationOffices: components['schemas']['ProbationOffice'][]
     }
     IcsFeedbackAttendanceBffDto: {
       referralFirstName: string
@@ -4706,6 +4768,38 @@ export interface operations {
       }
     }
   }
+  getIcsAppointmentDetails: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        icsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description ICS appointment details and history */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IcsAppointmentDetailsBffDto']
+        }
+      }
+      /** @description Referral or ICS appointment not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
   getIcsChangeDetails: {
     parameters: {
       query?: never
@@ -5486,6 +5580,38 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getIcsFeedbackHowSessionTookPlace: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        icsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Get ICS feedback how session took place details */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HowIcsTookPlaceBffDto']
+        }
+      }
+      /** @description ICS feedback how session took place details not found */
       404: {
         headers: {
           [name: string]: unknown
