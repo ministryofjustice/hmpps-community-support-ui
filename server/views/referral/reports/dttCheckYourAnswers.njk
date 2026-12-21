@@ -1,0 +1,19 @@
+{% extends "../../partials/layout.njk" %}
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set pageTitle = content.pageTitle %}
+
+{% block contentBody %}
+{{ mojSubNavigation(content.navBar) }}
+<h1 class="govuk-heading-l">{{ content.title }}</h1>
+<p class="govuk-body">{{ content.introduction }}</p>
+{% for summaryList in content.summaryLists %}
+  {{ govukSummaryList(summaryList) }}
+{% endfor %}
+<form method="post" action="{{ content.submitHref }}">
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+  {{ govukButton(content.button) }}
+</form>
+{% endblock %}
