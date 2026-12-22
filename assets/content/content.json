@@ -495,7 +495,7 @@
             "actions": [
               {
                 "text": "View feedback",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ appointmentId }}/details"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           },
@@ -518,7 +518,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           },
@@ -532,7 +532,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           }
