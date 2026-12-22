@@ -80,6 +80,7 @@ import type {
   SentenceCandidates,
   JcsStartBffDto,
   QuestionGroupBffDto,
+  IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
@@ -620,7 +621,7 @@ export default class CommunitySupportApiClient extends RestClient {
     )
   }
 
-  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsFeedbackSubmissionResponse> {
+  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsAppointmentDetailsBffDto> {
     return this.get({ path: `/bff/referral/${caseReference}/ics/${icsId}/details` }, asSystem(username))
   }
 

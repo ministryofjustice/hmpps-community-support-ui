@@ -119,7 +119,7 @@ const pageRoutes = Object.freeze({
     sessionDetails: route('/ics-feedback/:caseRefId/session-details'),
     checkAnswers: route('/ics-feedback/:caseRefId/check-answers'),
     submit: route('/ics-feedback/:caseRefId/submit'),
-    viewSessionDetails: route('/ics-feedback/:caseRefId/session/:icsFeedbackId/details'),
+    viewSessionDetails: route('/ics-feedback/:caseRefId/session/:icsId/details'),
     viewFeedback: route('/ics-feedback/:caseRefId/session/:icsFeedbackId'),
     whySessionDidNotHappen: route('/ics-feedback/:caseRefId/why-did-the-session-not-happen'),
     howTriedToContact: route('/ics-feedback/:caseRefId/how-they-tried-to-contact-the-person'),

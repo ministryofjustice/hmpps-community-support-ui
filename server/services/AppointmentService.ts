@@ -6,6 +6,7 @@ import {
   IcsFeedbackSubmissionResponse,
   ChangeAppointmentDetails,
   IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto,
+  IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 
@@ -65,7 +66,7 @@ export default class AppointmentService {
     return this.communitySupportApiClient.getIcsSessionFeedback(icsFeedbackId, username)
   }
 
-  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsFeedbackSubmissionResponse> {
+  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsAppointmentDetailsBffDto> {
     return this.communitySupportApiClient.getIcsSessionDetails(caseReference, icsId, username)
   }
 

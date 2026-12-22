@@ -31,7 +31,7 @@ class IcsFeedbackController {
     const icsDetailSubmissionResponse = await this.appointmentService.getIcsSessionDetails(caseRefId, icsId, username)
     console.log(JSON.stringify(icsDetailSubmissionResponse, null, 2))
 
-    const presenter = new ViewSessionDetailsPresenter(icsDetailSubmissionResponse, caseRefId)
+    const presenter = new ViewSessionDetailsPresenter(icsDetailSubmissionResponse, caseRefId, icsId)
 
     return presenter.renderPage(res)
   }
