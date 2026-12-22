@@ -12,12 +12,12 @@
 {% block contentBody %}
 {{ mojSubNavigation(content.navBar) }}
 <h1 class="govuk-heading-l">{{ content.title }}</h1>
+{% if content.notice %}<p class="govuk-body">{{ content.notice }}</p>{% endif %}
 {% if content.description %}
 <p>{{ content.description }}</p>
 {% endif %}
-<form method="post" action="{{ content.continueButtonLink }}">
+<form method="post">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <input type="hidden" name="next" value="{{ content.next }}">
     {% for question in content.questions %}
     {% if question.questionType === "dropdown" %}
     {{ govukSelect(question) }}

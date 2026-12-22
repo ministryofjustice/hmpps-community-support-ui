@@ -10,6 +10,7 @@
 {{ mojSubNavigation(content.navBar) }}
 
 <h1 class="govuk-heading-l">{{ content.title }}</h1>
+{% if content.notice %}<p class="govuk-body">{{ content.notice }}</p>{% endif %}
 <p class="govuk-body"> {{ content.introduction }} </p>
 
 <h2 class="govuk-heading-m">{{ content.whatHappensNext.heading }}</h2>

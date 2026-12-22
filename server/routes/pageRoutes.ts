@@ -165,6 +165,7 @@ const pageRoutes = Object.freeze({
   }),
   reports: Object.freeze({
     landing: route('/referral/:caseReference/reports'),
+    checkYourAnswers: route('/referral/:caseReference/report/jcs/check-your-answers'),
     justiceCapitalSurveyStart: route('/referral/:caseReference/report/add/justice-capital-survey'),
     justiceCapitalSurvey: route('/referral/:caseReference/report/:survey/:group'),
   }),

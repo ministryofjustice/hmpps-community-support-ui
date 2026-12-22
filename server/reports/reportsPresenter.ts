@@ -9,6 +9,7 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
   constructor(
     private readonly caseReference: string,
     private readonly reportResponse: ReportBffResponse,
+    private readonly submitted = false,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
   }
@@ -30,6 +31,13 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
           }
     return {
       pageTitle: content.pageTitle,
+      notification: this.submitted
+        ? {
+            variant: 'success',
+            title: this.globalContent().referral.id.report.checkYourAnswers.successMessage,
+            dismissible: true,
+          }
+        : undefined,
       navBar: this.getMojSubNavigationArgs(),
       title: content.title,
       ...tableData,
