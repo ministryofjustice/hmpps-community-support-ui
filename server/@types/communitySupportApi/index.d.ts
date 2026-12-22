@@ -118,6 +118,9 @@ type JcsStartBffDto = components['schemas']['JcsStartBffDto']
 type QuestionGroupBffDto = components['schemas']['QuestionGroupBffDto']
 type SurveyQuestion = components['schemas']['Question']
 type PossibleAnswer = components['schemas']['PossibleAnswer']
+export type DttCheckAnswersBffDto = components['schemas']['DttCheckAnswersBffDto']
+export type DttSubmissionRequest = components['schemas']['DttSubmissionRequest']
+export type DttSubmissionResponse = components['schemas']['DttSubmissionResponse']
 
 export type {
   Referral,

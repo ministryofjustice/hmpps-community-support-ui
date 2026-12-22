@@ -1,5 +1,5 @@
 import { GovukFrontendButton } from '@govuk-frontend'
-import { MojSortableTable, MojSubNavigation } from '@moj-frontend'
+import { MojAlert, MojSortableTable, MojSubNavigation } from '@moj-frontend'
 import { GlobalContent } from '../../assets/content/GlobalContent'
 
 export type ReportsContent = GlobalContent['referral']['id']['report']['page']
@@ -17,6 +17,7 @@ interface ReportTableContent {
 export type TableData = NoReportContent | ReportTableContent
 
 export type ReportsViewModel = TableData & {
+  notification?: MojAlert
   pageTitle: string
   navBar: MojSubNavigation
   title: string

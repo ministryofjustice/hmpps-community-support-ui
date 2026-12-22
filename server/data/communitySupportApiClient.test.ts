@@ -39,6 +39,8 @@ import CommunitySupportApiClient from './communitySupportApiClient'
 import ReferralProgressFactory from '../testutils/factories/ReferralProgress'
 import ReferralInformationFactory from '../testutils/factories/ReferralInformation'
 import IcsFeedbackResponseFactory from '../testutils/factories/IcsFeedbackSubmissionResponse'
+import { dttCheckAnswers, dttDraft, dttGroups } from '../testutils/dttData'
+import { buildDttReview, buildDttSubmission } from '../reports/dttReview'
 
 const referralId = '11111111-1111-1111-1111-111111111111'
 
@@ -62,6 +64,38 @@ describe('CommunitySupportApiClient tests', () => {
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(mockAuthClient, mockApiConfig)
   })
+  describe('DTT', () => {
+    const { caseReference } = dttDraft
+
+    it('fetches the check answers BFF using system authentication', async () => {
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/report/jcs/check-answers`)
+        .reply(200, dttCheckAnswers)
+      await expect(communitySupportApiClient.getDttCheckAnswers(caseReference, 'user')).resolves.toEqual(
+        dttCheckAnswers,
+      )
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('submits the exact DTT payload and accepts a 201 response', async () => {
+      const data = buildDttSubmission(buildDttReview(dttCheckAnswers, dttGroups), dttDraft.answers)
+      const response = { id: referralId, versionId: data.versionId }
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .post(`/referral/${caseReference}/dtt/submissions`, data)
+        .reply(201, response)
+      await expect(communitySupportApiClient.submitDtt(caseReference, data, 'user')).resolves.toEqual(response)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates submission failures', async () => {
+      const data = buildDttSubmission(buildDttReview(dttCheckAnswers, dttGroups), dttDraft.answers)
+      nock('http://localhost:8080').post(`/referral/${caseReference}/dtt/submissions`, data).reply(400, {})
+      await expect(communitySupportApiClient.submitDtt(caseReference, data, 'user')).rejects.toMatchObject({
+        responseStatus: 400,
+      })
+    })
+  })
+
   describe('getCaseNote', () => {
     const caseReference = 'AB1234CD'
     const caseNoteId = '11111111-1111-4111-8111-111111111111'

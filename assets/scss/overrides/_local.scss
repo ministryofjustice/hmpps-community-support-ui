@@ -1,5 +1,9 @@
 $guidance-panel-background-colour: #eaf4f9;
 
+.dtt-answer {
+  overflow-wrap: anywhere;
+}
+
 .govuk-select {
   min-width: 4.5em;
 }
@@ -40,4 +44,3 @@ $guidance-panel-background-colour: #eaf4f9;
     padding-top: 3px;
   }
 }
-

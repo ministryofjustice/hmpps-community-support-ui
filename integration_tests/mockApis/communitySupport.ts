@@ -38,6 +38,9 @@ import {
   IcsViewOrChangeBffDto,
   IcsChangeDetailsBffDto,
   IcsChangeReasonBffDto,
+  DttCheckAnswersBffDto,
+  DttSubmissionRequest,
+  QuestionGroupBffDto,
 } from '@community-support-api'
 import { stubFor } from './wiremock'
 import { duplicateData } from '../testUtils'
@@ -836,6 +839,37 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: pathways,
+      },
+    }),
+  stubDttCheckAnswers: (caseReference: string, jsonBody: DttCheckAnswersBffDto): SuperAgentRequest =>
+    stubFor({
+      request: { method: 'GET', urlPath: `/community-support/bff/referral/${caseReference}/report/jcs/check-answers` },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+    }),
+  stubDttQuestions: (caseReference: string, ordinal: number, jsonBody: QuestionGroupBffDto): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/report/jcs/questions/${ordinal}`,
+      },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+    }),
+  stubDttStart: (caseReference: string): SuperAgentRequest =>
+    stubFor({
+      request: { method: 'GET', urlPath: `/community-support/bff/referral/${caseReference}/report/add/jcs` },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody: { firstName: 'John' } },
+    }),
+  stubDttSubmission: (caseReference: string, expectedBody: DttSubmissionRequest, httpStatus = 201): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'POST',
+        urlPath: `/community-support/referral/${caseReference}/dtt/submissions`,
+        bodyPatterns: [{ equalToJson: JSON.stringify(expectedBody) }],
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json' },
+        jsonBody: { id: '66666666-6666-4666-8666-666666666666', versionId: expectedBody.versionId },
       },
     }),
   stubSubmitCaseNote: (caseReference: string, expectedBody?: object, httpStatus = 200): SuperAgentRequest =>

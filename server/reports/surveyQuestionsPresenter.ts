@@ -27,6 +27,7 @@ export interface SurveyQuestionsViewModel {
   navBar: MojSubNavigation
   questions: QuestionViewModel[]
   button: GovukFrontendButton
+  notice?: string
 }
 
 export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<SurveyQuestionsViewModel> {
@@ -35,6 +36,8 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
     private readonly questions: QuestionGroupBffDto,
     private readonly answers: Record<string, string>,
     private readonly errorMessages: Record<string, string>,
+    private readonly editing = false,
+    private readonly notice?: string,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
   }
@@ -48,10 +51,15 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
     const { groupName, description, questions, next, previous } = this.questions
     return {
       pageTitle: content.pageTitle,
-      backLink: { href: getBackLinkUrl(this.caseReference, previous) },
+      backLink: {
+        href: this.editing
+          ? pageRoutes.reports.checkYourAnswers.url({ caseReference: this.caseReference })
+          : getBackLinkUrl(this.caseReference, previous),
+      },
       title: groupName,
       description,
       next: next || null,
+      notice: this.notice,
       navBar: this.getMojSubNavigationArgs(),
       questions: buildQuestions(content, questions, this.answers, this.errorMessages),
       button: {
@@ -64,7 +72,7 @@ export default class SurveyQuestionsPresenter extends ReferralLayoutPresenter<Su
 const buildRadioItems = (answers: PossibleAnswer[], existingAnswer: string | undefined): GovukFrontendRadiosItem[] =>
   answers
     .toSorted((a, b) => a.orderNumber - b.orderNumber)
-    .map(answer => ({ value: answer.id, text: answer.value, selected: existingAnswer === answer.id }))
+    .map(answer => ({ value: answer.id, text: answer.value, checked: existingAnswer === answer.id }))
 
 const buildRadioQuestion = (
   question: SurveyQuestion,
@@ -109,7 +117,7 @@ const buildDropDownQuestion = (
     {
       value: '',
       text: defaultOptionValue,
-      selected: true,
+      selected: !existingAnswer,
     } as GovukFrontendSelectItem,
   ].concat(buildDropDownItems(question.possibleAnswers, existingAnswer)),
   errorMessage: error ? { text: error } : null,
