@@ -1689,9 +1689,9 @@
         "layout": {
           "sideNavigationLabel": "Session information side navigation",
           "sessionDetailsSideTabText": "Session details",
-          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/sessionDetails/{{ sessionId }}",
+          "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}/details",
           "feedbackSideTabText": "Feedback",
-          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
+          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ feedbackId }}"
         },
         "id": {
           "pageTitle": "View ICS feedback",

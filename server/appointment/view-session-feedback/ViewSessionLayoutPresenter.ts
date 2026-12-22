@@ -12,6 +12,7 @@ export default abstract class ViewSessionLayoutPresenter<ViewModel> extends Pres
     readonly activeTab: ViewSessionNavigationValues,
     readonly sessionId: string,
     readonly caseId: string,
+    readonly feedbackId?: string,
   ) {
     super()
   }
@@ -27,13 +28,17 @@ export default abstract class ViewSessionLayoutPresenter<ViewModel> extends Pres
           text: content.sessionDetailsSideTabText,
           active: this.activeTab === ViewSessionNavigationValues.sessionDetails,
         },
-        {
-          href: content.feedbackSideTabHref
-            .replace('{{ sessionId }}', this.sessionId)
-            .replace('{{ caseId }}', this.caseId),
-          text: content.feedbackSideTabText,
-          active: this.activeTab === ViewSessionNavigationValues.feedback,
-        },
+        ...(this.feedbackId
+          ? [
+              {
+                href: content.feedbackSideTabHref
+                  .replace('{{ feedbackId }}', this.feedbackId)
+                  .replace('{{ caseId }}', this.caseId),
+                text: content.feedbackSideTabText,
+                active: this.activeTab === ViewSessionNavigationValues.feedback,
+              },
+            ]
+          : []),
       ],
     }
   }

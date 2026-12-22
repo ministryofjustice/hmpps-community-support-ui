@@ -16,4 +16,5 @@ export type ViewSessionDetailsViewModel = {
   sessionDetailsSummary: GovukFrontendSummaryList
   historyContainer: GovukFrontendDetails
   historyTable: GovukFrontendTable
+  hasHistory: boolean
 }

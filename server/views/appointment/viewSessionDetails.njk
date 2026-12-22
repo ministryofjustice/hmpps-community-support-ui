@@ -15,9 +15,11 @@
     <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
       <h1 class="govuk-heading-l">{{ content.pageTitle }}</h1>
       {{ govukSummaryList(content.sessionDetailsSummary) }}
-      {% call govukDetails(content.historyContainer) %}
-      {{ govukTable(content.historyTable) }}
-      {% endcall %}
+      {% if content.hasHistory %}
+        {% call govukDetails(content.historyContainer) %}
+        {{ govukTable(content.historyTable) }}
+        {% endcall %}
+      {% endif %}
     </div>
   </div>
 </body>

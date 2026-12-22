@@ -5,15 +5,15 @@ import {
   GovukFrontendTable,
   GovukFrontendTableRow,
 } from '@govuk-frontend'
+import { formatDate } from 'date-fns'
 import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
 import { ViewSessionDetailsViewModel } from './ViewSessionDetailsViewModel'
-import { formatDate } from 'date-fns'
 import pageRoutes from '../../routes/pageRoutes'
-import { fromApiInformedBy, toApiInformedBy } from '../informedByLabels'
+import { toApiInformedBy } from '../informedByLabels'
 import { getAppointmentMethodLabel } from '../create-an-appointment/appointmentMethod'
 
 type StatusKey = ReferralAppointmentHistory['status'] | 'NOT_SCHEDULED'
-type StatusConfig = { label: string; tagClass: string; }
+type StatusConfig = { label: string; tagClass: string }
 
 export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresenter<ViewSessionDetailsViewModel> {
   constructor(
@@ -21,7 +21,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
     private readonly caseRefId: string,
     private readonly icsId: string,
   ) {
-    super(ViewSessionNavigationValues.sessionDetails, icsId, caseRefId)
+    super(ViewSessionNavigationValues.sessionDetails, icsId, caseRefId, icsAppointmentDetailsBffDto.icsFeedbackId)
   }
 
   buildViewModel(): ViewSessionDetailsViewModel {
@@ -34,6 +34,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       sessionDetailsSummary: this.buildDetails(),
       historyContainer: this.buildHistoryContainer(),
       historyTable: this.buildAppointmentHistoryTable(),
+      hasHistory: this.icsAppointmentDetailsBffDto.icsHistory.length > 0,
     }
   }
 
@@ -58,16 +59,25 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
                 <p><a href="mailto:${data.bookedByEmailAddress}">${data.bookedByEmailAddress}</a></p>`,
           },
         },
-        { key: { text: content.date }, value: { text: formatDate(data.date, "dd MMM yyyy") } },
+        { key: { text: content.date }, value: { text: formatDate(data.date, 'dd MMM yyyy') } },
         {
           key: { text: content.startTime },
-          value: { text: `${data.startTime.hour}:${String(data.startTime.minute).padStart(2, '0')} ${data.startTime.amPm}` },
+          value: {
+            text: `${data.startTime.hour}:${String(data.startTime.minute).padStart(2, '0')} ${data.startTime.amPm}`,
+          },
         },
-        { key: { text: content.method }, value: { text:  getAppointmentMethodLabel(data.sessionMethod.type) } },
+        { key: { text: content.method }, value: { text: getAppointmentMethodLabel(data.sessionMethod.type) } },
         ...(data.sessionMethod.whyNotInPersonReason
-          ? [{ key: { text: content.reason }, value: { text:data.sessionMethod.whyNotInPersonReason } }]
+          ? [{ key: { text: content.reason }, value: { text: data.sessionMethod.whyNotInPersonReason } }]
           : []),
-        { key: { text: content.informed }, value: { text: toApiInformedBy(data.sessionCommunications).map(communication => communication).join(', ') } },
+        {
+          key: { text: content.informed.replace('{{ name }}', data.referralFirstName) },
+          value: {
+            text: toApiInformedBy(data.sessionCommunications)
+              .map(communication => communication)
+              .join(', '),
+          },
+        },
       ],
     }
   }
@@ -91,14 +101,14 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       return [
         { text: formatDate(history.dateAndTime, "dd MMMM yyyy 'at' h:mmaaa") },
         { html: `<span class="govuk-tag ${config.tagClass}">${config.label}</span>` },
-        { html: `<a href="${pageRoutes.icsFeedback.viewSessionDetails.pattern.replace(":caseRefId", this.caseId).replace(":icsId", history.appointmentIcsId)}">View session details</a>` },
+        {
+          html: `<a href="${pageRoutes.icsFeedback.viewSessionDetails.pattern.replace(':caseRefId', this.caseId).replace(':icsId', history.appointmentIcsId)}">View session details</a>`,
+        },
       ]
     })
   }
 
-
-  getStatusConfig = (
-  ): Record<StatusKey, StatusConfig> => {
+  getStatusConfig = (): Record<StatusKey, StatusConfig> => {
     return {
       NOT_SCHEDULED: {
         label: 'Not scheduled',
