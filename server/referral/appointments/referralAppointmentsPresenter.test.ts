@@ -269,7 +269,7 @@ describe('ReferralAppointmentsPresenter', () => {
           let href = '#'
           if (status === 'NEEDS_FEEDBACK') href = `/ics-feedback/${caseReference}/appointment-id/attendance`
           if (action === 'View feedback') href = `/ics-feedback/${caseReference}/session/feedback-id`
-          if (action === 'View session details') href = `/ics-feedback/${caseReference}/session/feedback-id/details`
+          if (action === 'View session details') href = `/ics-feedback/${caseReference}/session/appointment-id/details`
           return `<a href="${href}">${action}</a>`
         })
         .join('<br> '),
@@ -308,7 +308,7 @@ describe('ReferralAppointmentsPresenter', () => {
     },
   )
 
-  it.each(['COMPLETED', 'DID_NOT_ATTEND', 'DID_NOT_HAPPEN', 'CHANGED'] as const)(
+  it.each(['COMPLETED', 'DID_NOT_ATTEND', 'DID_NOT_HAPPEN'] as const)(
     'does not show a feedback link for %s without a feedback ID',
     status => {
       const response: ReferralAppointmentsBffResponseDto = {
@@ -331,6 +331,28 @@ describe('ReferralAppointmentsPresenter', () => {
       expect(row[4]).toMatchObject({ html: '' })
     },
   )
+
+  it('shows the session details link for CHANGED without a feedback ID', () => {
+    const response: ReferralAppointmentsBffResponseDto = {
+      personDetails: { firstName: 'Alex', lastName: 'Example', dateOfBirth: '1980-01-01', crn: 'X123456' },
+      upcomingAppointments: [],
+      pastAppointments: [
+        {
+          id: 'appointment-id',
+          icsFeedbackId: null,
+          label: 'Contact session',
+          appointmentDate: '2026-10-09',
+          appointmentTime: { hour: 2, minute: 30, amPm: 'pm' },
+          appointmentStatus: 'CHANGED',
+        },
+      ],
+    }
+
+    const [row] = new ReferralAppointmentsPresenter(response, caseReference).buildViewModel().pastAppointmentsTable.rows
+    expect(row[4]).toMatchObject({
+      html: `<a href="/ics-feedback/${caseReference}/session/appointment-id/details">View session details</a>`,
+    })
+  })
 
   it.each(['upcomingAppointments', 'pastAppointments'] as const)(
     'renders appointments when only %s is populated',

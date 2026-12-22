@@ -15,7 +15,7 @@ export default class ViewIcsSessionDetailsPage extends AbstractPage {
 
     this.header = page.locator('h1', { hasText: 'Session details' })
     this.appointmentDetailsSummary = page.locator('.govuk-summary-card', {
-      has: page.getByRole('heading', { name: 'Appointment details' }),
+      has: page.getByRole('heading', { name: 'Initial contact session' }),
     })
   }
 

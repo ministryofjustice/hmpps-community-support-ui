@@ -52,7 +52,7 @@ test.describe('View ICS Session Details', () => {
     await expect(card).toContainText('Reason session was not in-person')
     await expect(card).toContainText('Alex has no transport')
     await expect(card).toContainText('How was Alex informed about the session')
-    await expect(card).toContainText('Phone call, Email')
+    await expect(card).toContainText('Phone, Email')
   })
 
   test('hides the reason row when there is no reason', async ({ page }) => {
@@ -75,7 +75,7 @@ test.describe('View ICS Session Details', () => {
     await ViewIcsSessionDetailsPage.verifyOnPage(page)
 
     await page.getByText('View ICS history').click()
-    const table = page.getByTestId('appointment-history-table')
+    const table = page.locator('[data-testid="appointment-history-table"]')
     await expect(table.getByRole('row')).toHaveCount(3)
     await expect(table).toContainText('Completed')
     await expect(table).toContainText('Changed')
