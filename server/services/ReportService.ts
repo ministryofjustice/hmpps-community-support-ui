@@ -1,5 +1,6 @@
-import { JcsStartBffDto, QuestionGroupBffDto } from '@community-support-api'
+import { DttSubmissionRequest, JcsStartBffDto, QuestionGroupBffDto } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
+import { buildDttReview, DttGroup } from '../reports/dttReview'
 
 // TODO remove this -- Hannah
 export interface ReportContent {
@@ -42,6 +43,33 @@ export default class ReportService {
 
   getStartJusticeCapitalSurvey(caseReference: string, username: string): Promise<JcsStartBffDto> {
     return this.communitySupportApiClient.getStartJusticeCapitalSurvey(caseReference, username)
+  }
+
+  getDttCheckAnswers(caseReference: string, username: string) {
+    return this.communitySupportApiClient.getDttCheckAnswers(caseReference, username)
+  }
+
+  submitDtt(caseReference: string, data: DttSubmissionRequest, username: string) {
+    return this.communitySupportApiClient.submitDtt(caseReference, data, username)
+  }
+
+  async getDttReview(caseReference: string, username: string) {
+    const checkAnswers = await this.getDttCheckAnswers(caseReference, username)
+    const groups: DttGroup[] = []
+    const visited = new Set<number>()
+    let ordinal: number | null | undefined = 1
+    while (ordinal !== null && ordinal !== undefined) {
+      if (!Number.isSafeInteger(ordinal) || ordinal < 1 || visited.has(ordinal) || visited.size >= 100) {
+        throw new Error('Invalid DTT group navigation')
+      }
+      visited.add(ordinal)
+      // Each request depends on the next ordinal returned by the previous group.
+      // eslint-disable-next-line no-await-in-loop
+      const group = await this.getSurveyQuestions(caseReference, 'jcs', ordinal, username)
+      groups.push({ ordinal, ...group })
+      ordinal = group.next
+    }
+    return buildDttReview(checkAnswers, groups)
   }
 
   getSurveyQuestions(
