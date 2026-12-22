@@ -495,7 +495,7 @@
             "actions": [
               {
                 "text": "View feedback",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           },
@@ -504,7 +504,7 @@
             "actions": [
               {
                 "text": "View session details",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}/details"
               }
             ]
           },
@@ -518,7 +518,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           },
@@ -532,7 +532,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "#"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
               }
             ]
           }
