@@ -25,6 +25,8 @@ export default class DttCheckYourAnswersPresenter extends ReferralLayoutPresente
       pageTitle: content.pageTitle,
       title: content.title,
       introduction: content.introduction,
+      submitHeading: content.submitHeading,
+      submitIntroduction: content.submitIntroduction,
       navBar: this.getMojSubNavigationArgs(),
       backLink: {
         text: content.backLinkText,

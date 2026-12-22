@@ -5,6 +5,8 @@ export interface DttCheckYourAnswersViewModel {
   pageTitle: string
   title: string
   introduction: string
+  submitHeading: string
+  submitIntroduction: string
   navBar: MojSubNavigation
   backLink: GovukFrontendBackLink
   summaryLists: GovukFrontendSummaryList[]

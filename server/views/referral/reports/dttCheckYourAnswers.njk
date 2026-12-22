@@ -12,6 +12,8 @@
 {% for summaryList in content.summaryLists %}
   {{ govukSummaryList(summaryList) }}
 {% endfor %}
+<h1 class="govuk-heading-l">{{ content.submitHeading }}</h1>
+<p class="govuk-body">{{ content.submitIntroduction }}</p>
 <form method="post" action="{{ content.submitHref }}">
   <input type="hidden" name="_csrf" value="{{ csrfToken }}">
   {{ govukButton(content.button) }}

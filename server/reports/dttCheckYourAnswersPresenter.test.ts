@@ -54,6 +54,8 @@ describe('DttCheckYourAnswersPresenter', () => {
     expect(html).toContain('value="csrf-token"')
     expect(html).toContain('Submit answers')
     expect(html).toContain('govuk-summary-card__title')
+    expect(html).toContain('<h1 class="govuk-heading-l">Now submit the survey</h1>')
+    expect(html).toContain('We’ll use these answers to generate a survey report with results and scores.')
   })
 
   it.each(['\n', '\r\n', '\r'])('preserves answer line breaks (%j) without template whitespace', newline => {
