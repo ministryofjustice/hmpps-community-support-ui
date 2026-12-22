@@ -6,8 +6,8 @@ export default class ViewIcsSessionDetailsPage extends AbstractPage {
 
   readonly appointmentDetailsSummary: Locator
 
-  static url(caseRefId: string, icsFeedbackId: string): string {
-    return `/ics-feedback/${caseRefId}/session/${icsFeedbackId}/details`
+  static url(caseRefId: string, icsId: string): string {
+    return `/ics-feedback/${caseRefId}/session/${icsId}/details`
   }
 
   private constructor(page: Page) {
