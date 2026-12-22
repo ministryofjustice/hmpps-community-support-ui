@@ -2404,7 +2404,7 @@ export interface components {
     }
     IcsAppointmentDetailsBffDto: {
       /** Format: uuid */
-      appointmentHistoryId: string
+      icsFeedbackId?: string | null
       referralFirstName: string
       bookedByName: string
       bookedByEmailAddress: string
