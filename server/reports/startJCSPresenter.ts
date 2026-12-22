@@ -5,6 +5,7 @@ export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSV
   constructor(
     private readonly caseReference: string,
     private readonly firstName: string,
+    private readonly notice?: string,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
   }
@@ -17,6 +18,7 @@ export default class StartJCSPresenter extends ReferralLayoutPresenter<StartJCSV
     const content: StartJCSContent = this.globalContent().referral.id.report.add['justice-capital-survey']
     return {
       pageTitle: content.pageTitle,
+      notice: this.notice,
       navBar: this.getMojSubNavigationArgs(),
       title: content.title,
       introduction: content.introduction.replace('{{ name }}', this.firstName),

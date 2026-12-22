@@ -80,6 +80,9 @@ import type {
   SentenceCandidates,
   JcsStartBffDto,
   QuestionGroupBffDto,
+  DttCheckAnswersBffDto,
+  DttSubmissionRequest,
+  DttSubmissionResponse,
   IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import config from '../config'
@@ -900,6 +903,20 @@ export default class CommunitySupportApiClient extends RestClient {
         }),
         data,
       },
+      asSystem(username),
+    )
+  }
+
+  getDttCheckAnswers(caseReference: string, username: string): Promise<DttCheckAnswersBffDto> {
+    return this.get(
+      this.makeUrl('/bff/referral/{caseReference}/report/jcs/check-answers', { params: { caseReference } }),
+      asSystem(username),
+    )
+  }
+
+  submitDtt(referralReference: string, data: DttSubmissionRequest, username: string): Promise<DttSubmissionResponse> {
+    return this.post(
+      { ...this.makeUrl('/referral/{referralReference}/dtt/submissions', { params: { referralReference } }), data },
       asSystem(username),
     )
   }

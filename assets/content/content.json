@@ -918,6 +918,21 @@
         }
       },
       "report": {
+        "checkYourAnswers": {
+          "pageTitle": "Check your answers - Justice capital survey - Community Support",
+          "title": "Check your answers",
+          "introduction": "Check the answers before submitting the justice capital survey.",
+          "submitHeading": "Now submit the survey",
+          "submitIntroduction": "We’ll use these answers to generate a survey report with results and scores.",
+          "submitButtonText": "Submit answers",
+          "changeLinkText": "Change",
+          "backLinkText": "Back",
+          "successTitle": "Success",
+          "successMessage": "Justice capital survey submitted",
+          "expired": "Your survey session has expired or is not available for this referral. Start the survey again.",
+          "versionChanged": "The survey questions have changed. Start the survey again to answer the latest questions.",
+          "incomplete": "Answer all the questions in this section before checking your answers."
+        },
         "page": {
           "pageTitle": "Reports - Community Support",
           "title": "Reports",

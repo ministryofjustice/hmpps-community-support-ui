@@ -59,7 +59,12 @@ export interface NoteData {
   durationMinutes?: number
 }
 
-export type ReportData = DttAnswer[]
+export type ReportData = {
+  caseReference: string
+  survey: 'jcs'
+  versionId: string
+  answers: DttAnswer[]
+}
 
 export type DttAnswer = {
   questionId: string
@@ -119,6 +124,7 @@ export declare module 'express-session' {
     appointmentFeedbackMessage?: { caseReference: string }
     note?: NoteData
     reportData?: ReportData
+    reportSubmitted?: { caseReference: string }
   }
 }
 
