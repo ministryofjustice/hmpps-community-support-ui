@@ -170,7 +170,6 @@ export default class ReferralAppointmentsPresenter extends ReferralLayoutPresent
                   (!action.href.includes('{{ icsFeedbackId }}') || Boolean(appointment.icsFeedbackId)),
               )
               .map((action, index) => {
-                console.log(JSON.stringify(appointment, null, 2))
                 const defaultFeedbackTemplate = pageRoutes.icsFeedback.attendance.pattern
                   .replace(':caseId', '{{ caseId }}')
                   .replace(':appointmentId', '{{ appointmentId }}')
