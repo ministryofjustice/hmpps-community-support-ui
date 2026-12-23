@@ -18,6 +18,7 @@ export type TableData = NoReportContent | ReportTableContent
 
 export type ReportsViewModel = TableData & {
   notification?: MojAlert
+  viewSubmissionLink?: { text: string; href: string }
   pageTitle: string
   navBar: MojSubNavigation
   title: string

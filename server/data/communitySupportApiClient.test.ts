@@ -41,6 +41,7 @@ import ReferralInformationFactory from '../testutils/factories/ReferralInformati
 import IcsFeedbackResponseFactory from '../testutils/factories/IcsFeedbackSubmissionResponse'
 import { dttCheckAnswers, dttDraft, dttGroups } from '../testutils/dttData'
 import { buildDttReview, buildDttSubmission } from '../reports/dttReview'
+import dttSubmission from '../testutils/dttSubmissionData'
 
 const referralId = '11111111-1111-1111-1111-111111111111'
 
@@ -66,6 +67,33 @@ describe('CommunitySupportApiClient tests', () => {
   })
   describe('DTT', () => {
     const { caseReference } = dttDraft
+
+    it('fetches results for the specified referral and submission using system authentication', async () => {
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/report/jcs/submissions/${dttSubmission.submissionId}`)
+        .reply(200, dttSubmission)
+      await expect(
+        communitySupportApiClient.getDttSubmission(caseReference, dttSubmission.submissionId, 'user'),
+      ).resolves.toEqual(dttSubmission)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('encodes both results path parameters as segments', async () => {
+      const scope = nock('http://localhost:8080')
+        .get('/bff/referral/CASE%2F1/report/jcs/submissions/id%3F1')
+        .reply(200, dttSubmission)
+      await communitySupportApiClient.getDttSubmission('CASE/1', 'id?1', 'user')
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates a missing or cross-referral submission', async () => {
+      nock('http://localhost:8080')
+        .get(`/bff/referral/OTHER/report/jcs/submissions/${dttSubmission.submissionId}`)
+        .reply(404, {})
+      await expect(
+        communitySupportApiClient.getDttSubmission('OTHER', dttSubmission.submissionId, 'user'),
+      ).rejects.toMatchObject({ responseStatus: 404 })
+    })
 
     it('fetches the check answers BFF using system authentication', async () => {
       const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })

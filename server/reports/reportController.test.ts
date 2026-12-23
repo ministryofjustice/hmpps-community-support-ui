@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import ReportController from './reportController'
 import ReportService from '../services/ReportService'
 import { buildDttReview, buildDttSubmission } from './dttReview'
+import submission from '../testutils/dttSubmissionData'
 import {
   caseReference,
   choiceQuestionId,
@@ -46,6 +47,49 @@ describe('ReportController DTT journey', () => {
     controller = new ReportController(service)
   })
 
+  it('fetches and renders persisted results with no draft session', async () => {
+    delete req.session.reportData
+    req.params.submissionId = submission.submissionId
+    service.getDttSubmission = jest.fn().mockResolvedValue(submission)
+    await controller.showSubmission(req, res)
+    expect(service.getDttSubmission).toHaveBeenCalledWith(caseReference, submission.submissionId, 'user')
+    expect(res.render).toHaveBeenCalledWith(
+      'referral/reports/dttSubmission',
+      expect.objectContaining({
+        content: expect.objectContaining({ heading: submission.heading, title: submission.title }),
+      }),
+    )
+  })
+
+  it('propagates unavailable results without rendering a success page', async () => {
+    service.getDttSubmission = jest.fn().mockRejectedValue(new Error('Not found'))
+    await expect(controller.showSubmission(req, res)).rejects.toThrow('Not found')
+    expect(res.render).not.toHaveBeenCalled()
+  })
+
+  it('maps a missing submission to an HTTP 404', async () => {
+    service.getDttSubmission = jest.fn().mockRejectedValue({ responseStatus: 404 })
+    await expect(controller.showSubmission(req, res)).rejects.toMatchObject({ status: 404 })
+    expect(res.render).not.toHaveBeenCalled()
+  })
+
+  it('links to the new submission only on the matching referral success page', async () => {
+    req.session.reportSubmitted = { caseReference, submissionId: submission.submissionId }
+    await controller.showLanding(req, res)
+    expect(res.render).toHaveBeenCalledWith(
+      'referral/reports/page',
+      expect.objectContaining({
+        content: expect.objectContaining({
+          viewSubmissionLink: {
+            text: 'View survey results',
+            href: `/referral/${caseReference}/report/jcs/submissions/${submission.submissionId}`,
+          },
+        }),
+      }),
+    )
+    expect(req.session.reportSubmitted).toBeUndefined()
+  })
+
   it('renders review with the matching draft', async () => {
     await controller.showCheckYourAnswers(req, res)
     expect(res.render).toHaveBeenCalledWith(
@@ -87,7 +131,7 @@ describe('ReportController DTT journey', () => {
     await controller.submitCheckYourAnswers(req, res)
     expect(service.submitDtt).toHaveBeenCalledWith(caseReference, buildDttSubmission(review, dttDraft.answers), 'user')
     expect(req.session.reportData).toBeUndefined()
-    expect(req.session.reportSubmitted).toEqual({ caseReference })
+    expect(req.session.reportSubmitted).toEqual({ caseReference, submissionId: 'submission' })
     expect(res.redirect).toHaveBeenCalledWith(`/referral/${caseReference}/reports`)
     await controller.submitCheckYourAnswers(req, res)
     expect(service.submitDtt).toHaveBeenCalledTimes(1)

@@ -1,12 +1,14 @@
 import ReportService from './ReportService'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 import { caseReference, dttCheckAnswers, dttGroups } from '../testutils/dttData'
+import submission from '../testutils/dttSubmissionData'
 
 describe('ReportService DTT', () => {
   const client = {
     getDttCheckAnswers: jest.fn(),
     getSurveyQuestions: jest.fn(),
     submitDtt: jest.fn(),
+    getDttSubmission: jest.fn(),
   } as unknown as jest.Mocked<CommunitySupportApiClient>
   const service = new ReportService(client)
 
@@ -16,6 +18,12 @@ describe('ReportService DTT', () => {
     client.getSurveyQuestions.mockImplementation(async (_case, _survey, ordinal) =>
       dttGroups.find(group => group.ordinal === ordinal),
     )
+  })
+
+  it('delegates persisted results retrieval with both identifiers and the current username', async () => {
+    client.getDttSubmission.mockResolvedValue(submission)
+    await expect(service.getDttSubmission(caseReference, submission.submissionId, 'user')).resolves.toEqual(submission)
+    expect(client.getDttSubmission).toHaveBeenCalledWith(caseReference, submission.submissionId, 'user')
   })
 
   it('traverses next pointers instead of incrementing ordinals', async () => {

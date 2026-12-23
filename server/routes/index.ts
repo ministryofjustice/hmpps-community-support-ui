@@ -503,6 +503,7 @@ export default function routes({
   )
 
   get(pageRoutes.reports.landing.pattern, (req, res) => reportController.showLanding(req, res))
+  get(pageRoutes.reports.submission.pattern, (req, res) => reportController.showSubmission(req, res))
   get(pageRoutes.reports.justiceCapitalSurveyStart.pattern, (req, res) => reportController.startJCSReport(req, res))
   get(pageRoutes.reports.checkYourAnswers.pattern, (req, res) => reportController.showCheckYourAnswers(req, res))
   post(pageRoutes.reports.checkYourAnswers.pattern, (req, res) => reportController.submitCheckYourAnswers(req, res))

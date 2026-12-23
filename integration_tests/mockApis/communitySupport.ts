@@ -41,6 +41,7 @@ import {
   IcsChangeReasonBffDto,
   DttCheckAnswersBffDto,
   DttSubmissionRequest,
+  DttSubmissionBffDto,
   QuestionGroupBffDto,
 } from '@community-support-api'
 import { stubFor } from './wiremock'
@@ -841,6 +842,19 @@ export default {
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: pathways,
       },
+    }),
+  stubGetDttSubmission: (
+    caseReference: string,
+    submissionId: string,
+    jsonBody: DttSubmissionBffDto,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/report/jcs/submissions/${submissionId}`,
+      },
+      response: { status: httpStatus, headers: { 'Content-Type': 'application/json' }, jsonBody },
     }),
   stubDttCheckAnswers: (caseReference: string, jsonBody: DttCheckAnswersBffDto): SuperAgentRequest =>
     stubFor({

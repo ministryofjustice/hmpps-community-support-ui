@@ -124,7 +124,7 @@ export declare module 'express-session' {
     appointmentFeedbackMessage?: { caseReference: string }
     note?: NoteData
     reportData?: ReportData
-    reportSubmitted?: { caseReference: string }
+    reportSubmitted?: { caseReference: string; submissionId?: string }
   }
 }
 

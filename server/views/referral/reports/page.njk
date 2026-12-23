@@ -12,6 +12,9 @@
 {% block content %}
 {{ mojSubNavigation(content.navBar) }}
 {% if content.notification %}{{ mojAlert(content.notification) }}{% endif %}
+{% if content.viewSubmissionLink %}
+<p class="govuk-body"><a class="govuk-link" href="{{ content.viewSubmissionLink.href }}">{{ content.viewSubmissionLink.text }}</a></p>
+{% endif %}
 
 <h2 class="govuk-heading-l">{{ content.title }}</h2>
 

@@ -918,6 +918,10 @@
         }
       },
       "report": {
+        "submission": {
+          "backLinkText": "Back to reports",
+          "viewLinkText": "View survey results"
+        },
         "checkYourAnswers": {
           "pageTitle": "Check your answers - Justice capital survey - Community Support",
           "title": "Check your answers",
