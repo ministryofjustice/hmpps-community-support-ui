@@ -170,7 +170,7 @@ export default class CommunitySupportApiClient extends RestClient {
   }
 
   async submitReferralById(referralId: string, username: string): Promise<SubmitReferralResponse> {
-    return this.post(this.makeUrl('/{referralId}/submit-a-referral', { params: { referralId } }), asSystem(username))
+    return this.typedPost('/{referralId}/submit-a-referral', { pathParams: { referralId } }, username)
   }
 
   async getCaseList(username: string, page: PagedRequest, assigned: boolean = false): Promise<PagedResponse<CaseList>> {
@@ -212,7 +212,7 @@ export default class CommunitySupportApiClient extends RestClient {
   }
 
   getWithdrawalReasons(username: string): Promise<WithdrawalReasonsGroupedBffResponseDto> {
-    return this.get(this.makeUrl('/bff/referral/withdrawal-reasons'), asSystem(username))
+    return this.typedGet('/bff/referral/withdrawal-reasons', {}, username)
   }
 
   getIcsFeedbackWhyDidSessionNotHappen(
@@ -645,12 +645,10 @@ export default class CommunitySupportApiClient extends RestClient {
     rescheduleAppointmentRequest: CreateAppointmentRequest & ChangeAppointmentDetails,
     username: string,
   ): Promise<AppointmentIcsResponse> {
-    return this.put(
-      {
-        ...this.makeUrl('/referral/{caseReference}/ics', { params: { caseReference: caseRefId } }),
-        data: rescheduleAppointmentRequest,
-      },
-      asSystem(username),
+    return this.typedPut(
+      '/referral/{caseReference}/ics',
+      { pathParams: { caseReference: caseRefId }, body: rescheduleAppointmentRequest },
+      username,
     )
   }
 
