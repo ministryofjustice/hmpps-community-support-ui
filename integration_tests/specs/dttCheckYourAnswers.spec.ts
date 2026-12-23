@@ -14,6 +14,7 @@ import {
   versionId,
 } from '../../server/testutils/dttData'
 import pageRoutes from '../../server/routes/pageRoutes'
+import dttSubmission from '../../server/testutils/dttSubmissionData'
 
 const startUrl = pageRoutes.reports.justiceCapitalSurveyStart.url({ caseReference })
 const reviewUrl = DttCheckYourAnswersPage.url(caseReference)
@@ -89,9 +90,15 @@ test.describe('DTT check your answers', () => {
     await expect(page).toHaveURL(`/referral/${caseReference}/reports`)
     const successBanner = page.getByRole('region', { name: 'success: Justice capital survey submitted', exact: true })
     await expect(successBanner).toBeVisible()
-    await successBanner.getByRole('button', { name: 'Dismiss', exact: true }).click()
-    await expect(successBanner).toHaveCount(0)
-    await page.reload()
+    await communitySupport.stubGetDttSubmission(caseReference, dttSubmission.submissionId, dttSubmission)
+    await page.getByRole('link', { name: 'View survey results', exact: true }).click()
+    await expect(page).toHaveURL(
+      pageRoutes.reports.submission.url({ caseReference, submissionId: dttSubmission.submissionId }),
+    )
+    await expect(page.getByRole('heading', { name: dttSubmission.heading, exact: true })).toBeVisible()
+    await expect(page.locator('.govuk-summary-list__value')).toHaveText('8 out of 10')
+    await page.getByRole('link', { name: 'Back to reports', exact: true }).click()
+    await expect(page.getByRole('link', { name: 'View survey results', exact: true })).toHaveCount(0)
     await expect(successBanner).toHaveCount(0)
     await page.goto(reviewUrl)
     await expect(page).toHaveURL(startUrl)
@@ -101,6 +108,64 @@ test.describe('DTT check your answers', () => {
     })
     expect(requests.body.requests).toHaveLength(1)
     expect(JSON.parse(requests.body.requests[0].body)).toEqual(payload(lowAnswerId))
+  })
+
+  test('the submission success alert can still be dismissed', async ({ page }) => {
+    await completeSurvey(page)
+    await communitySupport.stubDttSubmission(caseReference, payload())
+    await new DttCheckYourAnswersPage(page).submit()
+    const successBanner = page.getByRole('region', { name: 'success: Justice capital survey submitted', exact: true })
+    await expect(successBanner).toBeVisible()
+    await successBanner.getByRole('button', { name: 'Dismiss', exact: true }).click()
+    await expect(successBanner).toHaveCount(0)
+    await page.reload()
+    await expect(successBanner).toHaveCount(0)
+    await page.goto(reviewUrl)
+    await expect(page).toHaveURL(startUrl)
+  })
+
+  test('opens persisted results without a draft and renders safely on mobile', async ({ page }) => {
+    const data = structuredClone(dttSubmission)
+    data.summaryLists[0].rows[0].value = { text: '<script>unsafe</script>\nNext line' }
+    data.summaryLists.push({
+      title: 'Personal capital',
+      rows: [
+        {
+          questionId: textQuestionId,
+          key: { text: 'Personal score' },
+          value: { text: '7 out of 10' },
+        },
+      ],
+    })
+    await communitySupport.stubGetDttSubmission(caseReference, data.submissionId, data)
+    await page.goto(pageRoutes.reports.submission.url({ caseReference, submissionId: data.submissionId }))
+    await expect(page).toHaveTitle(data.pageTitle)
+    await expect(page.locator('h1')).toHaveText(data.heading)
+    await expect(page.locator('.govuk-summary-card')).toHaveCount(2)
+    await expect(page.locator('.govuk-summary-list__value').first()).toHaveText('<script>unsafe</script>\nNext line', {
+      useInnerText: true,
+    })
+    await expect(page.locator('main script')).toHaveCount(0)
+    await expect(page.locator('.govuk-summary-card').getByRole('link', { name: /^Change/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Submit answers' })).toHaveCount(0)
+    await page.screenshot({ path: 'test_results/dtt-submission-desktop.png', fullPage: true })
+    await page.setViewportSize({ width: 375, height: 812 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true)
+    await page.screenshot({ path: 'test_results/dtt-submission-mobile.png', fullPage: true })
+    await page.getByRole('link', { name: 'Back to reports', exact: true }).click()
+    await expect(page).toHaveURL(pageRoutes.reports.landing.url({ caseReference }))
+  })
+
+  test('does not render results when the submission is missing or belongs to another referral', async ({ page }) => {
+    await communitySupport.stubGetDttSubmission('OTHER', dttSubmission.submissionId, dttSubmission, 404)
+    const response = await page.goto(
+      pageRoutes.reports.submission.url({ caseReference: 'OTHER', submissionId: dttSubmission.submissionId }),
+    )
+    expect(response?.status()).toBe(404)
+    await expect(page.locator('.govuk-summary-card')).toHaveCount(0)
+    await expect(page.getByText('8 out of 10', { exact: true })).toHaveCount(0)
   })
 
   test('does not expose answers to a different referral and handles expired drafts', async ({ page }) => {

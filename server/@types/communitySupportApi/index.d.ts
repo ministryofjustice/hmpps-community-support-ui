@@ -122,6 +122,7 @@ type PossibleAnswer = components['schemas']['PossibleAnswer']
 export type DttCheckAnswersBffDto = components['schemas']['DttCheckAnswersBffDto']
 export type DttSubmissionRequest = components['schemas']['DttSubmissionRequest']
 export type DttSubmissionResponse = components['schemas']['DttSubmissionResponse']
+export type DttSubmissionBffDto = components['schemas']['DttSubmissionBffDto']
 
 export type {
   Referral,

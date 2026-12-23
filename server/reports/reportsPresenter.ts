@@ -4,12 +4,14 @@ import { GovukFrontendTableRow } from '@govuk-frontend'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
 import { ReportsContent, ReportsViewModel, TableData } from './reportViewModel'
 import { ReportBffResponse, ReportContent } from '../services/ReportService'
+import pageRoutes from '../routes/pageRoutes'
 
 export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsViewModel> {
   constructor(
     private readonly caseReference: string,
     private readonly reportResponse: ReportBffResponse,
     private readonly submitted = false,
+    private readonly submissionId?: string,
   ) {
     super(ReferralNavigationValues.reportsTab, caseReference)
   }
@@ -31,6 +33,16 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
           }
     return {
       pageTitle: content.pageTitle,
+      viewSubmissionLink:
+        this.submitted && this.submissionId
+          ? {
+              text: this.globalContent().referral.id.report.submission.viewLinkText,
+              href: pageRoutes.reports.submission.url({
+                caseReference: this.caseReference,
+                submissionId: this.submissionId,
+              }),
+            }
+          : undefined,
       notification: this.submitted
         ? {
             variant: 'success',

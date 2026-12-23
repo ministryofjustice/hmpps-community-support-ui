@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import createError from 'http-errors'
 import ReportsPresenter from './reportsPresenter'
 import ReportService, { ReportBffResponse } from '../services/ReportService'
 import StartJCSPresenter from './startJCSPresenter'
@@ -6,6 +7,7 @@ import SurveyQuestionsPresenter from './surveyQuestionsPresenter'
 import { validateRequestBodyAgainstSchema } from '../validation/validationUtils'
 import { EmptyValueError, surveyAnwsersFormDataSchema } from '../validation/SurveyAnwersFormData'
 import DttCheckYourAnswersPresenter from './dttCheckYourAnswersPresenter'
+import DttSubmissionPresenter from './dttSubmissionPresenter'
 import { buildDttSubmission, firstIncompleteGroup } from './dttReview'
 import pageRoutes from '../routes/pageRoutes'
 import { globalContent } from '../../assets/content/GlobalContent'
@@ -13,13 +15,29 @@ import { globalContent } from '../../assets/content/GlobalContent'
 export default class ReportController {
   constructor(private readonly reportService: ReportService) {}
 
+  async showSubmission(req: Request, res: Response) {
+    const { caseReference, submissionId } = req.params as { caseReference: string; submissionId: string }
+    try {
+      const submission = await this.reportService.getDttSubmission(
+        caseReference,
+        submissionId,
+        res.locals.user.username,
+      )
+      return new DttSubmissionPresenter(caseReference, submission).renderPage(res)
+    } catch (error) {
+      if (error.responseStatus === 404) throw createError(404, 'Survey submission not found')
+      throw error
+    }
+  }
+
   async showLanding(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     const { username } = res.locals.user
     const reportResponse: ReportBffResponse = await this.reportService.getReports(caseReference, username)
     const submitted = req.session.reportSubmitted?.caseReference === caseReference
+    const submissionId = submitted ? req.session.reportSubmitted.submissionId : undefined
     if (submitted) delete req.session.reportSubmitted
-    const presenter = new ReportsPresenter(caseReference, reportResponse, submitted)
+    const presenter = new ReportsPresenter(caseReference, reportResponse, submitted, submissionId)
     return presenter.renderPage(res)
   }
 
@@ -159,13 +177,13 @@ export default class ReportController {
     const { caseReference } = req.params as { caseReference: string }
     const review = await this.loadReview(req, res, caseReference)
     if (!review) return undefined
-    await this.reportService.submitDtt(
+    const submission = await this.reportService.submitDtt(
       caseReference,
       buildDttSubmission(review, req.session.reportData.answers),
       res.locals.user.username,
     )
     delete req.session.reportData
-    req.session.reportSubmitted = { caseReference }
+    req.session.reportSubmitted = { caseReference, submissionId: submission.id }
     return res.redirect(pageRoutes.reports.landing.url({ caseReference }))
   }
 

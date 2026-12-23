@@ -49,6 +49,10 @@ export default class ReportService {
     return this.communitySupportApiClient.getDttCheckAnswers(caseReference, username)
   }
 
+  getDttSubmission(caseReference: string, submissionId: string, username: string) {
+    return this.communitySupportApiClient.getDttSubmission(caseReference, submissionId, username)
+  }
+
   submitDtt(caseReference: string, data: DttSubmissionRequest, username: string) {
     return this.communitySupportApiClient.submitDtt(caseReference, data, username)
   }
