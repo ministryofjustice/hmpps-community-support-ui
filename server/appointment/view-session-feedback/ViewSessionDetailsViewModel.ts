@@ -5,7 +5,6 @@ import {
   GovukFrontendTable,
 } from '@govuk-frontend'
 import { MojSubNavigation } from '@moj-frontend'
-import { GlobalContent } from '../../../assets/content/GlobalContent'
 
 export type ViewSessionDetailsViewModel = {
   pageTitle: string
