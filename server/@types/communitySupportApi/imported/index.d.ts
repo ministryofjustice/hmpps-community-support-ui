@@ -738,6 +738,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/report/jcs/submissions/{submissionId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get a submitted DTT survey's questions and answers for a referral */
+    get: operations['getSubmission']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/report/jcs/questions/{ordinal}': {
     parameters: {
       query?: never
@@ -2339,6 +2356,26 @@ export interface components {
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
     }
+    DttSubmissionBffDto: {
+      /** Format: uuid */
+      submissionId: string
+      /** Format: uuid */
+      versionId: string
+      summaryLists: components['schemas']['DttSubmissionSummaryList'][]
+      title: string
+      heading: string
+      pageTitle: string
+    }
+    DttSubmissionSummaryList: {
+      title: string
+      rows: components['schemas']['DttSubmissionSummaryListRow'][]
+    }
+    DttSubmissionSummaryListRow: {
+      key: components['schemas']['GovukFrontendSummaryListContent']
+      value: components['schemas']['GovukFrontendSummaryListContent']
+      /** Format: uuid */
+      questionId: string
+    }
     PossibleAnswer: {
       /** Format: uuid */
       id: string
@@ -2403,9 +2440,6 @@ export interface components {
       otherAppointmentMethods?: string[] | null
     }
     IcsAppointmentDetailsBffDto: {
-      /** Format: uuid */
-      icsFeedbackId?: string | null
-      referralFirstName: string
       bookedByName: string
       bookedByEmailAddress: string
       /** Format: date */
@@ -4575,6 +4609,38 @@ export interface operations {
         }
       }
       /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getSubmission: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+        submissionId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description DTT survey questions and answers retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DttSubmissionBffDto']
+        }
+      }
+      /** @description Referral or submission not found */
       404: {
         headers: {
           [name: string]: unknown
