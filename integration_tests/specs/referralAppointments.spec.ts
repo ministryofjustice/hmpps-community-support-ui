@@ -116,8 +116,30 @@ test.describe('Referral Appointments Page', () => {
     await page.goto(ReferralAppointmentsPage.url(caseReference))
 
     await page.getByRole('link', { name: 'View feedback' }).click()
-    await expect(page).toHaveURL(ViewIcsSessionFeedbackPage.url(caseReference, icsFeedbackId))
+    await expect(page).toHaveURL(`${ViewIcsSessionFeedbackPage.url(caseReference, icsFeedbackId)}?from=appointments`)
     await ViewIcsSessionFeedbackPage.verifyOnPage(page)
+  })
+
+  test('back from the feedback page returns to the appointments tab', async ({ page }) => {
+    const icsFeedbackId = '44444444-4444-4444-8444-444444444444'
+    await communitySupport.stubGetReferralAppointments(
+      {
+        ...appointments,
+        pastAppointments: [{ ...appointments.pastAppointments[0], appointmentStatus: 'COMPLETED', icsFeedbackId }],
+      },
+      caseReference,
+    )
+    await communitySupport.stubGetIcsSessionFeedback(
+      icsFeedbackId,
+      IcsFeedbackResponseFactory.build({ id: icsFeedbackId }),
+    )
+    await page.goto(ReferralAppointmentsPage.url(caseReference))
+
+    await page.getByRole('link', { name: 'View feedback' }).click()
+    const feedbackPage = await ViewIcsSessionFeedbackPage.verifyOnPage(page)
+    await feedbackPage.backLink.click()
+
+    await expect(page).toHaveURL(ReferralAppointmentsPage.url(caseReference))
   })
 
   ;[

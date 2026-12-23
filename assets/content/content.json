@@ -495,7 +495,7 @@
             "actions": [
               {
                 "text": "View feedback",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}?from=appointments"
               }
             ]
           },
@@ -504,7 +504,7 @@
             "actions": [
               {
                 "text": "View session details",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ appointmentId }}/details"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ appointmentId }}/details?from=appointments"
               }
             ]
           },
@@ -518,7 +518,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}?from=appointments"
               }
             ]
           },
@@ -532,7 +532,7 @@
               },
               {
                 "text": "View feedback",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}?from=appointments"
               }
             ]
           }

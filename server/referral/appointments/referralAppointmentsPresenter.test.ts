@@ -268,8 +268,9 @@ describe('ReferralAppointmentsPresenter', () => {
         .map(action => {
           let href = '#'
           if (status === 'NEEDS_FEEDBACK') href = `/ics-feedback/${caseReference}/appointment-id/attendance`
-          if (action === 'View feedback') href = `/ics-feedback/${caseReference}/session/feedback-id`
-          if (action === 'View session details') href = `/ics-feedback/${caseReference}/session/appointment-id/details`
+          if (action === 'View feedback') href = `/ics-feedback/${caseReference}/session/feedback-id?from=appointments`
+          if (action === 'View session details')
+            href = `/ics-feedback/${caseReference}/session/appointment-id/details?from=appointments`
           return `<a href="${href}">${action}</a>`
         })
         .join('<br> '),
@@ -300,10 +301,10 @@ describe('ReferralAppointmentsPresenter', () => {
         ).buildViewModel().pastAppointmentsTable.rows
 
       expect(buildRows('Initial contact session')[0][4]).toMatchObject({
-        html: `<a href="#">Reschedule</a><br> <a href="/ics-feedback/${caseReference}/session/feedback-id">View feedback</a>`,
+        html: `<a href="#">Reschedule</a><br> <a href="/ics-feedback/${caseReference}/session/feedback-id?from=appointments">View feedback</a>`,
       })
       expect(buildRows('Contact session')[0][4]).toMatchObject({
-        html: `<a href="/ics-feedback/${caseReference}/session/feedback-id">View feedback</a>`,
+        html: `<a href="/ics-feedback/${caseReference}/session/feedback-id?from=appointments">View feedback</a>`,
       })
     },
   )
@@ -350,7 +351,7 @@ describe('ReferralAppointmentsPresenter', () => {
 
     const [row] = new ReferralAppointmentsPresenter(response, caseReference).buildViewModel().pastAppointmentsTable.rows
     expect(row[4]).toMatchObject({
-      html: `<a href="/ics-feedback/${caseReference}/session/appointment-id/details">View session details</a>`,
+      html: `<a href="/ics-feedback/${caseReference}/session/appointment-id/details?from=appointments">View session details</a>`,
     })
   })
 

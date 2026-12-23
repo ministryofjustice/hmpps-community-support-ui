@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import ViewSessionFeedbackPresenter from './view-session-feedback/ViewSessionFeedbackPresenter'
 import AppointmentService from '../services/AppointmentService'
 import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
+import { parseViewSessionReturnTo, RETURN_TO_QUERY_PARAM } from './view-session-feedback/ViewSessionLayoutPresenter'
 
 class IcsFeedbackController {
   constructor(private readonly appointmentService: AppointmentService) {}
@@ -15,7 +16,11 @@ class IcsFeedbackController {
     }
 
     const icsFeedbackSubmissionResponse = await this.appointmentService.getIcsSessionFeedback(icsFeedbackId, username)
-    const presenter = new ViewSessionFeedbackPresenter(icsFeedbackSubmissionResponse, caseRefId)
+    const presenter = new ViewSessionFeedbackPresenter(
+      icsFeedbackSubmissionResponse,
+      caseRefId,
+      parseViewSessionReturnTo(req.query[RETURN_TO_QUERY_PARAM]),
+    )
 
     return presenter.renderPage(res)
   }
@@ -30,7 +35,12 @@ class IcsFeedbackController {
 
     const icsDetailSubmissionResponse = await this.appointmentService.getIcsSessionDetails(caseRefId, icsId, username)
 
-    const presenter = new ViewSessionDetailsPresenter(icsDetailSubmissionResponse, caseRefId, icsId)
+    const presenter = new ViewSessionDetailsPresenter(
+      icsDetailSubmissionResponse,
+      caseRefId,
+      icsId,
+      parseViewSessionReturnTo(req.query[RETURN_TO_QUERY_PARAM]),
+    )
 
     return presenter.renderPage(res)
   }
