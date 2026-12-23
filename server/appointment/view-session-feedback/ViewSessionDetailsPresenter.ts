@@ -6,7 +6,10 @@ import {
   GovukFrontendTableRow,
 } from '@govuk-frontend'
 import { formatDate } from 'date-fns'
-import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
+import ViewSessionLayoutPresenter, {
+  ViewSessionNavigationValues,
+  ViewSessionReturnTo,
+} from './ViewSessionLayoutPresenter'
 import { ViewSessionDetailsViewModel } from './ViewSessionDetailsViewModel'
 import pageRoutes from '../../routes/pageRoutes'
 import { escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
@@ -30,8 +33,15 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
     private readonly icsAppointmentDetailsBffDto: IcsAppointmentDetailsBffDto,
     private readonly caseRefId: string,
     private readonly icsId: string,
+    returnTo?: ViewSessionReturnTo,
   ) {
-    super(ViewSessionNavigationValues.sessionDetails, icsId, caseRefId, icsAppointmentDetailsBffDto.icsFeedbackId)
+    super(
+      ViewSessionNavigationValues.sessionDetails,
+      icsId,
+      caseRefId,
+      icsAppointmentDetailsBffDto.icsFeedbackId,
+      returnTo,
+    )
   }
 
   buildViewModel(): ViewSessionDetailsViewModel {
@@ -39,7 +49,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
 
     return {
       pageTitle: content.pageTitle,
-      backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
+      backLink: { href: this.getBackLinkHref(content.backLink) },
       subNavigationArgs: this.getSubNavArgs(this.globalContent().icsFeedback.id.session.layout),
       sessionDetailsSummary: this.buildDetails(),
       historyContainer: this.buildHistoryContainer(),
@@ -116,7 +126,7 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
       return [
         { text: formatDate(history.dateAndTime, "dd MMMM yyyy 'at' h:mmaaa") },
         { html: `<span class="govuk-tag ${STATUS_TAG_CLASSES[status]}">${statusLabels[status]}</span>` },
-        { html: `<a href="${href}">${viewSessionDetailsLinkText}</a>` },
+        { html: `<a href="${this.withReturnTo(href)}">${viewSessionDetailsLinkText}</a>` },
       ]
     })
   }

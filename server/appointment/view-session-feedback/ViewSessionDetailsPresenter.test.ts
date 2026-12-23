@@ -36,6 +36,22 @@ describe('ViewSessionDetailsPresenter', () => {
     res = { render: jest.fn() } as unknown as Response
   })
 
+  it('returns to the appointments tab and keeps the return target on the tabs when coming from appointments', () => {
+    new ViewSessionDetailsPresenter(
+      buildDetails({ icsFeedbackId: 'fb-1' }),
+      caseRefId,
+      icsId,
+      'appointments',
+    ).renderPage(res)
+    const viewModel = (res.render as jest.Mock).mock.calls[0][1].content as ViewSessionDetailsViewModel
+
+    expect(viewModel.backLink).toEqual({ href: `/referral/${caseRefId}/appointments` })
+    expect(viewModel.subNavigationArgs.items.map(item => item.href)).toEqual([
+      `/ics-feedback/${caseRefId}/session/${icsId}/details?from=appointments`,
+      `/ics-feedback/${caseRefId}/session/fb-1?from=appointments`,
+    ])
+  })
+
   it('renders the session details page with its tab active', () => {
     const viewModel = renderViewModel()
 

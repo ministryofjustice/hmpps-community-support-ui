@@ -27,7 +27,7 @@ describe('IcsFeedbackController', () => {
 
     controller = new IcsFeedbackController(appointmentService)
 
-    req = { params: {}, session: {} } as unknown as Request
+    req = { params: {}, query: {}, session: {} } as unknown as Request
     res = { locals: { user: { username: 'username' } } } as unknown as Response
     ;(ViewSessionFeedbackPresenter as jest.Mock).mockImplementation(() => ({
       renderPage,
@@ -60,8 +60,21 @@ describe('IcsFeedbackController', () => {
       await controller.viewFeedback(req as Request, res as Response)
 
       expect(appointmentService.getIcsSessionFeedback).toHaveBeenCalledWith(icsFeedbackId, 'username')
-      expect(ViewSessionFeedbackPresenter).toHaveBeenCalledWith(mockFeedback, caseRefId)
+      expect(ViewSessionFeedbackPresenter).toHaveBeenCalledWith(mockFeedback, caseRefId, undefined)
       expect(renderPage).toHaveBeenCalledWith(res)
+    })
+
+    it.each([
+      ['appointments', 'appointments'],
+      ['https://evil.example', undefined],
+    ])('maps from=%s to return target %s', async (from, expected) => {
+      req.params = { caseRefId, icsFeedbackId }
+      req.query = { from }
+      appointmentService.getIcsSessionFeedback.mockResolvedValue(mockFeedback)
+
+      await controller.viewFeedback(req as Request, res as Response)
+
+      expect(ViewSessionFeedbackPresenter).toHaveBeenCalledWith(mockFeedback, caseRefId, expected)
     })
 
     it('throws when no icsFeedbackId is provided', async () => {
@@ -87,7 +100,7 @@ describe('IcsFeedbackController', () => {
       await controller.viewSessionDetails(req as Request, res as Response)
 
       expect(appointmentService.getIcsSessionDetails).toHaveBeenCalledWith(caseRefId, icsId, 'username')
-      expect(ViewSessionDetailsPresenter).toHaveBeenCalledWith(details, caseRefId, icsId)
+      expect(ViewSessionDetailsPresenter).toHaveBeenCalledWith(details, caseRefId, icsId, undefined)
       expect(renderPage).toHaveBeenCalledWith(res)
     })
 

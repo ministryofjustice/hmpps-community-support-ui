@@ -22,6 +22,14 @@ describe('ViewSessionFeedbackPresenter', () => {
     } as unknown as Response
   })
 
+  it('returns to the appointments tab when coming from appointments', () => {
+    new ViewSessionFeedbackPresenter(icsFeedbackSubmissionResponse, caseRefId, 'appointments').renderPage(res)
+    const viewModel = (res.render as jest.Mock).mock.calls[0][1].content as ViewSessionFeedbackViewModel
+
+    expect(viewModel.backLink).toEqual({ href: `/referral/${caseRefId}/appointments` })
+    expect(viewModel.subNavigationArgs.items.every(item => item.href.endsWith('?from=appointments'))).toBe(true)
+  })
+
   it('renders the feedback page with the feedback tab active', () => {
     const viewModel = renderViewModel()
 

@@ -1,7 +1,10 @@
 import { IcsFeedbackSubmissionResponse } from '@community-support-api'
 import { GovukFrontendSummaryList } from '@govuk-frontend'
 import { ViewSessionFeedbackContent, ViewSessionFeedbackViewModel } from './ViewSessionFeedbackViewModel'
-import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
+import ViewSessionLayoutPresenter, {
+  ViewSessionNavigationValues,
+  ViewSessionReturnTo,
+} from './ViewSessionLayoutPresenter'
 import { createMailtoLink, escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
 
 export interface AttendedSessionFeedbackRowInput {
@@ -54,12 +57,14 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
   constructor(
     private readonly icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
     private readonly caseRefId: string,
+    returnTo?: ViewSessionReturnTo,
   ) {
     super(
       ViewSessionNavigationValues.feedback,
       icsFeedbackSubmissionResponse.appointmentIcsId,
       caseRefId,
       icsFeedbackSubmissionResponse.id,
+      returnTo,
     )
   }
 
@@ -70,7 +75,7 @@ export default class ViewSessionFeedbackPresenter extends ViewSessionLayoutPrese
     return {
       pageTitle: content.pageTitle,
       pageHeader: content.pageHeader,
-      backLink: { href: content.backLink.replace('{{ id }}', this.caseRefId) },
+      backLink: { href: this.getBackLinkHref(content.backLink) },
       feedbackSubmissionDetailsSummary: this.buildFeedbackSubmissionDetailsSummary(content),
       recordSessionAttendanceSummary: this.buildRecordSessionAttendanceSummary(content),
       sessionDetailsSummary: didSessionHappen ? this.buildSessionDetailsSummary(content) : undefined,
