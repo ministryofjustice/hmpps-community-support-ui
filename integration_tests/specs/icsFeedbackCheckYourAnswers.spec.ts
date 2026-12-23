@@ -9,6 +9,7 @@ import communitySupport from '../mockApis/communitySupport'
 
 test.describe('Ics Feedback CYA Page', () => {
   const caseRefId = 'DC2964SE'
+  const appointmentIcsId = '123e4567-e89b-12d3-a456-426614174000'
   const REFERRAL_PROGRESS_URL = `/progress/${caseRefId}`
   const baseDate = new Date('2026-03-25T10:00:00')
   const icsFeedbackSubmissionNoAddress = {
@@ -27,6 +28,7 @@ test.describe('Ics Feedback CYA Page', () => {
       whatHappened: 'Session took place.',
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionPdu = {
     record: {
@@ -45,6 +47,7 @@ test.describe('Ics Feedback CYA Page', () => {
       whatHappened: 'Session took place.',
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionOtherAddress = {
     record: {
@@ -67,6 +70,7 @@ test.describe('Ics Feedback CYA Page', () => {
       whatHappened: 'Session took place.',
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionDidNotComply = {
     record: {
@@ -78,6 +82,7 @@ test.describe('Ics Feedback CYA Page', () => {
       },
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionDidNotAttend = {
     record: {
@@ -87,6 +92,7 @@ test.describe('Ics Feedback CYA Page', () => {
       reasonsTheyDidNotAttend: 'They were unavailable',
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionWithLateReason = {
     record: {
@@ -104,6 +110,7 @@ test.describe('Ics Feedback CYA Page', () => {
       whatHappened: 'Session took place.',
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionServiceProviderIssue = {
     record: {
@@ -115,6 +122,7 @@ test.describe('Ics Feedback CYA Page', () => {
       },
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const icsFeedbackSubmissionCouldNotTakePart = {
     record: {
@@ -126,6 +134,7 @@ test.describe('Ics Feedback CYA Page', () => {
       },
     },
     caseReferenceId: caseRefId,
+    appointmentId: appointmentIcsId,
   }
   const appointmentScheduled: ReferralProgress = buildReferralProgress([
     {
@@ -134,7 +143,7 @@ test.describe('Ics Feedback CYA Page', () => {
     },
   ])
   const mockAppointmentIcsResponse = {
-    appointmentIcsId: '123e4567-e89b-12d3-a456-426614174000',
+    appointmentIcsId,
     appointmentId: '987fcdeb-51a2-43e8-9f9b-123456789abc',
     referralId: randomUUID(),
     appointmentType: 'ICS' as const,
@@ -160,6 +169,7 @@ test.describe('Ics Feedback CYA Page', () => {
       referralFirstName: mockAppointmentIcsResponse.referralFirstName,
       appointmentIcsId: mockAppointmentIcsResponse.appointmentIcsId,
     })
+    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(caseRefId, mockAppointmentIcsResponse)
     await page.goto('/')
     await login(page)
   })
@@ -271,13 +281,11 @@ test.describe('Ics Feedback CYA Page', () => {
     )
   })
 
-  test('when the session happened and person was late, show why they were late label', async ({ page }) => {
+  test('when the session happened and person was late, show reason they were late label', async ({ page }) => {
     await seedSessionWithIcsFeedback(page, icsFeedbackSubmissionWithLateReason)
     await page.goto(`ics-feedback/${caseRefId}/check-answers`)
     await IcsFeedbackCheckYourAnswersPage.verifyOnPage(page)
-    await expect(
-      page.locator('dt', { hasText: `Why ${mockAppointmentIcsResponse.referralFirstName} was late` }),
-    ).toBeVisible()
+    await expect(page.locator('dt', { hasText: 'Reason they were late' })).toBeVisible()
   })
 
   test('when the session did not happen due to a service provider issue, display the correct reason', async ({

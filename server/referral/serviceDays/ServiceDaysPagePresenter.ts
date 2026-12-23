@@ -2,6 +2,7 @@ import { ServiceDaysPageDto } from '@community-support-api'
 import PresenterBase from '../../presenter/presenterBase'
 import { ServiceDaysPageViewModel } from './ServiceDaysPageModel'
 import { ErrorMiddlewareErrors } from '../../@types/express'
+import pageRoutes from '../../routes/pageRoutes'
 
 export default class ServiceDaysPagePresenter extends PresenterBase<ServiceDaysPageViewModel> {
   constructor(
@@ -25,7 +26,7 @@ export default class ServiceDaysPagePresenter extends PresenterBase<ServiceDaysP
       pageHeader: content.pageHeader,
       bodyText1: content.bodyText1,
       backLink: {
-        href: content.backLink,
+        href: pageRoutes.draftReferral.serviceEndDate.url(),
       },
       button: {
         text: content.continueButton,

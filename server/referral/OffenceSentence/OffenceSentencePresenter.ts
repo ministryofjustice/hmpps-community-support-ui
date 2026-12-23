@@ -8,6 +8,7 @@ import { formatIsoDateOrNull } from '../../utils/dateFormat'
 import { ErrorMiddlewareErrors } from '../../@types/express'
 import type { OffenceSentenceFormInput } from '../../validation/OffenceSentenceFormData'
 import formatFullName from '../../utils/presenterFormatters'
+import pageRoutes from '../../routes/pageRoutes'
 
 const buildDateRows = (
   content: OffenceSentencePageContent,
@@ -41,19 +42,7 @@ const toSelection = (option: 'Yes' | 'No' | undefined | boolean | string, value:
 }
 
 const mergeSelections = (original: Selection, updated: Selection): Selection => {
-  if (updated.selected === 'Yes') {
-    return updated
-  }
-  if (original.selected === 'Yes') {
-    return original
-  }
-  if (updated.selected === 'No') {
-    return updated
-  }
-  if (original.selected === 'No') {
-    return original
-  }
-  return { selected: 'Unanswered' }
+  return updated.selected === 'Unanswered' ? original : updated
 }
 
 const buildRadios = (
@@ -95,6 +84,8 @@ export default class OffenceSentencePresenter extends PresenterBase<OffenceSente
     private readonly data: OffenceSentenceInfoBffResponseDto,
     private readonly validationErrors: ErrorMiddlewareErrors,
     private readonly formData: Partial<OffenceSentenceFormInput> = {},
+    private readonly sentenceId?: string,
+    private readonly canChangeSentence = false,
   ) {
     super()
   }
@@ -118,9 +109,13 @@ export default class OffenceSentencePresenter extends PresenterBase<OffenceSente
       pageSubHeader: content.pageSubHeader,
       bodyText: content.bodyText,
       backLink: {
-        href: content.backLink,
+        href: this.canChangeSentence
+          ? pageRoutes.draftReferral.selectSentence.url()
+          : pageRoutes.draftReferral.serviceDays.url(),
       },
-      submitHref: content.submitHref,
+      submitHref: pageRoutes.draftReferral.offenceSentence.url(),
+      sentenceId: this.sentenceId,
+      canChangeSentence: this.canChangeSentence,
       button: {
         text: content.continueButton,
       },

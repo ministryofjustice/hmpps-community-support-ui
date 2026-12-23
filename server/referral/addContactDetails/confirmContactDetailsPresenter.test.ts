@@ -61,6 +61,18 @@ describe('ConfirmContactDetailsPresenter', () => {
         href: '/referral/new/add-contact-details?fromPP=true',
       })
     })
+
+    it('keeps query state isolated between alternating requests and both links', () => {
+      const fromPP = new ConfirmContactDetailsPresenter(personalDetails, ppDetails, true).buildViewModel()
+      const ordinary = new ConfirmContactDetailsPresenter(personalDetails, ppDetails, false).buildViewModel()
+      const fromPPAgain = new ConfirmContactDetailsPresenter(personalDetails, ppDetails, true).buildViewModel()
+
+      expect(fromPP.backLinkArgs.href).toBe('/referral/new/add-contact-details?fromPP=true')
+      expect(fromPP.summaryListArgs.card.actions.items[0].href).toBe('/referral/new/add-contact-details?fromPP=true')
+      expect(ordinary.backLinkArgs.href).toBe('/referral/new/add-contact-details')
+      expect(ordinary.summaryListArgs.card.actions.items[0].href).toBe('/referral/new/add-contact-details')
+      expect(fromPPAgain.backLinkArgs.href).toBe('/referral/new/add-contact-details?fromPP=true')
+    })
   })
 
   describe('button', () => {

@@ -33,6 +33,7 @@ import CheckPPDetailsPresenter from './checkPPDetails/checkPPDetailsPresenter'
 import { CheckPPDetailsSchema } from '../validation/CheckPPDetailsFormData'
 import { AddContactDetailsSchemaBuilder } from '../validation/AddContactDetailsFormData'
 import ConfirmContactDetailsPresenter from './addContactDetails/confirmContactDetailsPresenter'
+import pageRoutes from '../routes/pageRoutes'
 
 export default class ReferralController {
   private static readonly CRN_REGEX = /^[A-Za-z]\d{6}$/
@@ -78,7 +79,7 @@ export default class ReferralController {
 
     if (!trimmedIdentifier) {
       req.flash('personIdentifierError', 'Enter a CRN or prison number')
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     if (!ReferralController.isValidPersonIdentifier(trimmedIdentifier)) {
@@ -86,7 +87,7 @@ export default class ReferralController {
         'personIdentifierError',
         'Enter a CRN or prison number in the correct format, like X123456 for a CRN or D0168GH for a prison number',
       )
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     try {
@@ -103,14 +104,14 @@ export default class ReferralController {
         logger.error('Error finding person by identifier:', error)
         req.flash('personIdentifierError', 'An unexpected error occurred. Please try again.')
       }
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
   }
 
   async handleGetFindPersonRequest(req: Request, res: Response, _next: NextFunction) {
     return res.render('referral/findPerson', {
       content: {
-        backLink: { href: '/' },
+        backLink: { href: pageRoutes.landing.index.url() },
       },
     })
   }
@@ -131,7 +132,9 @@ export default class ReferralController {
     const viewModel = {
       content: {
         referralId: identifier,
-        backLink: { href: `/referral-details/${identifier}` },
+        backLink: {
+          href: pageRoutes.referral.details.url({ id: identifier }),
+        },
       },
     }
     try {
@@ -173,7 +176,9 @@ export default class ReferralController {
     const viewModel = {
       content: {
         referralId: identifier,
-        backLink: { href: `/referral-details/${identifier}` },
+        backLink: {
+          href: pageRoutes.referral.details.url({ id: identifier }),
+        },
       },
     }
 
@@ -193,10 +198,10 @@ export default class ReferralController {
       )
       if (referralUserAssignmentsResponse.success) {
         req.session.assignmentResults = referralUserAssignmentsResponse as ReferralUserAssignmentsResponse
-        return res.redirect(`/referral-details/${identifier}`)
+        return res.redirect(pageRoutes.referral.details.url({ id: identifier }))
       }
       req.session.assignmentResults = referralUserAssignmentsResponse as ReferralUserAssignmentsResponse
-      return res.redirect(`/referral/${identifier}/assign`)
+      return res.redirect(pageRoutes.referral.assign.url({ identifier }))
     } catch (error) {
       if (error.responseStatus === 400) {
         const referralUserAssignmentsResponse = error.data || {}
@@ -236,7 +241,7 @@ export default class ReferralController {
       } else {
         req.flash('assignmentError', 'An unexpected error when assigning case workers. Please try again.')
       }
-      return res.redirect(`referral/${identifier}/assign`)
+      return res.redirect(pageRoutes.referral.assign.url({ identifier }).slice(1))
     }
   }
 
@@ -283,7 +288,7 @@ export default class ReferralController {
       content: {
         ...content,
         backLink: {
-          href: `/referral/${caseReference}/appointments`,
+          href: pageRoutes.referral.appointments.url({ caseReference }),
           text: content.backLinkText,
         },
       },
@@ -295,7 +300,7 @@ export default class ReferralController {
     const { draftReferralId } = req.session
     req.session.ppDetails = undefined
     if (!draftReferralId) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const taskListStatus = await this.referralService.getTaskListStatus(draftReferralId, username)
@@ -315,18 +320,18 @@ export default class ReferralController {
       } catch (e) {
         logger.error(e)
         req.flash('confirmPersonalDetailsError', 'something has gone wrong')
-        return res.redirect('/referral/new/find-a-person')
+        return res.redirect(pageRoutes.draftReferral.findPerson.url())
       }
     }
-    return res.redirect('/referral/new/find-a-person')
+    return res.redirect(pageRoutes.draftReferral.findPerson.url())
   }
 
   async confirmPersonalDetails(req: Request, res: Response) {
     const draftReferralId = req.session?.draftReferralId
     if (draftReferralId) {
-      return res.redirect('/referral/task-list')
+      return res.redirect(pageRoutes.draftReferral.taskList.url())
     }
-    return res.redirect('/referral/new/find-a-person')
+    return res.redirect(pageRoutes.draftReferral.findPerson.url())
   }
 
   async showRiskSummary(req: Request, res: Response) {
@@ -334,7 +339,7 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const risk = await this.referralService.getRoshRisksByReferralId(draftReferralKey, username)
@@ -346,13 +351,13 @@ export default class ReferralController {
     const { username } = res.locals.user
     const draftReferralKey = req.session?.draftReferralId
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const risk = await this.referralService.getRoshRisksByReferralId(draftReferralKey, username)
     const riskInformation = buildRiskInformationRequest(risk)
     await this.referralService.saveRiskInformation(draftReferralKey, riskInformation, username)
-    return res.redirect('/referral/task-list')
+    return res.redirect(pageRoutes.draftReferral.taskList.url())
   }
 
   async showEditRiskSummary(req: Request, res: Response) {
@@ -360,7 +365,7 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const risk = await this.referralService.getRoshRisksByReferralId(draftReferralKey, username)
@@ -372,12 +377,12 @@ export default class ReferralController {
     const { username } = res.locals.user
     const draftReferralKey = req.session?.draftReferralId
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const riskInformation = buildRiskInformationRequestFromForm(req.body)
     await this.referralService.saveRiskInformation(draftReferralKey, riskInformation, username)
-    return res.redirect('/referral/task-list/view-risk-summary')
+    return res.redirect(pageRoutes.draftReferral.riskSummary.url())
   }
 
   async showConfirmAnAreaForReferral(req: Request, res: Response) {
@@ -387,11 +392,11 @@ export default class ReferralController {
     const personDetails = req.session?.referralCreationDetails?.personDetails
 
     if (!draftReferralKey || !personDetails) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     if (!providerId) {
-      return res.redirect('/referral/task-list/select-an-area-for-referral')
+      return res.redirect(pageRoutes.draftReferral.selectArea.url())
     }
 
     const providerDetails = await this.communityServiceProviderService.getCommunityServiceProviderDetails(
@@ -409,15 +414,15 @@ export default class ReferralController {
     const providerId = req.session?.selectedProviderId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     if (!providerId) {
-      return res.redirect('/referral/task-list/select-an-area-for-referral')
+      return res.redirect(pageRoutes.draftReferral.selectArea.url())
     }
 
     await this.communityServiceProviderService.saveCommunityServiceProvider(draftReferralKey, providerId, username)
-    return res.redirect('/referral/task-list')
+    return res.redirect(pageRoutes.draftReferral.taskList.url())
   }
 
   async communityServiceProviderPage(req: Request, res: Response) {
@@ -429,10 +434,10 @@ export default class ReferralController {
       const draftReferral = await this.referralService.createReferral(referralRequest, username)
       delete req.session.personId
       req.session.draftReferralId = draftReferral.referralId
-      res.redirect('/referral/task-list')
+      res.redirect(pageRoutes.draftReferral.taskList.url())
     } catch (e) {
       logger.error(e)
-      res.redirect('/referral/new/find-a-person')
+      res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
   }
 
@@ -440,7 +445,7 @@ export default class ReferralController {
     const { username } = res.locals.user
     const draftReferralId = req.session?.draftReferralId
     if (!draftReferralId) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     let pageData: personNeedsFormData
@@ -507,7 +512,7 @@ export default class ReferralController {
     const { username } = res.locals.user
     const draftReferralId = req.session?.draftReferralId
     if (!draftReferralId) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
     const { referralCreationDetails } = req.session
     referralCreationDetails.personNeeds = req.body as PersonNeeds
@@ -516,7 +521,7 @@ export default class ReferralController {
       const personNeedsRequest = buildPersonNeedsRequest(req.body as PersonNeeds)
       await this.referralService.savePersonNeeds(draftReferralId, personNeedsRequest, username)
       delete req.session.referralCreationDetails.personNeeds
-      return res.redirect('/referral/task-list')
+      return res.redirect(pageRoutes.draftReferral.taskList.url())
     })
   }
 
@@ -525,17 +530,17 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     if (req.method === 'POST') {
       return validateRequestBodyAgainstSchema(SelectAreaSchema, req, res, async form => {
         req.session.selectedProviderId = form.selectArea
-        return res.redirect('/referral/task-list/confirm-an-area-for-referral')
+        return res.redirect(pageRoutes.draftReferral.confirmArea.url())
       })
     }
     const validationErrors = res.locals.errors
-    const locations = await this.referralService.getCommunitySupportServiceProviders(draftReferralKey, username)
+    const locations = await this.referralService.getCommunitySupportServiceProviders(username)
     const presenter = new SelectAreaPresenter(
       req.session.referralCreationDetails.personDetails,
       locations,
@@ -550,7 +555,7 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
     const probationPractitionerDetails = await this.referralService.getPPDetails(draftReferralKey, username)
     if (req.method === 'POST') {
@@ -562,10 +567,10 @@ export default class ReferralController {
             pduId: probationPractitionerDetails?.pdu?.id ?? null,
           }
           await this.referralService.submitPPDetails(draftReferralKey, username, ppDetailsToSend)
-          return res.redirect('/referral/task-list')
+          return res.redirect(pageRoutes.draftReferral.taskList.url())
         }
 
-        return res.redirect('/referral/new/add-contact-details?fromPP=true')
+        return res.redirect(pageRoutes.draftReferral.addContactDetails.url({ fromPP: true }))
       })
     }
     req.session.ppDetails = undefined
@@ -584,7 +589,7 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     const isFromPP = fromPP === 'true'
@@ -612,7 +617,7 @@ export default class ReferralController {
           probationOfficeId: probationOfficeInfo.id,
           probationOfficeName: probationOfficeInfo.name,
         }
-        return res.redirect(`/referral/new/confirm-contact-details?fromPP=${isFromPP}`)
+        return res.redirect(pageRoutes.draftReferral.confirmContactDetails.url({ fromPP: isFromPP }))
       })
     }
 
@@ -653,11 +658,11 @@ export default class ReferralController {
     const draftReferralKey = req.session?.draftReferralId
 
     if (!draftReferralKey) {
-      return res.redirect('/referral/new/find-a-person')
+      return res.redirect(pageRoutes.draftReferral.findPerson.url())
     }
 
     if (!req.session.ppDetails) {
-      return res.redirect('/referral/new/add-contact-details')
+      return res.redirect(pageRoutes.draftReferral.addContactDetails.url())
     }
 
     if (req.method === 'POST') {
@@ -669,7 +674,7 @@ export default class ReferralController {
       const contactDetails = { ...ppDetails, ppDetailsFoundAndCorrect: false }
       await this.referralService.submitContactDetails(draftReferralKey, username, contactDetails)
       req.session.ppDetails = undefined
-      return res.redirect('/referral/task-list')
+      return res.redirect(pageRoutes.draftReferral.taskList.url())
     }
     const isFromPP = fromPP === 'true'
 

@@ -28,6 +28,8 @@ import type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
 } from '@community-support-api'
 import { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { AgentConfig, ApiConfig } from '@ministryofjustice/hmpps-rest-client'
@@ -37,6 +39,8 @@ import CommunitySupportApiClient from './communitySupportApiClient'
 import ReferralProgressFactory from '../testutils/factories/ReferralProgress'
 import ReferralInformationFactory from '../testutils/factories/ReferralInformation'
 import IcsFeedbackResponseFactory from '../testutils/factories/IcsFeedbackSubmissionResponse'
+import { dttCheckAnswers, dttDraft, dttGroups } from '../testutils/dttData'
+import { buildDttReview, buildDttSubmission } from '../reports/dttReview'
 
 const referralId = '11111111-1111-1111-1111-111111111111'
 
@@ -59,6 +63,108 @@ describe('CommunitySupportApiClient tests', () => {
 
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(mockAuthClient, mockApiConfig)
+  })
+  describe('DTT', () => {
+    const { caseReference } = dttDraft
+
+    it('fetches the check answers BFF using system authentication', async () => {
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/report/jcs/check-answers`)
+        .reply(200, dttCheckAnswers)
+      await expect(communitySupportApiClient.getDttCheckAnswers(caseReference, 'user')).resolves.toEqual(
+        dttCheckAnswers,
+      )
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('submits the exact DTT payload and accepts a 201 response', async () => {
+      const data = buildDttSubmission(buildDttReview(dttCheckAnswers, dttGroups), dttDraft.answers)
+      const response = { id: referralId, versionId: data.versionId }
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .post(`/referral/${caseReference}/dtt/submissions`, data)
+        .reply(201, response)
+      await expect(communitySupportApiClient.submitDtt(caseReference, data, 'user')).resolves.toEqual(response)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates submission failures', async () => {
+      const data = buildDttSubmission(buildDttReview(dttCheckAnswers, dttGroups), dttDraft.answers)
+      nock('http://localhost:8080').post(`/referral/${caseReference}/dtt/submissions`, data).reply(400, {})
+      await expect(communitySupportApiClient.submitDtt(caseReference, data, 'user')).rejects.toMatchObject({
+        responseStatus: 400,
+      })
+    })
+  })
+
+  describe('getCaseNote', () => {
+    const caseReference = 'AB1234CD'
+    const caseNoteId = '11111111-1111-4111-8111-111111111111'
+
+    it('fetches the note summary for the referral using system authentication', async () => {
+      const note: CaseNoteBffResponseDto = {
+        pageTitle: 'View case note',
+        heading: 'Case note details',
+        backLink: { href: `/referral/${caseReference}/notes`, text: 'Back' },
+        summaryList: { rows: [{ key: { text: 'Details' }, value: { text: 'Full note' } }] },
+      }
+      const scope = nock('http://localhost:8080', {
+        reqheaders: { authorization: 'Bearer dummy-token' },
+      })
+        .get(`/bff/referral/${caseReference}/case-note/${caseNoteId}`)
+        .reply(200, note)
+
+      await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).resolves.toEqual(note)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates a missing note response', async () => {
+      nock('http://localhost:8080')
+        .get(`/bff/referral/${caseReference}/case-note/${caseNoteId}`)
+        .reply(404, { message: 'Note not found' })
+
+      await expect(communitySupportApiClient.getCaseNote(caseReference, caseNoteId, 'user1')).rejects.toMatchObject({
+        responseStatus: 404,
+      })
+    })
+
+    it('encodes both referral and note identifiers as path segments', async () => {
+      const scope = nock('http://localhost:8080').get('/bff/referral/AB%2F12/case-note/note%3F1').reply(200, {})
+
+      await communitySupportApiClient.getCaseNote('AB/12', 'note?1', 'user1')
+      expect(scope.isDone()).toBe(true)
+    })
+  })
+
+  describe('getNonContactSession', () => {
+    const caseReference = 'AB1234CD'
+    const sessionId = '22222222-2222-4222-8222-222222222222'
+
+    it('fetches the activity summary using system authentication', async () => {
+      const session: NonContactSessionBffResponseDto = {
+        pageTitle: 'View activity',
+        heading: 'Activity details',
+        backLink: { href: `/referral/${caseReference}/notes`, text: 'Back' },
+        summaryList: { rows: [{ key: { text: 'Duration' }, value: { text: '30 minutes' } }] },
+      }
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/non-contact-session/${sessionId}`)
+        .reply(200, session)
+
+      await expect(communitySupportApiClient.getNonContactSession(caseReference, sessionId, 'user1')).resolves.toEqual(
+        session,
+      )
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates a missing activity response', async () => {
+      nock('http://localhost:8080')
+        .get(`/bff/referral/${caseReference}/non-contact-session/${sessionId}`)
+        .reply(404, { message: 'Activity not found' })
+
+      await expect(
+        communitySupportApiClient.getNonContactSession(caseReference, sessionId, 'user1'),
+      ).rejects.toMatchObject({ responseStatus: 404 })
+    })
   })
 
   describe('getReferralById tests', () => {
@@ -106,10 +212,10 @@ describe('CommunitySupportApiClient tests', () => {
       nock('http://localhost:8080', {
         reqheaders: { authorization: 'Bearer dummy-token' },
       })
-        .get('/bff/referral-select-a-service?personDetailsId=provider123')
+        .get('/bff/referral-select-a-service')
         .reply(200, mockCommunityServiceProviderData)
 
-      const result = communitySupportApiClient.getCommunitySupportServiceProviders('provider123', 'user1')
+      const result = communitySupportApiClient.getCommunitySupportServiceProviders('user1')
 
       return expect(result).resolves.toEqual(mockCommunityServiceProviderData)
     })
@@ -618,9 +724,7 @@ describe('CommunitySupportApiClient tests', () => {
         'HowTheyTriedToContactThePerson',
         c => c.getIcsFeedbackHowTheyTriedToContactThePerson(caseRefId, username),
       ],
-      ['did-session-take-place', 'DidSessionTakePlace', c => c.getIcsFeedbackDidSessionTakePlace(caseRefId, username)],
       ['check-answers', 'CheckAnswers', c => c.getIcsFeedbackCheckAnswers(caseRefId, username)],
-      ['session-details', 'SessionDetails', c => c.getIcsFeedbackSessionDetails(caseRefId, username)],
     ]
 
     it.each(bffPages)('calls /bff/ics-feedback/{caseRefId}/%s for %s', async (page, _name, call) => {
@@ -638,6 +742,46 @@ describe('CommunitySupportApiClient tests', () => {
 
       await expect(communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics-1', username)).resolves.toEqual(
         mockResponse,
+      )
+    })
+
+    it('encodes the attendance ICS identifier only once', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/ics-feedback/${caseRefId}/ics/ics%2F1%3F/attendance`)
+        .reply(200, {})
+
+      await communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, 'ics/1?', username)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('loads the appointment method using the selected ICS ID in the request body', async () => {
+      const icsId = randomUUID()
+      const response = {
+        appointmentType: 'ICS',
+        sessionMethod: { type: 'PHONE', appointmentCategory: 'VIRTUAL' },
+      }
+      nock('http://localhost:8080')
+        .post(`/bff/ics-feedback/${caseRefId}/did-session-take-place`, { icsId })
+        .reply(200, response)
+
+      await expect(
+        communitySupportApiClient.getIcsFeedbackDidSessionTakePlace(caseRefId, icsId, username),
+      ).resolves.toEqual(response)
+    })
+
+    it('loads session details using the selected ICS ID in the request body', async () => {
+      const icsId = randomUUID()
+      const response = {
+        date: '2026-04-09',
+        time: { hour: 10, minute: 0, amPm: 'am' },
+        referralFirstName: 'Alex',
+      }
+      nock('http://localhost:8080')
+        .post(`/bff/ics-feedback/${caseRefId}/session-details`, { icsId })
+        .reply(200, response)
+
+      await expect(communitySupportApiClient.getIcsFeedbackSessionDetails(caseRefId, icsId, username)).resolves.toEqual(
+        response,
       )
     })
 
@@ -781,6 +925,25 @@ describe('CommunitySupportApiClient tests', () => {
       const result = communitySupportApiClient.getOffenceSentencePage(referralId, 'user1')
 
       return expect(result).resolves.toEqual(response)
+    })
+
+    it('encodes an optional sentence identifier as a query value', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/draft-referral/${referralId}/offence-sentence`)
+        .query({ sentenceId: 'sentence & 1' })
+        .reply(200, {})
+
+      await communitySupportApiClient.getOffenceSentencePage(referralId, 'user1', 'sentence & 1')
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('omits an empty sentence identifier', async () => {
+      const scope = nock('http://localhost:8080')
+        .get(`/bff/draft-referral/${referralId}/offence-sentence`)
+        .reply(200, {})
+
+      await communitySupportApiClient.getOffenceSentencePage(referralId, 'user1', '')
+      expect(scope.isDone()).toBe(true)
     })
   })
 

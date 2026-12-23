@@ -21,6 +21,36 @@ const baseTaskListState: TaskListStatusDto = {
 }
 
 describe('TaskListPresenter - Page Rendering', () => {
+  it('uses the existing destinations for every task and both contact variants', () => {
+    const data: TaskListStatusDto = {
+      ...baseTaskListState,
+      checkYourAnswersStatus: { completed: false, statusText: 'Incomplete', tag: 'govuk-tag--blue' },
+    }
+    const model = new TaskListPresenter(data).buildViewModel()
+    const sections = model.taskListItemsBySection
+    expect(model.backLink.href).toBe('/referral/new/find-a-person')
+    expect(sections.personalDetails.taskList.items.map(item => item.href)).toEqual([
+      '/referral/task-list/confirm-personal-details',
+      '/referral/task-list/view-risk-summary',
+      '/referral/task-list/additional-support-needs',
+    ])
+    expect(sections.referralInformation.taskList.items.map(item => item.href)).toEqual([
+      '/referral/task-list/select-person-needs',
+      '/referral/task-list/select-an-area-for-referral',
+      '/referral/task-list/service-end-date',
+    ])
+    expect(sections.contactDetails.taskList.items[0].href).toBe('/referral/new/add-contact-details')
+    expect(sections.checkAnswers.taskList.items[0].href).toBe('/referral/check-referral-information')
+
+    const practitioner = new TaskListPresenter({
+      ...data,
+      contactDetailsStatus: { ...data.contactDetailsStatus, isProbationPractitioner: true },
+    }).buildViewModel()
+    expect(practitioner.taskListItemsBySection.contactDetails.taskList.items[0].href).toBe(
+      '/referral/task-list/check-probation-practitioner-details',
+    )
+  })
+
   describe('check your answers', () => {
     test('check answers is plain text when it shows Cannot Start Yet', () => {
       const presenter = new TaskListPresenter(baseTaskListState)

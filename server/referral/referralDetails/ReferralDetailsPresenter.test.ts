@@ -24,6 +24,7 @@ describe('ReferralDetailsPresenter', () => {
         { text: 'Action Plan', href: `/referral/${inputDto.referenceNumber}/action-plan`, active: false },
         { text: 'Appointments', href: `/referral/${inputDto.referenceNumber}/appointments`, active: false },
         { text: 'Notes', href: `/referral/${inputDto.referenceNumber}/notes`, active: false },
+        { text: 'Reports', href: `/referral/${inputDto.referenceNumber}/reports`, active: false },
         { text: 'Change log', href: '#', active: false },
       ],
     },
@@ -276,6 +277,15 @@ describe('ReferralDetailsPresenter', () => {
 
     delete expected.referral.rows[1].value.text
     expect(pageContent).toStrictEqual(expected)
+  })
+  test('uses and encodes the referral ID for assignment and reference for withdrawal', () => {
+    dto.id = 'id/1?#%'
+    dto.referenceNumber = 'ref 2/&#'
+    const model = new ReferralDetailsPresenter(dto, null, authSource).buildViewModel()
+
+    expect(model.referral.rows[1].actions.items[0].href).toBe('/referral/id%2F1%3F%23%25/assign')
+    expect(model.withdrawReferralHref).toBe('/referral/ref%202%2F%26%23/withdraw')
+    expect(model.backLink.href).toBe('/unassigned-cases')
   })
   test('default values', () => {
     dto.contactDetailsTableData.phoneNumber = ''

@@ -115,6 +115,20 @@ describe('RiskSummaryPresenter', () => {
     expect(viewModel.button.text).toBe('Save and continue')
   })
 
+  test('preserves every change link anchor', () => {
+    const viewModel = new RiskSummaryPresenter(risk, 'referral-uuid-1').buildViewModel()
+    expect(viewModel.rows.map(row => row.changeLink.href)).toEqual([
+      '/referral/task-list/edit-risk-summary#riskSummaryWhoIsAtRisk',
+      '/referral/task-list/edit-risk-summary#riskSummaryNatureOfRisk',
+      '/referral/task-list/edit-risk-summary#riskSummaryRiskImminence',
+      '/referral/task-list/edit-risk-summary#riskToSelfSelfHarm',
+      '/referral/task-list/edit-risk-summary#riskToSelfSuicide',
+      '/referral/task-list/edit-risk-summary#riskToSelfHostelSetting',
+      '/referral/task-list/edit-risk-summary#riskToSelfVulnerability',
+      '/referral/task-list/edit-risk-summary#additionalInformation',
+    ])
+  })
+
   test('falls back to default text when summary and risk fields are missing', () => {
     const presenter = new RiskSummaryPresenter(
       {

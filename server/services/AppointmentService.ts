@@ -6,6 +6,7 @@ import {
   IcsFeedbackSubmissionResponse,
   ChangeAppointmentDetails,
   IcsFeedbackIdentifiedAdditionalSupportNeedsBffResponseDto,
+  IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 
@@ -65,6 +66,10 @@ export default class AppointmentService {
     return this.communitySupportApiClient.getIcsSessionFeedback(icsFeedbackId, username)
   }
 
+  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsAppointmentDetailsBffDto> {
+    return this.communitySupportApiClient.getIcsSessionDetails(caseReference, icsId, username)
+  }
+
   getExistingSupportNeeds(
     caseRefId: string,
     username: string,
@@ -96,8 +101,16 @@ export default class AppointmentService {
     return this.communitySupportApiClient.getIcsFeedbackHowTheyTriedToContactThePerson(caseRefId, username)
   }
 
-  getIcsFeedbackDidSessionTakePlace(caseRefId: string, username: string) {
-    return this.communitySupportApiClient.getIcsFeedbackDidSessionTakePlace(caseRefId, username)
+  getIcsFeedbackDidSessionTakePlace(caseRefId: string, icsId: string, username: string) {
+    return this.communitySupportApiClient.getIcsFeedbackDidSessionTakePlace(caseRefId, icsId, username)
+  }
+
+  getIcsFeedbackHowSessionTookPlace(caseRefId: string, icsId: string, username: string) {
+    return this.communitySupportApiClient.getIcsFeedbackHowSessionTookPlace(caseRefId, icsId, username)
+  }
+
+  getIcsFeedbackSessionDetails(caseRefId: string, icsId: string, username: string) {
+    return this.communitySupportApiClient.getIcsFeedbackSessionDetails(caseRefId, icsId, username)
   }
 
   getIcsFeedbackCheckAnswers(caseRefId: string, username: string) {
@@ -106,10 +119,6 @@ export default class AppointmentService {
 
   getIcsFeedbackAttendance(caseRefId: string, icsId: string, username: string) {
     return this.communitySupportApiClient.getIcsFeedbackAttendance(caseRefId, icsId, username)
-  }
-
-  getIcsFeedbackSessionDetails(caseRefId: string, username: string) {
-    return this.communitySupportApiClient.getIcsFeedbackSessionDetails(caseRefId, username)
   }
 
   getIcsViewOrChange(caseRefId: string, username: string) {

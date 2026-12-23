@@ -12,6 +12,8 @@ import {
   WithdrawalReasonsGroupedBffResponseDto,
   OffenceSentenceInfoBffResponseDto,
   OffenceSentenceRequest,
+  CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
 } from '@community-support-api'
 import CommunitySupportApiClient from '../data/communitySupportApiClient'
 import ReferralService from './referralService'
@@ -29,6 +31,49 @@ describe('Referral service tests', () => {
   beforeEach(() => {
     communitySupportApiClient = new CommunitySupportApiClient(null) as jest.Mocked<CommunitySupportApiClient>
     referralService = new ReferralService(communitySupportApiClient)
+  })
+
+  describe('getCaseNote', () => {
+    it('returns the note page from the API client unchanged', async () => {
+      const note: CaseNoteBffResponseDto = {
+        pageTitle: 'View case note',
+        heading: 'Case note details',
+        backLink: { href: '/referral/AB1234CD/notes', text: 'Back' },
+        summaryList: { rows: [] },
+      }
+      communitySupportApiClient.getCaseNote.mockResolvedValue(note)
+
+      await expect(referralService.getCaseNote('AB1234CD', 'note-id', 'user1')).resolves.toBe(note)
+      expect(communitySupportApiClient.getCaseNote).toHaveBeenCalledWith('AB1234CD', 'note-id', 'user1')
+    })
+
+    it('propagates API errors', async () => {
+      const error = new Error('API unavailable')
+      communitySupportApiClient.getCaseNote.mockRejectedValue(error)
+
+      await expect(referralService.getCaseNote('AB1234CD', 'note-id', 'user1')).rejects.toBe(error)
+    })
+  })
+
+  describe('getNonContactSession', () => {
+    it('returns the activity page from the API client unchanged', async () => {
+      const session: NonContactSessionBffResponseDto = {
+        pageTitle: 'View activity',
+        heading: 'Activity details',
+        backLink: { href: '/referral/AB1234CD/notes', text: 'Back' },
+        summaryList: { rows: [] },
+      }
+      communitySupportApiClient.getNonContactSession.mockResolvedValue(session)
+
+      await expect(referralService.getNonContactSession('AB1234CD', 'session-id', 'user1')).resolves.toBe(session)
+      expect(communitySupportApiClient.getNonContactSession).toHaveBeenCalledWith('AB1234CD', 'session-id', 'user1')
+    })
+
+    it('propagates API errors', async () => {
+      const error = new Error('API unavailable')
+      communitySupportApiClient.getNonContactSession.mockRejectedValue(error)
+      await expect(referralService.getNonContactSession('AB1234CD', 'session-id', 'user1')).rejects.toBe(error)
+    })
   })
 
   describe('getReferralById', () => {
@@ -281,14 +326,16 @@ describe('Referral service tests', () => {
         },
       }
 
-      communitySupportApiClient.getOffenceSentencePage.mockResolvedValue(response)
+      communitySupportApiClient.getOffenceSentencePage.mockImplementation(async (referral, user, sentence) => {
+        if (referral === referralId && user === 'user1' && sentence === undefined) {
+          return response
+        }
+        throw new Error(`Expected referralId and username not matched`)
+      })
 
       const result = await referralService.getOffenceSentencePage(referralId, 'user1')
 
       expect(result).toStrictEqual(response)
-      expect(result.crn).toBe('X123456')
-      expect(result.dateOfBirth).toBe('20 April 1984 (42 years old)')
-      expect(communitySupportApiClient.getOffenceSentencePage).toHaveBeenCalledWith(referralId, 'user1')
     })
   })
 

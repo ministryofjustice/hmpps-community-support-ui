@@ -1,6 +1,7 @@
 import type { MojAlert, MojPagination, MojSubNavigation } from '@moj-frontend'
 
 export type ReferralNoteRow = {
+  viewDetailsHref: string
   createdAt: string
   createdBy: string
   title: string
@@ -20,7 +21,6 @@ export type ReferralNotesViewModel = {
   actionColumnHeader: string
   viewDetailsLinkText: string
   readFullNoteLinkText: string
-  viewDetailsHref: string
   addNoteButton: {
     text: string
     href: string

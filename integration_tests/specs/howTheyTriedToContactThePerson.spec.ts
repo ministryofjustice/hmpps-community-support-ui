@@ -71,6 +71,7 @@ test.describe('HowTheyTriedToContactThePerson', () => {
       referralFirstName: pastMeeting.data.referralFirstName,
       appointmentIcsId: pastMeeting.data.appointmentIcsId,
     })
+    await communitySupport.stubGetIcsFeedbackDidSessionTakePlace(pastMeeting.caseRefId, pastMeeting.data)
     await page.goto(RecordSessionAttendancePage.url(pastMeeting.caseRefId, pastMeeting.data.appointmentIcsId))
     const recordSessionAttendancePage = await RecordSessionAttendancePage.verifyOnPage(page)
     await recordSessionAttendancePage.selectHappened('No')

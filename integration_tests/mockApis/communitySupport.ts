@@ -1,6 +1,8 @@
 import type { SuperAgentRequest } from 'superagent'
 import {
   AdditionalSupportNeedsDto,
+  CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   AppointmentIcsResponse,
   ConfirmPersonDetailsBffDto,
   CommunitySupportRiskDto,
@@ -10,6 +12,7 @@ import {
   IcsFeedbackDidSessionTakePlaceBffDto,
   IcsFeedbackSubmission,
   IcsFeedbackSubmissionResponse,
+  IcsAppointmentDetailsBffDto,
   ActionPlanSummaryDto,
   ActionPlanActionResponse,
   ActionPlanSessionDeliveryDetailsResponse,
@@ -31,10 +34,14 @@ import {
   CheckDraftReferralDetailsDto,
   AdditionalInformationForTheDeliveryPartner,
   OffenceSentenceInfoBffResponseDto,
+  SentenceCandidates,
   WithdrawReferralRequest,
   IcsViewOrChangeBffDto,
   IcsChangeDetailsBffDto,
   IcsChangeReasonBffDto,
+  DttCheckAnswersBffDto,
+  DttSubmissionRequest,
+  QuestionGroupBffDto,
 } from '@community-support-api'
 import { stubFor } from './wiremock'
 import { duplicateData } from '../testUtils'
@@ -109,13 +116,23 @@ const stubGetIcsFeedbackPage = (
     },
   })
 
-const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackDidSessionTakePlaceBffDto = {
-    appointmentType: appointment.appointmentType,
-    sessionMethod: appointment.sessionMethod,
-  }
-  return stubGetIcsFeedbackPage(caseRefId, 'did-session-take-place', body)
-}
+const stubPostIcsFeedbackPage = <T>(caseRefId: string, page: string, icsId: string, jsonBody: T) =>
+  stubFor({
+    request: {
+      method: 'POST',
+      urlPath: `/community-support/bff/ics-feedback/${caseRefId}/${page}`,
+      bodyPatterns: [{ equalToJson: JSON.stringify({ icsId }) }],
+    },
+    response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+  })
+
+const stubGetIcsFeedbackDidSessionTakePlace = (caseRefId: string, appointment: AppointmentIcsResponse) =>
+  stubPostIcsFeedbackPage<IcsFeedbackDidSessionTakePlaceBffDto>(
+    caseRefId,
+    'did-session-take-place',
+    appointment.appointmentIcsId,
+    { appointmentType: appointment.appointmentType, sessionMethod: appointment.sessionMethod },
+  )
 
 const stubGetIcsFeedbackAttendance = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsFeedbackAttendanceBffDto = {
@@ -132,14 +149,29 @@ const stubGetIcsFeedbackExistingSupportNeeds = (caseRefId: string, referralSuppo
     referralSupportNeeds,
   })
 
-const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) => {
-  const body: IcsFeedbackSessionDetailsBffDto = {
+const stubGetIcsFeedbackHowSessionTookPlace = (
+  caseRefId: string,
+  icsId: string,
+  probationOffices: ProbationOffice[],
+): SuperAgentRequest =>
+  stubFor({
+    request: {
+      method: 'GET',
+      urlPath: `/community-support/bff/ics-feedback/${caseRefId}/ics/${icsId}/how-session-took-place`,
+    },
+    response: {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      jsonBody: { probationOffices },
+    },
+  })
+
+const stubGetIcsFeedbackSessionDetails = (caseRefId: string, appointment: AppointmentIcsResponse) =>
+  stubPostIcsFeedbackPage<IcsFeedbackSessionDetailsBffDto>(caseRefId, 'session-details', appointment.appointmentIcsId, {
     referralFirstName: appointment.referralFirstName,
     date: appointment.appointmentDate,
     time: appointment.appointmentTime,
-  }
-  return stubGetIcsFeedbackPage(caseRefId, 'session-details', body)
-}
+  })
 
 const stubGetIcsViewOrChange = (caseRefId: string, appointment: AppointmentIcsResponse) => {
   const body: IcsViewOrChangeBffDto = {
@@ -209,6 +241,7 @@ export default {
   stubGetIcsFeedbackAttendance,
   stubGetIcsFeedbackExistingSupportNeeds,
   stubGetIcsFeedbackSessionDetails,
+  stubGetIcsFeedbackHowSessionTookPlace,
   stubGetIcsViewOrChange,
   stubGetIcsChangeDetails,
   stubGetIcsChangeReason,
@@ -763,6 +796,40 @@ export default {
         jsonBody: notes,
       },
     }),
+  stubGetCaseNote: (
+    note: CaseNoteBffResponseDto,
+    caseReference: string,
+    caseNoteId: string,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/case-note/${caseNoteId}`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: note,
+      },
+    }),
+  stubGetNonContactSession: (
+    session: NonContactSessionBffResponseDto,
+    caseReference: string,
+    sessionId: string,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/non-contact-session/${sessionId}`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: session,
+      },
+    }),
   stubGetReferralPathways: (pathways: object, caseReference: string, httpStatus = 200): SuperAgentRequest =>
     stubFor({
       request: {
@@ -773,6 +840,37 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: pathways,
+      },
+    }),
+  stubDttCheckAnswers: (caseReference: string, jsonBody: DttCheckAnswersBffDto): SuperAgentRequest =>
+    stubFor({
+      request: { method: 'GET', urlPath: `/community-support/bff/referral/${caseReference}/report/jcs/check-answers` },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+    }),
+  stubDttQuestions: (caseReference: string, ordinal: number, jsonBody: QuestionGroupBffDto): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/community-support/bff/referral/${caseReference}/report/jcs/questions/${ordinal}`,
+      },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody },
+    }),
+  stubDttStart: (caseReference: string): SuperAgentRequest =>
+    stubFor({
+      request: { method: 'GET', urlPath: `/community-support/bff/referral/${caseReference}/report/add/jcs` },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, jsonBody: { firstName: 'John' } },
+    }),
+  stubDttSubmission: (caseReference: string, expectedBody: DttSubmissionRequest, httpStatus = 201): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'POST',
+        urlPath: `/community-support/referral/${caseReference}/dtt/submissions`,
+        bodyPatterns: [{ equalToJson: JSON.stringify(expectedBody) }],
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json' },
+        jsonBody: { id: '66666666-6666-4666-8666-666666666666', versionId: expectedBody.versionId },
       },
     }),
   stubSubmitCaseNote: (caseReference: string, expectedBody?: object, httpStatus = 200): SuperAgentRequest =>
@@ -786,6 +884,19 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: { success: true, message: 'Case note submitted' },
+      },
+    }),
+  stubSubmitNonContactSession: (caseReference: string, expectedBody?: object, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'POST',
+        urlPathPattern: `/community-support/referral/${caseReference}/non-contact-session`,
+        ...(expectedBody ? { bodyPatterns: [{ equalToJson: JSON.stringify(expectedBody) }] } : {}),
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: { success: true, message: 'Non-contact session submitted' },
       },
     }),
   stubIcsFeedbackSubmission: (
@@ -1107,6 +1218,24 @@ export default {
         transformers: ['response-template'],
       },
     }),
+  stubGetIcsSessionDetails: (
+    caseRefId: string,
+    icsId: string,
+    icsAppointmentDetails: IcsAppointmentDetailsBffDto,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/community-support/bff/referral/${caseRefId}/ics/${icsId}/details`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: icsAppointmentDetails,
+        transformers: ['response-template'],
+      },
+    }),
   stubGetIcsSessionFeedback: (
     icsFeedbackId: string,
     icsFeedbackSubmissionResponse: IcsFeedbackSubmissionResponse,
@@ -1234,6 +1363,30 @@ export default {
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: response,
         transformers: ['response-template'],
+      },
+    }),
+  stubGetSentenceCandidates: (referralId: string, response: SentenceCandidates, httpStatus = 200): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/community-support/bff/draft-referral/${referralId}/sentences`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
+      },
+    }),
+  stubSelectSentence: (referralId: string, response: OffenceSentenceInfoBffResponseDto): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'PATCH',
+        urlPathPattern: `/community-support/draft-referral/${referralId}/sentence`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: response,
       },
     }),
   stubGetOffenceSentencePage: (

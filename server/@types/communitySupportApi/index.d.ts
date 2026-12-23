@@ -29,6 +29,8 @@ type SubmitNonContactSessionRequest = components['schemas']['SubmitNonContactSes
 type SuccessMessageResponse = components['schemas']['SuccessMessageResponse']
 type ReferralNoteOrNonContactSessionDto = components['schemas']['ReferralNoteOrNonContactSessionDto']
 type ReferralNotesBffResponseDto = components['schemas']['ReferralNotesBffResponseDto']
+type CaseNoteBffResponseDto = components['schemas']['CaseNoteBffResponseDto']
+type NonContactSessionBffResponseDto = components['schemas']['NonContactSessionBffResponseDto']
 type ReferralAppointmentHistory = components['schemas']['ReferralAppointmentHistoryDto']
 type ProbationOffice = components['schemas']['ProbationOffice']
 type IcsFeedbackSubmission = components['schemas']['CreateIcsFeedbackRequest']
@@ -77,7 +79,7 @@ type AdditionalSupportNeedsRequest = components['schemas']['AdditionalSupportNee
 type NeedsInterpreterRequest = components['schemas']['NeedsInterpreterRequest']
 type OffenceSentenceRequest = components['schemas']['UpdateOffenceSentenceRequest']
 type OffenceSentenceInfoBffResponseDto = components['schemas']['OffenceSentenceInfoBffResponseDto']
-type OffenceSentenceDto = components['schemas']['OffenceSentenceDto']
+type OffenceSentenceDto = components['schemas']['OffenceSentenceInfoBffResponseDtoInfo']
 type ProbationPractitionerDetails = components['schemas']['ProbationPractitionerDetailsBffResponseDto']
 type CheckDraftReferralDetailsDto = components['schemas']['CheckDraftReferralDetailsBffResponseDto']
 type CreateAppointmentReferenceDataBffDto = components['schemas']['CreateAppointmentReferenceDataBffDto']
@@ -102,12 +104,24 @@ type IcsFeedbackIdentifiedAdditionalNeedsBffDto = components['schemas']['IcsFeed
 type IcsFeedbackHowTheyTriedToContactThePersonBffDto =
   components['schemas']['IcsFeedbackHowTheyTriedToContactThePersonBffDto']
 type IcsFeedbackDidSessionTakePlaceBffDto = components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
+type IcsFeedbackHowSessionTookPlaceBffDto = components['schemas']['IcsFeedbackHowSessionTookPlaceBffDto']
+type IcsAppointmentDetailsBffDto = components['schemas']['IcsAppointmentDetailsBffDto']
 type IcsFeedbackCheckAnswersBffDto = components['schemas']['IcsFeedbackCheckAnswersBffDto']
 type IcsFeedbackAttendanceBffDto = components['schemas']['IcsFeedbackAttendanceBffDto']
 type IcsFeedbackSessionDetailsBffDto = components['schemas']['IcsFeedbackSessionDetailsBffDto']
 type IcsViewOrChangeBffDto = components['schemas']['IcsViewOrChangeBffDto']
 type IcsChangeDetailsBffDto = components['schemas']['IcsChangeDetailsBffDto']
 type IcsChangeReasonBffDto = components['schemas']['IcsChangeReasonBffDto']
+type ActionPlanSummaryNeed = components['schemas']['ActionPlanSummaryNeed']
+type SentenceCandidates = components['schemas']['SentenceCandidatesDto']
+type SentenceCandidate = components['schemas']['SentenceCandidateDto']
+type JcsStartBffDto = components['schemas']['JcsStartBffDto']
+type QuestionGroupBffDto = components['schemas']['QuestionGroupBffDto']
+type SurveyQuestion = components['schemas']['Question']
+type PossibleAnswer = components['schemas']['PossibleAnswer']
+export type DttCheckAnswersBffDto = components['schemas']['DttCheckAnswersBffDto']
+export type DttSubmissionRequest = components['schemas']['DttSubmissionRequest']
+export type DttSubmissionResponse = components['schemas']['DttSubmissionResponse']
 
 export type {
   Referral,
@@ -134,6 +148,8 @@ export type {
   ReferralAppointmentsBffResponseDto,
   ReferralNoteOrNonContactSessionDto,
   ReferralNotesBffResponseDto,
+  CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   ReferralAppointmentHistory,
   ProbationOffice,
   IcsFeedbackSubmission,
@@ -211,4 +227,13 @@ export type {
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
   SuccessMessageResponse,
+  IcsFeedbackHowSessionTookPlaceBffDto,
+  SentenceCandidate,
+  SentenceCandidates,
+  ActionPlanSummaryNeed,
+  JcsStartBffDto,
+  QuestionGroupBffDto,
+  SurveyQuestion,
+  PossibleAnswer,
+  IcsAppointmentDetailsBffDto,
 }

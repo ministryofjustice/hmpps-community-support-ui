@@ -112,6 +112,35 @@ On first login you'll see a one-off "verify your email" nag - skip it to continu
 
 `npm run test`
 
+### Building Community Support API URLs
+
+We should not be using plaintext URLs in our API client, instead we should be generating them through typed code from our OpenAPI type definitions.
+
+`CommunitySupportApiUrls.makeUrl` provides a type-safe utility for making URLS (with params and query params) for the URLs available in our API.
+
+This is proxied in our `CommunitySupportApiClient`:
+
+```ts
+return this.get(
+  this.makeUrl('/bff/referral/{referralReference}/action-plan/session-delivery-details/check-your-answers', {
+    params: { referralReference: caseReference },
+    query: { isServiceEndDateChanged: false },
+  }),
+  asSystem(username),
+)
+
+return this.patch(
+  {
+    ...this.makeUrl('/draft-referral/additional-information-for-the-delivery-partner/{referralId}', {
+      params: { referralId: draftReferralId },
+    }),
+    data,
+  },
+  asSystem(username),
+)
+```
+
+
 ### Running integration tests
 
 For local running, start a wiremock instance by:
@@ -135,6 +164,8 @@ Or run tests with the UI:
 `npm run int-test-ui`
 
 ### Creating a referral locally with Playwright
+
+The local nDelius WireMock mapping in `wiremock_mappings/ndeliusMock.json` returns one offence and sentence by default. Change its response array to contain zero, one or multiple distinct `eventId` values to exercise the sentence selection journey. This mapping is for local development; it does not configure real nDelius data.
 
 `integration_tests/specs/localCreateReferral.spec.ts` drives the real referral journey through the UI (no WireMock) and submits a referral. It uses the `local` Playwright project and needs no stubs.
 

@@ -15,6 +15,7 @@ import { ReferralProgressBannerContent } from '../../referral/progress/ReferralP
 import { ReferralCreationDetails } from '../../referral/referralDetails/ReferralCreationDetails'
 import { ReferralDetailsNotification } from '../../referral/referralDetails/ReferralDetailsNotification'
 import { WithdrawalFormData } from '../../referral/withdrawal/WithdrawalFormData'
+import { OffenceSentenceFormInput } from '../../validation/OffenceSentenceFormData'
 
 export interface HowSessionTookPlace {
   type: 'PHONE' | 'VIDEO' | 'IN_PERSON_PROBATION_OFFICE' | 'IN_PERSON_OTHER_LOCATION'
@@ -58,6 +59,18 @@ export interface NoteData {
   durationMinutes?: number
 }
 
+export type ReportData = {
+  caseReference: string
+  survey: 'jcs'
+  versionId: string
+  answers: DttAnswer[]
+}
+
+export type DttAnswer = {
+  questionId: string
+  response: string
+}
+
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields
   interface SessionData {
@@ -76,10 +89,15 @@ export declare module 'express-session' {
       target_service_completion_date_year?: string
       target_service_completion_reason?: string
     }
+    offenceSentenceForm?: Partial<OffenceSentenceFormInput>
     referralProgressBanner?: ReferralProgressBannerContent
     referralDetailsNotification?: ReferralDetailsNotification
     noteAlertType?: 'ADD_CASE_NOTE' | 'ADD_NON_CONTACT_SESSION'
-    icsFeedbackSubmission: IcsFeedbackSubmission & { caseReferenceId: string; appointmentId: string }
+    icsFeedbackSubmission: IcsFeedbackSubmission & {
+      caseReferenceId: string
+      appointmentId: string
+      didSessionTakePlaceAsPlanned?: boolean
+    }
     retrospectiveBooking?: { caseReference: string; appointmentIcsId: string }
     draftReferralId: string
     personId: string
@@ -105,6 +123,8 @@ export declare module 'express-session' {
     createdAppointmentMessage?: { title: string; message: string }
     appointmentFeedbackMessage?: { caseReference: string }
     note?: NoteData
+    reportData?: ReportData
+    reportSubmitted?: { caseReference: string }
   }
 }
 

@@ -4,6 +4,9 @@ import { formatDate } from 'date-fns'
 import { formatTime12Hr, formatTime24Hr } from '../../utils/timeFormat'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referralLayout/referralLayoutPresenter'
 import type { ReferralAppointmentsContent, ReferralAppointmentsViewModel } from './referralAppointmentsViewModel'
+import pageRoutes from '../../routes/pageRoutes'
+import buildPageUrlAllowingMissingParams from '../buildPageUrlAllowingMissingParams'
+import { globalContent } from '../../../assets/content/GlobalContent'
 
 const INITIAL_CONTACT_SESSION_LABEL = 'Initial contact session'
 
@@ -71,9 +74,14 @@ export default class ReferralAppointmentsPresenter extends ReferralLayoutPresent
   }
 
   private buildAppointmentButton(content: ReferralAppointmentsContent): GovukFrontendButton {
+    const route = pageRoutes.appointment.appointmentType
+    const defaultTemplate = route.pattern.replace(':caseReference', '{{ id }}')
     return {
       text: content.bookAppointmentText,
-      href: content.bookAppointmentHref.replace('{{ id }}', this.caseReference),
+      href:
+        content === globalContent.referral.id.appointments || content.bookAppointmentHref === defaultTemplate
+          ? buildPageUrlAllowingMissingParams(route, { caseReference: this.caseReference })
+          : content.bookAppointmentHref.replace('{{ id }}', () => this.caseReference),
       preventDoubleClick: true,
     }
   }
@@ -158,12 +166,25 @@ export default class ReferralAppointmentsPresenter extends ReferralLayoutPresent
             html: status.actions
               .filter(
                 action =>
-                  !('initialContactSessionOnly' in action) || appointment.label === INITIAL_CONTACT_SESSION_LABEL,
+                  (!('initialContactSessionOnly' in action) || appointment.label === INITIAL_CONTACT_SESSION_LABEL) &&
+                  (!action.href.includes('{{ icsFeedbackId }}') || Boolean(appointment.icsFeedbackId)),
               )
-              .map(action => {
-                const href = action.href
-                  .replace('{{ caseId }}', this.caseReference)
-                  .replace('{{ appointmentId }}', appointment.id)
+              .map((action, index) => {
+                const defaultFeedbackTemplate = pageRoutes.icsFeedback.attendance.pattern
+                  .replace(':caseId', '{{ caseId }}')
+                  .replace(':appointmentId', '{{ appointmentId }}')
+                const href =
+                  appointment.appointmentStatus === 'NEEDS_FEEDBACK' &&
+                  index === 0 &&
+                  (content === globalContent.referral.id.appointments || action.href === defaultFeedbackTemplate)
+                    ? buildPageUrlAllowingMissingParams(pageRoutes.icsFeedback.attendance, {
+                        caseId: this.caseReference,
+                        appointmentId: appointment.id,
+                      })
+                    : action.href
+                        .replace('{{ caseId }}', () => this.caseReference)
+                        .replace('{{ appointmentId }}', () => appointment.id)
+                        .replace('{{ icsFeedbackId }}', encodeURIComponent(appointment.icsFeedbackId ?? ''))
                 return `<a href="${href}">${action.text}</a>`
               })
               .join('<br> '),

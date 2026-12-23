@@ -1,0 +1,26 @@
+{% extends "../partials/layout.njk" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
+{% set mainClasses = "govuk-body" %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% set pageTitle = content.pageTitle %}
+
+{% block content%}
+<body>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-quarter">
+      {{ mojSideNavigation(content.subNavigationArgs) }}
+    </div>
+    <div class="govuk-grid-column-three-quarters govuk-!-padding-4">
+      <h1 class="govuk-heading-l">{{ content.pageTitle }}</h1>
+      {{ govukSummaryList(content.sessionDetailsSummary) }}
+      {% if content.hasHistory %}
+        {% call govukDetails(content.historyContainer) %}
+        {{ govukTable(content.historyTable) }}
+        {% endcall %}
+      {% endif %}
+    </div>
+  </div>
+</body>
+{% endblock %}

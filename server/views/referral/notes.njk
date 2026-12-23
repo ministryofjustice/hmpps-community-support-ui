@@ -47,7 +47,7 @@
             <td class="govuk-table__cell">{{ note.createdAt }}</td>
             <td class="govuk-table__cell govuk-!-width-one-half">
               {% set detailsHtml %}
-                {{ note.details }}{% if note.detailsTruncated %} <a href="{{ content.viewDetailsHref }}" class="govuk-link">{{ content.readFullNoteLinkText }}</a>{% endif %}
+                {{ note.details }}{% if note.detailsTruncated %} <a href="{{ note.viewDetailsHref }}" class="govuk-link">{{ content.readFullNoteLinkText }}</a>{% endif %}
               {% endset %}
               {{ govukDetails({
                 summaryText: note.title,
@@ -56,7 +56,7 @@
             </td>
             <td class="govuk-table__cell">{{ note.createdBy }}</td>
             <td class="govuk-table__cell">
-              <a href="{{ content.viewDetailsHref }}" class="govuk-link">{{ content.viewDetailsLinkText }}</a>
+              <a href="{{ note.viewDetailsHref }}" class="govuk-link">{{ content.viewDetailsLinkText }}</a>
             </td>
           </tr>
         {% endfor %}

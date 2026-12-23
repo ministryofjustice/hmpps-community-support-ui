@@ -6,6 +6,8 @@ import {
   ReferralProgress,
   ReferralAppointmentsBffResponseDto,
   ReferralNotesBffResponseDto,
+  CaseNoteBffResponseDto,
+  NonContactSessionBffResponseDto,
   ReferenceDataReferralPathwaysDto,
   SubmitCaseNoteRequest,
   SubmitNonContactSessionRequest,
@@ -101,6 +103,18 @@ export default class ReferralService {
 
   getReferralNotes(caseReference: string, username: string, page?: PagedRequest): Promise<ReferralNotesBffResponseDto> {
     return this.communitySupportApiClient.getReferralNotes(caseReference, username, page)
+  }
+
+  getCaseNote(caseReference: string, caseNoteId: string, username: string): Promise<CaseNoteBffResponseDto> {
+    return this.communitySupportApiClient.getCaseNote(caseReference, caseNoteId, username)
+  }
+
+  getNonContactSession(
+    caseReference: string,
+    sessionId: string,
+    username: string,
+  ): Promise<NonContactSessionBffResponseDto> {
+    return this.communitySupportApiClient.getNonContactSession(caseReference, sessionId, username)
   }
 
   getPathways(caseReference: string, username: string): Promise<ReferenceDataReferralPathwaysDto> {
@@ -244,10 +258,6 @@ export default class ReferralService {
     return this.communitySupportApiClient.saveRiskInformation(referralId, riskInformation, username)
   }
 
-  savePersonalDetailsConfirmed(draftReferralId: string, username: string): Promise<void> {
-    return this.communitySupportApiClient.savePersonalDetailsConfirmed(draftReferralId, username)
-  }
-
   getPersonNeeds(draftReferralId: string, username: string): Promise<ReferralCriminogenicNeedsDto> {
     return this.communitySupportApiClient.getPersonNeeds(draftReferralId, username)
   }
@@ -272,8 +282,20 @@ export default class ReferralService {
     return this.communitySupportApiClient.updateServiceDaysPage(referralId, data, username)
   }
 
-  getOffenceSentencePage(referralId: string, username: string): Promise<OffenceSentenceInfoBffResponseDto> {
-    return this.communitySupportApiClient.getOffenceSentencePage(referralId, username)
+  getOffenceSentencePage(
+    referralId: string,
+    username: string,
+    sentenceId?: string,
+  ): Promise<OffenceSentenceInfoBffResponseDto> {
+    return this.communitySupportApiClient.getOffenceSentencePage(referralId, username, sentenceId)
+  }
+
+  getSentenceCandidates(referralId: string, username: string) {
+    return this.communitySupportApiClient.getSentenceCandidates(referralId, username)
+  }
+
+  selectSentence(referralId: string, sentenceId: string, username: string) {
+    return this.communitySupportApiClient.selectSentence(referralId, sentenceId, username)
   }
 
   updateOffenceSentencePage(
@@ -292,11 +314,8 @@ export default class ReferralService {
     return this.communitySupportApiClient.updateServiceEndDatePage(referralId, data, username)
   }
 
-  getCommunitySupportServiceProviders(
-    personDetailsId: string,
-    username: string,
-  ): Promise<CommunitySupportServicesProvider> {
-    return this.communitySupportApiClient.getCommunitySupportServiceProviders(personDetailsId, username)
+  getCommunitySupportServiceProviders(username: string): Promise<CommunitySupportServicesProvider> {
+    return this.communitySupportApiClient.getCommunitySupportServiceProviders(username)
   }
 
   submitAdditionalSupportNeeds(data: AdditionalSupportNeedsRequest, referralId: string, username: string) {

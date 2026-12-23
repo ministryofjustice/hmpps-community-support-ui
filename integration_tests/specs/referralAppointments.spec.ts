@@ -5,9 +5,11 @@ import communitySupport from '../mockApis/communitySupport'
 import ReferralAppointmentsPage from '../pages/referralAppointmentsPage'
 import ReferralProgressPage from '../pages/referralProgressPage'
 import AppointmentTypePage from '../pages/AppointmentTypePage'
+import ViewIcsSessionFeedbackPage from '../pages/ViewIcsSessionFeedbackPage'
 import { createAppointmentReferenceData } from '../mockData/referenceData'
 import { referralInformationInCommunity } from '../mockData/referralInformationData'
 import buildReferralProgress from '../../server/testutils/buildReferralProgress'
+import IcsFeedbackResponseFactory from '../../server/testutils/factories/IcsFeedbackSubmissionResponse'
 
 test.describe('Referral Appointments Page', () => {
   const caseReference = 'AB1234CD'
@@ -96,6 +98,26 @@ test.describe('Referral Appointments Page', () => {
     await appointmentsPage.bookAppointmentButton.click()
     await expect(page).toHaveURL(AppointmentTypePage.url(caseReference))
     await AppointmentTypePage.verifyOnPage(page)
+  })
+
+  test('opens feedback for a completed appointment', async ({ page }) => {
+    const icsFeedbackId = '44444444-4444-4444-8444-444444444444'
+    await communitySupport.stubGetReferralAppointments(
+      {
+        ...appointments,
+        pastAppointments: [{ ...appointments.pastAppointments[0], appointmentStatus: 'COMPLETED', icsFeedbackId }],
+      },
+      caseReference,
+    )
+    await communitySupport.stubGetIcsSessionFeedback(
+      icsFeedbackId,
+      IcsFeedbackResponseFactory.build({ id: icsFeedbackId }),
+    )
+    await page.goto(ReferralAppointmentsPage.url(caseReference))
+
+    await page.getByRole('link', { name: 'View feedback' }).click()
+    await expect(page).toHaveURL(ViewIcsSessionFeedbackPage.url(caseReference, icsFeedbackId))
+    await ViewIcsSessionFeedbackPage.verifyOnPage(page)
   })
 
   ;[
