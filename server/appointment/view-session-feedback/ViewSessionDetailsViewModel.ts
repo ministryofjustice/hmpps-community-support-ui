@@ -1,10 +1,17 @@
-import { GovukFrontendBackLink, GovukFrontendSummaryList } from '@govuk-frontend'
+import {
+  GovukFrontendBackLink,
+  GovukFrontendDetails,
+  GovukFrontendSummaryList,
+  GovukFrontendTable,
+} from '@govuk-frontend'
 import { MojSubNavigation } from '@moj-frontend'
 
 export type ViewSessionDetailsViewModel = {
   pageTitle: string
-  pageHeader: string
   backLink: GovukFrontendBackLink
-  appointmentDetailsSummary: GovukFrontendSummaryList
   subNavigationArgs: MojSubNavigation
+  sessionDetailsSummary: GovukFrontendSummaryList
+  historyContainer: GovukFrontendDetails
+  historyTable: GovukFrontendTable
+  hasHistory: boolean
 }

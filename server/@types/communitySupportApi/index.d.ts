@@ -105,6 +105,7 @@ type IcsFeedbackHowTheyTriedToContactThePersonBffDto =
   components['schemas']['IcsFeedbackHowTheyTriedToContactThePersonBffDto']
 type IcsFeedbackDidSessionTakePlaceBffDto = components['schemas']['IcsFeedbackDidSessionTakePlaceBffDto']
 type IcsFeedbackHowSessionTookPlaceBffDto = components['schemas']['IcsFeedbackHowSessionTookPlaceBffDto']
+type IcsAppointmentDetailsBffDto = components['schemas']['IcsAppointmentDetailsBffDto']
 type IcsFeedbackCheckAnswersBffDto = components['schemas']['IcsFeedbackCheckAnswersBffDto']
 type IcsFeedbackAttendanceBffDto = components['schemas']['IcsFeedbackAttendanceBffDto']
 type IcsFeedbackSessionDetailsBffDto = components['schemas']['IcsFeedbackSessionDetailsBffDto']
@@ -234,4 +235,5 @@ export type {
   QuestionGroupBffDto,
   SurveyQuestion,
   PossibleAnswer,
+  IcsAppointmentDetailsBffDto,
 }

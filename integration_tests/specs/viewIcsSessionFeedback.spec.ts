@@ -122,7 +122,10 @@ test.describe('View ICS Session Feedback', () => {
 
     await expect(feedbackLink).toHaveAttribute('href', ViewIcsSessionFeedbackPage.url(caseRefId, icsFeedbackId))
     await expect(feedbackLink).toHaveAttribute('aria-current', 'location')
-    await expect(sessionDetailsLink).toHaveAttribute('href', ViewIcsSessionDetailsPage.url(caseRefId, icsFeedbackId))
+    await expect(sessionDetailsLink).toHaveAttribute(
+      'href',
+      ViewIcsSessionDetailsPage.url(caseRefId, sessionDidHappenFeedback.appointmentIcsId),
+    )
     await expect(sessionDetailsLink).not.toHaveAttribute('aria-current')
 
     await feedbackLink.click()

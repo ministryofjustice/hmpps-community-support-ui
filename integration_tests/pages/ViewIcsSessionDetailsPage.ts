@@ -6,8 +6,8 @@ export default class ViewIcsSessionDetailsPage extends AbstractPage {
 
   readonly appointmentDetailsSummary: Locator
 
-  static url(caseRefId: string, icsFeedbackId: string): string {
-    return `/ics-feedback/${caseRefId}/session/${icsFeedbackId}/details`
+  static url(caseRefId: string, icsId: string): string {
+    return `/ics-feedback/${caseRefId}/session/${icsId}/details`
   }
 
   private constructor(page: Page) {
@@ -15,7 +15,7 @@ export default class ViewIcsSessionDetailsPage extends AbstractPage {
 
     this.header = page.locator('h1', { hasText: 'Session details' })
     this.appointmentDetailsSummary = page.locator('.govuk-summary-card', {
-      has: page.getByRole('heading', { name: 'Appointment details' }),
+      has: page.getByRole('heading', { name: 'Initial contact session' }),
     })
   }
 

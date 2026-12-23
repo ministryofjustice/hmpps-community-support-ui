@@ -504,7 +504,7 @@
             "actions": [
               {
                 "text": "View session details",
-                "href": "/ics-feedback/{{ caseId }}/session/{{ icsFeedbackId }}/details"
+                "href": "/ics-feedback/{{ caseId }}/session/{{ appointmentId }}/details"
               }
             ]
           },
@@ -1691,7 +1691,7 @@
           "sessionDetailsSideTabText": "Session details",
           "sessionDetailsSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}/details",
           "feedbackSideTabText": "Feedback",
-          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ sessionId }}"
+          "feedbackSideTabHref": "/ics-feedback/{{ caseId }}/session/{{ feedbackId }}"
         },
         "id": {
           "pageTitle": "View ICS feedback",
@@ -1773,6 +1773,32 @@
             "title": "Next steps",
             "plannedForNextSession": "Planned for the next session",
             "actionsBeforeNextSession": "Actions before the next session"
+          }
+        },
+        "details": {
+          "pageTitle": "View initial contact session details",
+          "backLink": "/progress/{{ id }}",
+          "historyLink": "View ICS history",
+          "sessionDetailsCard": {
+            "title": "Initial contact session",
+            "bookedBy": "Booked by",
+            "email": "Email address",
+            "date": "Date",
+            "startTime": "Start time",
+            "method": "Method",
+            "reason": "Reason session was not in-person",
+            "informed": "How was {{ name }} informed about the session"
+          },
+          "appointmentHistoryColumnHeaders": ["Date and time", "Status", "Action"],
+          "viewSessionDetailsLinkText": "View session details",
+          "statusLabels": {
+            "NOT_SCHEDULED": "Not scheduled",
+            "SCHEDULED": "Scheduled",
+            "NEEDS_FEEDBACK": "Needs feedback",
+            "DID_NOT_HAPPEN": "Did not happen",
+            "DID_NOT_ATTEND": "Did not attend",
+            "CHANGED": "Changed",
+            "COMPLETED": "Completed"
           }
         }
       },

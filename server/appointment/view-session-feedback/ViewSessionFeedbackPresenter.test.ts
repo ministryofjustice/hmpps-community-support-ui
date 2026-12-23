@@ -32,7 +32,7 @@ describe('ViewSessionFeedbackPresenter', () => {
       label: globalContent.icsFeedback.id.session.layout.sideNavigationLabel,
       items: [
         {
-          href: `/ics-feedback/${caseRefId}/session/${icsFeedbackSubmissionResponse.id}/details`,
+          href: `/ics-feedback/${caseRefId}/session/${icsFeedbackSubmissionResponse.appointmentIcsId}/details`,
           text: 'Session details',
           active: false,
         },

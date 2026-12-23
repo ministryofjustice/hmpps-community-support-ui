@@ -12,6 +12,7 @@ import {
   IcsFeedbackDidSessionTakePlaceBffDto,
   IcsFeedbackSubmission,
   IcsFeedbackSubmissionResponse,
+  IcsAppointmentDetailsBffDto,
   ActionPlanSummaryDto,
   ActionPlanActionResponse,
   ActionPlanSessionDeliveryDetailsResponse,
@@ -1214,6 +1215,24 @@ export default {
         status: httpStatus,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         jsonBody: riskInformation,
+        transformers: ['response-template'],
+      },
+    }),
+  stubGetIcsSessionDetails: (
+    caseRefId: string,
+    icsId: string,
+    icsAppointmentDetails: IcsAppointmentDetailsBffDto,
+    httpStatus = 200,
+  ): SuperAgentRequest =>
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPathPattern: `/community-support/bff/referral/${caseRefId}/ics/${icsId}/details`,
+      },
+      response: {
+        status: httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: icsAppointmentDetails,
         transformers: ['response-template'],
       },
     }),

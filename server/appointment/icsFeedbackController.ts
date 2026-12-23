@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import ViewSessionFeedbackPresenter from './view-session-feedback/ViewSessionFeedbackPresenter'
-import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 import AppointmentService from '../services/AppointmentService'
+import ViewSessionDetailsPresenter from './view-session-feedback/ViewSessionDetailsPresenter'
 
 class IcsFeedbackController {
   constructor(private readonly appointmentService: AppointmentService) {}
@@ -21,16 +21,16 @@ class IcsFeedbackController {
   }
 
   async viewSessionDetails(req: Request, res: Response): Promise<void> {
-    const { caseRefId, icsFeedbackId } = req.params as { caseRefId: string; icsFeedbackId: string }
+    const { caseRefId, icsId } = req.params as { caseRefId: string; icsId: string }
     const { username } = res.locals.user
 
-    if (!icsFeedbackId) {
-      throw new Error('No feedback exists for this appointment')
+    if (!icsId) {
+      throw new Error('No details exists for this appointment')
     }
 
-    // TODO: to be replaced by the actual get ics session details function
-    const icsFeedbackSubmissionResponse = await this.appointmentService.getIcsSessionFeedback(icsFeedbackId, username)
-    const presenter = new ViewSessionDetailsPresenter(icsFeedbackSubmissionResponse, caseRefId)
+    const icsDetailSubmissionResponse = await this.appointmentService.getIcsSessionDetails(caseRefId, icsId, username)
+
+    const presenter = new ViewSessionDetailsPresenter(icsDetailSubmissionResponse, caseRefId, icsId)
 
     return presenter.renderPage(res)
   }

@@ -83,6 +83,7 @@ import type {
   DttCheckAnswersBffDto,
   DttSubmissionRequest,
   DttSubmissionResponse,
+  IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import config from '../config'
 import logger from '../../logger'
@@ -621,6 +622,10 @@ export default class CommunitySupportApiClient extends RestClient {
       this.makeUrl('/bff/ics-feedback/{icsFeedbackId}', { params: { icsFeedbackId } }),
       asSystem(username),
     )
+  }
+
+  getIcsSessionDetails(caseReference: string, icsId: string, username: string): Promise<IcsAppointmentDetailsBffDto> {
+    return this.get({ path: `/bff/referral/${caseReference}/ics/${icsId}/details` }, asSystem(username))
   }
 
   getPersonalDetails(referralId: string, username: string): Promise<ConfirmPersonDetailsBffDto> {
