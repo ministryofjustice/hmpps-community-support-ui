@@ -78,6 +78,17 @@ describe('ViewSessionDetailsPresenter', () => {
       expect(html).toContain('<a href="mailto:sam@example.com">sam@example.com</a>')
     })
 
+    it('escapes the booker name and email address', () => {
+      const viewModel = renderViewModel(
+        buildDetails({ bookedByName: '<script>alert(1)</script>', bookedByEmailAddress: 'a"b@example.com' }),
+      )
+
+      const { html } = rowText(viewModel, 'Booked by') as { html: string }
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+      expect(html).toContain('<a href="mailto:a&quot;b@example.com">a&quot;b@example.com</a>')
+      expect(html).not.toContain('<script>')
+    })
+
     it.each([null, undefined, ''])('omits the reason row when whyNotInPersonReason is %p', reason => {
       const viewModel = renderViewModel(
         buildDetails({

@@ -1789,7 +1789,17 @@
             "reason": "Reason session was not in-person",
             "informed": "How was {{ name }} informed about the session"
           },
-          "appointmentHistoryColumnHeaders": ["Date and time", "Status", "Action"]
+          "appointmentHistoryColumnHeaders": ["Date and time", "Status", "Action"],
+          "viewSessionDetailsLinkText": "View session details",
+          "statusLabels": {
+            "NOT_SCHEDULED": "Not scheduled",
+            "SCHEDULED": "Scheduled",
+            "NEEDS_FEEDBACK": "Needs feedback",
+            "DID_NOT_HAPPEN": "Did not happen",
+            "DID_NOT_ATTEND": "Did not attend",
+            "CHANGED": "Changed",
+            "COMPLETED": "Completed"
+          }
         }
       },
       "checkAnswers": {

@@ -9,11 +9,21 @@ import { formatDate } from 'date-fns'
 import ViewSessionLayoutPresenter, { ViewSessionNavigationValues } from './ViewSessionLayoutPresenter'
 import { ViewSessionDetailsViewModel } from './ViewSessionDetailsViewModel'
 import pageRoutes from '../../routes/pageRoutes'
+import { escapeSpecialHtmlCharacters } from '../../utils/viewUtils'
 import { toApiInformedBy } from '../informedByLabels'
 import { getAppointmentMethodLabel } from '../create-an-appointment/appointmentMethod'
 
 type StatusKey = ReferralAppointmentHistory['status'] | 'NOT_SCHEDULED'
-type StatusConfig = { label: string; tagClass: string }
+
+const STATUS_TAG_CLASSES: Record<StatusKey, string> = {
+  NOT_SCHEDULED: 'govuk-tag--grey',
+  SCHEDULED: 'govuk-tag--blue',
+  NEEDS_FEEDBACK: 'govuk-tag--red',
+  DID_NOT_HAPPEN: 'govuk-tag--purple',
+  DID_NOT_ATTEND: 'govuk-tag--purple',
+  CHANGED: 'govuk-tag--red',
+  COMPLETED: 'govuk-tag--green',
+}
 
 export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresenter<ViewSessionDetailsViewModel> {
   constructor(
@@ -48,15 +58,17 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
   buildDetails(): GovukFrontendSummaryList {
     const content = this.globalContent().icsFeedback.id.session.details.sessionDetailsCard
     const data = this.icsAppointmentDetailsBffDto
+    const bookedByName = escapeSpecialHtmlCharacters(data.bookedByName)
+    const bookedByEmail = escapeSpecialHtmlCharacters(data.bookedByEmailAddress)
     return {
       card: { title: { text: content.title } },
       rows: [
         {
           key: { text: content.bookedBy },
           value: {
-            html: `<p>${data.bookedByName}</p> <br>
+            html: `<p>${bookedByName}</p> <br>
                 <p class="govuk-!-font-weight-bold">${content.email}</p>
-                <p><a href="mailto:${data.bookedByEmailAddress}">${data.bookedByEmailAddress}</a></p>`,
+                <p><a href="mailto:${bookedByEmail}">${bookedByEmail}</a></p>`,
           },
         },
         { key: { text: content.date }, value: { text: formatDate(data.date, 'dd MMM yyyy') } },
@@ -95,50 +107,18 @@ export default class ViewSessionDetailsPresenter extends ViewSessionLayoutPresen
   }
 
   buildAppointmentHistoryTableRows(): GovukFrontendTableRow[] {
+    const { statusLabels, viewSessionDetailsLinkText } = this.globalContent().icsFeedback.id.session.details
     return this.icsAppointmentDetailsBffDto.icsHistory.map(history => {
-      const configMap = this.getStatusConfig()
-      const config = configMap[history.status] ?? configMap.NOT_SCHEDULED
+      const status: StatusKey = history.status in statusLabels ? history.status : 'NOT_SCHEDULED'
+      const href = pageRoutes.icsFeedback.viewSessionDetails.pattern
+        .replace(':caseRefId', this.caseId)
+        .replace(':icsId', history.appointmentIcsId)
       return [
         { text: formatDate(history.dateAndTime, "dd MMMM yyyy 'at' h:mmaaa") },
-        { html: `<span class="govuk-tag ${config.tagClass}">${config.label}</span>` },
-        {
-          html: `<a href="${pageRoutes.icsFeedback.viewSessionDetails.pattern.replace(':caseRefId', this.caseId).replace(':icsId', history.appointmentIcsId)}">View session details</a>`,
-        },
+        { html: `<span class="govuk-tag ${STATUS_TAG_CLASSES[status]}">${statusLabels[status]}</span>` },
+        { html: `<a href="${href}">${viewSessionDetailsLinkText}</a>` },
       ]
     })
-  }
-
-  getStatusConfig = (): Record<StatusKey, StatusConfig> => {
-    return {
-      NOT_SCHEDULED: {
-        label: 'Not scheduled',
-        tagClass: 'govuk-tag--grey',
-      },
-      SCHEDULED: {
-        label: 'Scheduled',
-        tagClass: 'govuk-tag--blue',
-      },
-      NEEDS_FEEDBACK: {
-        label: 'Needs feedback',
-        tagClass: 'govuk-tag--red',
-      },
-      DID_NOT_HAPPEN: {
-        label: 'Did not happen',
-        tagClass: 'govuk-tag--purple',
-      },
-      DID_NOT_ATTEND: {
-        label: 'Did not attend',
-        tagClass: 'govuk-tag--purple',
-      },
-      CHANGED: {
-        label: 'Changed',
-        tagClass: 'govuk-tag--red',
-      },
-      COMPLETED: {
-        label: 'Completed',
-        tagClass: 'govuk-tag--green',
-      },
-    }
   }
 
   getTemplatePath(): string {
