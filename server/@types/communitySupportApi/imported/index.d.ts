@@ -2440,6 +2440,9 @@ export interface components {
       otherAppointmentMethods?: string[] | null
     }
     IcsAppointmentDetailsBffDto: {
+      /** Format: uuid */
+      icsFeedbackId?: string | null
+      referralFirstName: string
       bookedByName: string
       bookedByEmailAddress: string
       /** Format: date */
