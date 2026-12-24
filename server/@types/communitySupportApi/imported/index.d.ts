@@ -738,6 +738,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/bff/referral/{caseReference}/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the reports submitted for a referral */
+    get: operations['getReports']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/bff/referral/{caseReference}/report/jcs/submissions/{submissionId}': {
     parameters: {
       query?: never
@@ -2355,6 +2372,16 @@ export interface components {
       heading: string
       backLink: components['schemas']['GovukFrontendBackLink']
       summaryList: components['schemas']['GovukFrontendSummaryList']
+    }
+    ReportBffResponse: {
+      reports: components['schemas']['ReportContent'][]
+    }
+    ReportContent: {
+      /** Format: uuid */
+      id: string
+      type: string
+      /** Format: date-time */
+      createdAt: string
     }
     DttSubmissionBffDto: {
       /** Format: uuid */
@@ -4609,6 +4636,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ActionPlanSessionDeliveryDetailsResponse']
+        }
+      }
+      /** @description Referral not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
+  getReports: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        caseReference: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Referral reports retrieved */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReportBffResponse']
         }
       }
       /** @description Referral not found */
