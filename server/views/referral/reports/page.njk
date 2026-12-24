@@ -20,7 +20,7 @@
 
 {{ govukButton(content.addReportButton) }}
 
-{% if content.hasNotes %}
+{% if content.hasReports %}
 {{ govukTable(content.table) }}
 {% else %}
 <p class="govuk-body" data-testid="no-notes-message">{{ content.noReportsMessage }}</p>

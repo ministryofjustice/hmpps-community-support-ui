@@ -43,6 +43,7 @@ async function completeSurvey(page: Page) {
 test.describe('DTT check your answers', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
+    await communitySupport.stubGetReports(caseReference, { reports: [] })
     await communitySupport.stubDttStart(caseReference)
     await communitySupport.stubDttCheckAnswers(caseReference, dttCheckAnswers)
     await Promise.all(dttGroups.map(group => communitySupport.stubDttQuestions(caseReference, group.ordinal, group)))
@@ -108,6 +109,48 @@ test.describe('DTT check your answers', () => {
     })
     expect(requests.body.requests).toHaveLength(1)
     expect(JSON.parse(requests.body.requests[0].body)).toEqual(payload(lowAnswerId))
+  })
+
+  test('lists backend reports after reload and opens the selected submission', async ({ page }) => {
+    await communitySupport.stubGetReports(caseReference, {
+      reports: [
+        {
+          id: dttSubmission.submissionId,
+          type: 'Justice capital survey',
+          createdAt: '2026-12-24T10:00:00Z',
+        },
+      ],
+    })
+    await communitySupport.stubGetDttSubmission(caseReference, dttSubmission.submissionId, dttSubmission)
+    await page.goto(pageRoutes.reports.landing.url({ caseReference }))
+    await page.reload()
+    const table = page.getByRole('table', { name: 'Added reports' })
+    await expect(table).toBeVisible()
+    await expect(table).toContainText('Justice capital survey')
+    await expect(table).toContainText('24 Dec 2026')
+    await expect(page.getByText('There are no reports or surveys', { exact: true })).toHaveCount(0)
+    await table.getByRole('link', { name: 'View report', exact: true }).click()
+    await expect(page).toHaveURL(
+      pageRoutes.reports.submission.url({ caseReference, submissionId: dttSubmission.submissionId }),
+    )
+    await expect(page.getByRole('heading', { name: dttSubmission.heading, exact: true })).toBeVisible()
+    await page.getByRole('link', { name: 'Back to reports', exact: true }).click()
+    await expect(table).toBeVisible()
+  })
+
+  test('renders an empty reports response without placeholder data', async ({ page }) => {
+    await page.goto(pageRoutes.reports.landing.url({ caseReference }))
+    await expect(page.getByText('There are no reports or surveys', { exact: true })).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Add report', exact: true })).toBeVisible()
+  })
+
+  test('does not silently show an empty list when reports retrieval fails', async ({ page }) => {
+    await communitySupport.stubGetReports(caseReference, { reports: [] }, 400)
+    await page.goto(pageRoutes.reports.landing.url({ caseReference }))
+    await expect(page.getByText('There are no reports or surveys', { exact: true })).toHaveCount(0)
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toHaveCount(0)
   })
 
   test('the submission success alert can still be dismissed', async ({ page }) => {

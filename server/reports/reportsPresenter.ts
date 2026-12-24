@@ -1,10 +1,11 @@
 import type { MojSortableTable } from '@moj-frontend'
 import { format } from 'date-fns'
 import { GovukFrontendTableRow } from '@govuk-frontend'
+import { ReportBffResponse, ReportContent } from '@community-support-api'
 import ReferralLayoutPresenter, { ReferralNavigationValues } from '../referral/referralLayout/referralLayoutPresenter'
 import { ReportsContent, ReportsViewModel, TableData } from './reportViewModel'
-import { ReportBffResponse, ReportContent } from '../services/ReportService'
 import pageRoutes from '../routes/pageRoutes'
+import { escapeSpecialHtmlCharacters } from '../utils/viewUtils'
 
 export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsViewModel> {
   constructor(
@@ -64,13 +65,13 @@ export default class ReportsPresenter extends ReferralLayoutPresenter<ReportsVie
 
 const buildTable = (reports: ReportContent[], caseReference: string, content: ReportsContent): MojSortableTable => {
   const rows: GovukFrontendTableRow[] = reports.map(report => {
-    const url = content.links.viewReport
-      .replace('{{ caseReference }}', caseReference)
-      .replace('{{ reportId }}', report.id)
+    const url = pageRoutes.reports.submission.url({ caseReference, submissionId: report.id })
     return [
       { text: report.type },
       { text: format(report.createdAt, 'd MMM y') },
-      { html: `<a href=${url}>${content.viewLinkText}</a>` },
+      {
+        html: `<a class="govuk-link" href="${escapeSpecialHtmlCharacters(url)}">${escapeSpecialHtmlCharacters(content.viewLinkText)}</a>`,
+      },
     ]
   })
   return {

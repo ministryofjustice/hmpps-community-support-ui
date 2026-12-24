@@ -5,6 +5,7 @@ import submission from '../testutils/dttSubmissionData'
 
 describe('ReportService DTT', () => {
   const client = {
+    getReports: jest.fn(),
     getDttCheckAnswers: jest.fn(),
     getSurveyQuestions: jest.fn(),
     submitDtt: jest.fn(),
@@ -18,6 +19,23 @@ describe('ReportService DTT', () => {
     client.getSurveyQuestions.mockImplementation(async (_case, _survey, ordinal) =>
       dttGroups.find(group => group.ordinal === ordinal),
     )
+  })
+
+  it.each(['AB1234CD', 'EX1234CD'])(
+    'fetches real reports for %s without referral-prefix placeholders',
+    async reference => {
+      const response = {
+        reports: [{ id: submission.submissionId, type: 'Justice capital survey', createdAt: '2026-12-24T10:00:00Z' }],
+      }
+      client.getReports.mockResolvedValue(response)
+      await expect(service.getReports(reference, 'user')).resolves.toEqual(response)
+      expect(client.getReports).toHaveBeenCalledWith(reference, 'user')
+    },
+  )
+
+  it('propagates reports API failures instead of returning an empty list', async () => {
+    client.getReports.mockRejectedValue(new Error('Unavailable'))
+    await expect(service.getReports(caseReference, 'user')).rejects.toThrow('Unavailable')
   })
 
   it('delegates persisted results retrieval with both identifiers and the current username', async () => {

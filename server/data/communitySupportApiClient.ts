@@ -84,6 +84,7 @@ import type {
   DttSubmissionRequest,
   DttSubmissionResponse,
   DttSubmissionBffDto,
+  ReportBffResponse,
   IcsAppointmentDetailsBffDto,
 } from '@community-support-api'
 import config from '../config'
@@ -904,6 +905,13 @@ export default class CommunitySupportApiClient extends RestClient {
         }),
         data,
       },
+      asSystem(username),
+    )
+  }
+
+  getReports(caseReference: string, username: string): Promise<ReportBffResponse> {
+    return this.get(
+      this.makeUrl('/bff/referral/{caseReference}/reports', { params: { caseReference } }),
       asSystem(username),
     )
   }
