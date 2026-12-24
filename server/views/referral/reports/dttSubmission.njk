@@ -1,14 +1,23 @@
 {% extends "../../partials/layout.njk" %}
 {% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{% from "moj/components/side-navigation/macro.njk" import mojSideNavigation %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
 {% set pageTitle = content.pageTitle %}
 
+{% block contentColumnClass %}govuk-grid-column-full{% endblock %}
+
 {% block contentBody %}
 {{ mojSubNavigation(content.navBar) }}
-<span class="govuk-caption-l">{{ content.title }}</span>
-<h1 class="govuk-heading-l">{{ content.heading }}</h1>
-{% for summaryList in content.summaryLists %}
-  {{ govukSummaryList(summaryList) }}
-{% endfor %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-quarter">
+    {{ mojSideNavigation(content.subNavigationArgs) }}
+  </div>
+  <div class="govuk-grid-column-three-quarters">
+    <h1 class="govuk-heading-l">{{ content.heading }}</h1>
+    {% for summaryList in content.summaryLists %}
+      {{ govukSummaryList(summaryList) }}
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}

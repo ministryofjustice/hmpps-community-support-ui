@@ -11,6 +11,7 @@ interface DttSubmissionViewModel {
   heading: string
   backLink: GovukFrontendBackLink
   navBar: MojSubNavigation
+  subNavigationArgs: MojSubNavigation
   summaryLists: GovukFrontendSummaryList[]
 }
 
@@ -36,6 +37,19 @@ export default class DttSubmissionPresenter extends ReferralLayoutPresenter<DttS
         href: pageRoutes.reports.landing.url({ caseReference: this.caseReference }),
       },
       navBar: this.getMojSubNavigationArgs(),
+      subNavigationArgs: {
+        label: this.submission.title,
+        items: [
+          {
+            href: pageRoutes.reports.submission.url({
+              caseReference: this.caseReference,
+              submissionId: this.submission.submissionId,
+            }),
+            text: this.submission.title,
+            active: true,
+          },
+        ],
+      },
       summaryLists: this.submission.summaryLists.map(section => ({
         card: { title: { text: section.title } },
         rows: section.rows.map(row => ({

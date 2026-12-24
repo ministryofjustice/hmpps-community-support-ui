@@ -10,6 +10,16 @@ describe('DttSubmissionPresenter', () => {
     expect(model.heading).toBe(submission.heading)
     expect(model.backLink).toEqual({ text: 'Back to reports', href: '/referral/CASE%2F1/reports' })
     expect(model.navBar.items.find(item => item.active).text).toBe('Reports')
+    expect(model.subNavigationArgs).toEqual({
+      label: submission.title,
+      items: [
+        {
+          href: '/referral/CASE%2F1/report/jcs/submissions/66666666-6666-4666-8666-666666666666',
+          text: submission.title,
+          active: true,
+        },
+      ],
+    })
     expect(model.summaryLists[0]).toEqual({
       card: { title: { text: 'Wellbeing' } },
       rows: [
@@ -46,6 +56,9 @@ describe('DttSubmissionPresenter', () => {
     environment.addFilter('assetMap', (url: string) => url)
     const html = environment.render(`${presenter.getTemplatePath()}.njk`, { content: presenter.buildViewModel() })
     expect(html).toContain('<h1 class="govuk-heading-l">Survey results</h1>')
+    expect(html).toContain('class="moj-side-navigation"')
+    expect(html).toContain('aria-current="location"')
+    expect(html).not.toContain('govuk-caption-l')
     expect(html).toContain('&lt;script&gt;unsafe&lt;/script&gt;<br>Next line')
     expect(html).not.toContain('<script>unsafe')
     expect(html).toContain('<strong>High</strong>')
