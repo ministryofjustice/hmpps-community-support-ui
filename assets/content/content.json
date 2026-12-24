@@ -949,8 +949,7 @@
           "addNoteButtonText": "Add report",
           "subheading": "Added reports",
           "links": {
-            "addReport": "/referral/{{ caseReference }}/report/add/justice-capital-survey",
-            "viewReport": "/referral/{{ caseReference }}/report/{{ reportId }}"
+            "addReport": "/referral/{{ caseReference }}/report/add/justice-capital-survey"
           }
         },
         "add": {

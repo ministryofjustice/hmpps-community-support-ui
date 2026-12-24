@@ -68,6 +68,32 @@ describe('CommunitySupportApiClient tests', () => {
   describe('DTT', () => {
     const { caseReference } = dttDraft
 
+    it('fetches referral reports using system authentication', async () => {
+      const reports = {
+        reports: [
+          { id: dttSubmission.submissionId, type: 'Justice capital survey', createdAt: '2026-12-24T10:00:00Z' },
+        ],
+      }
+      const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
+        .get(`/bff/referral/${caseReference}/reports`)
+        .reply(200, reports)
+      await expect(communitySupportApiClient.getReports(caseReference, 'user')).resolves.toEqual(reports)
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('encodes the reports referral identifier and preserves empty responses', async () => {
+      const scope = nock('http://localhost:8080').get('/bff/referral/CASE%2F1/reports').reply(200, { reports: [] })
+      await expect(communitySupportApiClient.getReports('CASE/1', 'user')).resolves.toEqual({ reports: [] })
+      expect(scope.isDone()).toBe(true)
+    })
+
+    it('propagates reports endpoint errors', async () => {
+      nock('http://localhost:8080').get(`/bff/referral/${caseReference}/reports`).reply(404, {})
+      await expect(communitySupportApiClient.getReports(caseReference, 'user')).rejects.toMatchObject({
+        responseStatus: 404,
+      })
+    })
+
     it('fetches results for the specified referral and submission using system authentication', async () => {
       const scope = nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer dummy-token' } })
         .get(`/bff/referral/${caseReference}/report/jcs/submissions/${dttSubmission.submissionId}`)

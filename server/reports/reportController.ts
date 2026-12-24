@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import createError from 'http-errors'
 import ReportsPresenter from './reportsPresenter'
-import ReportService, { ReportBffResponse } from '../services/ReportService'
+import ReportService from '../services/ReportService'
 import StartJCSPresenter from './startJCSPresenter'
 import SurveyQuestionsPresenter from './surveyQuestionsPresenter'
 import { validateRequestBodyAgainstSchema } from '../validation/validationUtils'
@@ -33,7 +33,7 @@ export default class ReportController {
   async showLanding(req: Request, res: Response) {
     const { caseReference } = req.params as { caseReference: string }
     const { username } = res.locals.user
-    const reportResponse: ReportBffResponse = await this.reportService.getReports(caseReference, username)
+    const reportResponse = await this.reportService.getReports(caseReference, username)
     const submitted = req.session.reportSubmitted?.caseReference === caseReference
     const submissionId = submitted ? req.session.reportSubmitted.submissionId : undefined
     if (submitted) delete req.session.reportSubmitted
