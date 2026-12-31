@@ -73,7 +73,7 @@
     "@opentelemetry/instrumentation-http": "^0.222.0",
     "cross-spawn": "^7.0.7",
     "tar": "^8.0.0",
-    "glob": "^14.0.7",
+    "glob": "^15.0.0",
     "jest": {
       "minimatch": "^11.0.10"
     },
